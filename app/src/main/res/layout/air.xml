@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/tw_dp_w1075"
+    android:layout_height="@dimen/tw_dp_h528"
+    android:layout_gravity="center_horizontal"
+    android:background="@drawable/air_bg"
+    android:gravity="center_horizontal"
+    android:orientation="vertical" >
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/tw_dp_h90"
+        android:layout_marginLeft="@dimen/tw_dp_w12"
+        android:layout_marginRight="@dimen/tw_dp_w12"
+        android:layout_marginTop="@dimen/tw_dp_h12"
+        android:gravity="center"
+        android:orientation="horizontal" >
+
+        <ImageView
+            android:id="@+id/air_ac"
+            android:layout_width="@dimen/tw_dp_w51"
+            android:layout_height="@dimen/tw_dp_h34"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_ac" />
+
+        <ImageView
+            android:id="@+id/air_inner_loop"
+            android:layout_width="@dimen/tw_dp_w94"
+            android:layout_height="@dimen/tw_dp_h34"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_inner_loop" />
+
+        <ImageView
+            android:id="@+id/air_wind_large"
+            android:layout_width="@dimen/tw_dp_w152"
+            android:layout_height="@dimen/tw_dp_h37"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_wind_large" />
+
+        <ImageView
+            android:id="@+id/air_wind_small"
+            android:layout_width="@dimen/tw_dp_w131"
+            android:layout_height="@dimen/tw_dp_h34"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_wind_small" />
+
+        <ImageView
+            android:id="@+id/air_dual"
+            android:layout_width="@dimen/tw_dp_w99"
+            android:layout_height="@dimen/tw_dp_h34"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_dual" />
+
+        <ImageView
+            android:id="@+id/air_max_fornt"
+            android:layout_width="@dimen/tw_dp_w142"
+            android:layout_height="@dimen/tw_dp_h34"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_max_fornt" />
+
+        <ImageView
+            android:id="@+id/air_rear"
+            android:layout_width="@dimen/tw_dp_w48"
+            android:layout_height="@dimen/tw_dp_h34"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_rear" />
+
+        <ImageView
+            android:id="@+id/air_inner_loop_a"
+            android:layout_width="@dimen/tw_dp_w116"
+            android:layout_height="@dimen/tw_dp_h34"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_inner_loop_a" />
+
+        <ImageView
+            android:id="@+id/air_rear_lock"
+            android:layout_width="@dimen/tw_dp_w129"
+            android:layout_height="@dimen/tw_dp_h37"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_rear_lock" />
+
+        <ImageView
+            android:id="@+id/air_ac_max"
+            android:layout_width="@dimen/tw_dp_w113"
+            android:layout_height="@dimen/tw_dp_h34"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_ac_max" />
+
+        <ImageView
+            android:id="@+id/air_eco"
+            android:layout_width="@dimen/tw_dp_w89"
+            android:layout_height="@dimen/tw_dp_h34"
+            android:layout_marginLeft="@dimen/tw_dp_w6"
+            android:layout_marginRight="@dimen/tw_dp_w6"
+            android:scaleType="centerInside"
+            android:src="@drawable/air_eco" />
+    </LinearLayout>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dip"
+        android:layout_marginLeft="@dimen/tw_dp_w12"
+        android:layout_marginRight="@dimen/tw_dp_w12"
+        android:layout_weight="1.0" >
+
+        <LinearLayout
+            android:id="@+id/air_wind_seat"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center" >
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="top" >
+
+                <ImageView
+                    android:id="@+id/air_wind_up1"
+                    android:layout_width="@dimen/tw_dp_w89"
+                    android:layout_height="@dimen/tw_dp_h60"
+                    android:layout_marginTop="@dimen/tw_dp_h30"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/air_wind_up" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical" >
+
+                <ImageView
+                    android:id="@+id/air_wind_down1"
+                    android:layout_width="@dimen/tw_dp_w30"
+                    android:layout_height="@dimen/tw_dp_h78"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/air_wind_down" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="@dimen/tw_dp_w547"
+                android:layout_height="@dimen/tw_dp_h220"
+                android:background="@drawable/air_wind_seat" >
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/tw_dp_h30" >
+
+                    <ImageView
+                        android:id="@+id/air_wind_left"
+                        android:layout_width="@dimen/tw_dp_w83"
+                        android:layout_height="@dimen/tw_dp_h28"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/air_wind_left" />
+
+                    <LinearLayout
+                        android:layout_width="0dip"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1.0" >
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/air_wind_right"
+                        android:layout_width="@dimen/tw_dp_w83"
+                        android:layout_height="@dimen/tw_dp_h28"
+                        android:scaleType="centerInside"
+                        android:src="@drawable/air_wind_right" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical" >
+
+                <ImageView
+                    android:id="@+id/air_wind_down2"
+                    android:layout_width="@dimen/tw_dp_w30"
+                    android:layout_height="@dimen/tw_dp_h78"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/air_wind_down" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="top" >
+
+                <ImageView
+                    android:id="@+id/air_wind_up2"
+                    android:layout_width="@dimen/tw_dp_w89"
+                    android:layout_height="@dimen/tw_dp_h60"
+                    android:layout_marginTop="@dimen/tw_dp_h30"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/air_wind_up" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/air_heat_seat"
+            android:layout_width="@dimen/tw_dp_w451"
+            android:layout_height="@dimen/tw_dp_h228"
+            android:layout_centerInParent="true"
+            android:background="@drawable/air_c_bg"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="invisible" >
+
+            <ImageView
+                android:layout_width="@dimen/tw_dp_w307"
+                android:layout_height="@dimen/tw_dp_h135"
+                android:layout_marginBottom="@dimen/tw_dp_h12"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_heat_seat" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/tw_dp_h12"
+                android:gravity="center" >
+
+                <ImageView
+                    android:id="@+id/air_heat_left_1"
+                    android:layout_width="@dimen/tw_dp_w43"
+                    android:layout_height="@dimen/tw_dp_h13"
+                    android:layout_marginLeft="@dimen/tw_dp_w6"
+                    android:layout_marginRight="@dimen/tw_dp_w6"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/air_heat" />
+
+                <ImageView
+                    android:id="@+id/air_heat_left_2"
+                    android:layout_width="@dimen/tw_dp_w43"
+                    android:layout_height="@dimen/tw_dp_h13"
+                    android:layout_marginLeft="@dimen/tw_dp_w6"
+                    android:layout_marginRight="@dimen/tw_dp_w6"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/air_heat" />
+
+                <ImageView
+                    android:id="@+id/air_heat_left_3"
+                    android:layout_width="@dimen/tw_dp_w43"
+                    android:layout_height="@dimen/tw_dp_h13"
+                    android:layout_marginLeft="@dimen/tw_dp_w6"
+                    android:layout_marginRight="@dimen/tw_dp_w32"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/air_heat" />
+
+                <ImageView
+                    android:id="@+id/air_heat_right_1"
+                    android:layout_width="@dimen/tw_dp_w43"
+                    android:layout_height="@dimen/tw_dp_h13"
+                    android:layout_marginLeft="@dimen/tw_dp_w32"
+                    android:layout_marginRight="@dimen/tw_dp_w6"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/air_heat" />
+
+                <ImageView
+                    android:id="@+id/air_heat_right_2"
+                    android:layout_width="@dimen/tw_dp_w43"
+                    android:layout_height="@dimen/tw_dp_h13"
+                    android:layout_marginLeft="@dimen/tw_dp_w6"
+                    android:layout_marginRight="@dimen/tw_dp_w6"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/air_heat" />
+
+                <ImageView
+                    android:id="@+id/air_heat_right_3"
+                    android:layout_width="@dimen/tw_dp_w43"
+                    android:layout_height="@dimen/tw_dp_h13"
+                    android:layout_marginLeft="@dimen/tw_dp_w6"
+                    android:layout_marginRight="@dimen/tw_dp_w6"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/air_heat" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/air_flag"
+            android:layout_width="@dimen/tw_dp_w451"
+            android:layout_height="@dimen/tw_dp_h228"
+            android:layout_centerInParent="true"
+            android:background="@drawable/air_c_bg"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone" >
+
+            <ImageView
+                android:id="@+id/air_flag1"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tw_dp_h75"
+                android:layout_marginBottom="@dimen/tw_dp_h7"
+                android:scaleType="centerInside" />
+
+            <ImageView
+                android:id="@+id/air_flag2"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/tw_dp_h75"
+                android:layout_marginTop="@dimen/tw_dp_h7"
+                android:scaleType="centerInside" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/air_bc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginBottom="@dimen/tw_dp_h45"
+            android:textColor="#ebebeb"
+            android:textSize="@dimen/tw_dp_h45"
+            android:textStyle="normal"
+            android:visibility="gone" />
+    </RelativeLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/tw_dp_h90"
+        android:layout_marginBottom="@dimen/tw_dp_h12"
+        android:layout_marginLeft="@dimen/tw_dp_w12"
+        android:layout_marginRight="@dimen/tw_dp_w12"
+        android:gravity="center_vertical"
+        android:orientation="horizontal" >
+
+        <TextView
+            android:id="@+id/air_lt"
+            android:layout_width="@dimen/tw_dp_w197"
+            android:layout_height="match_parent"
+            android:layout_marginRight="@dimen/tw_dp_w1"
+            android:gravity="center"
+            android:textColor="#ebebeb"
+            android:textSize="@dimen/tw_dp_h45"
+            android:textStyle="normal" />
+
+        <LinearLayout
+            android:layout_width="0dip"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="@dimen/tw_dp_w1"
+            android:layout_marginRight="@dimen/tw_dp_w1"
+            android:layout_weight="1.0"
+            android:gravity="center" >
+
+            <ImageView
+                android:layout_width="@dimen/tw_dp_w49"
+                android:layout_height="@dimen/tw_dp_h46"
+                android:layout_marginLeft="@dimen/tw_dp_w12"
+                android:layout_marginRight="@dimen/tw_dp_w12"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_wind_min" />
+
+            <ImageView
+                android:id="@+id/air_wind_1"
+                android:layout_width="@dimen/tw_dp_w51"
+                android:layout_height="@dimen/tw_dp_h19"
+                android:layout_marginLeft="@dimen/tw_dp_w6"
+                android:layout_marginRight="@dimen/tw_dp_w6"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_wind" />
+
+            <ImageView
+                android:id="@+id/air_wind_2"
+                android:layout_width="@dimen/tw_dp_w51"
+                android:layout_height="@dimen/tw_dp_h19"
+                android:layout_marginLeft="@dimen/tw_dp_w6"
+                android:layout_marginRight="@dimen/tw_dp_w6"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_wind" />
+
+            <ImageView
+                android:id="@+id/air_wind_3"
+                android:layout_width="@dimen/tw_dp_w51"
+                android:layout_height="@dimen/tw_dp_h19"
+                android:layout_marginLeft="@dimen/tw_dp_w6"
+                android:layout_marginRight="@dimen/tw_dp_w6"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_wind" />
+
+            <ImageView
+                android:id="@+id/air_wind_4"
+                android:layout_width="@dimen/tw_dp_w51"
+                android:layout_height="@dimen/tw_dp_h19"
+                android:layout_marginLeft="@dimen/tw_dp_w6"
+                android:layout_marginRight="@dimen/tw_dp_w6"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_wind" />
+
+            <ImageView
+                android:id="@+id/air_wind_5"
+                android:layout_width="@dimen/tw_dp_w51"
+                android:layout_height="@dimen/tw_dp_h19"
+                android:layout_marginLeft="@dimen/tw_dp_w6"
+                android:layout_marginRight="@dimen/tw_dp_w6"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_wind" />
+
+            <ImageView
+                android:id="@+id/air_wind_6"
+                android:layout_width="@dimen/tw_dp_w51"
+                android:layout_height="@dimen/tw_dp_h19"
+                android:layout_marginLeft="@dimen/tw_dp_w6"
+                android:layout_marginRight="@dimen/tw_dp_w6"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_wind" />
+
+            <ImageView
+                android:id="@+id/air_wind_7"
+                android:layout_width="@dimen/tw_dp_w51"
+                android:layout_height="@dimen/tw_dp_h19"
+                android:layout_marginLeft="@dimen/tw_dp_w6"
+                android:layout_marginRight="@dimen/tw_dp_w6"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_wind" />
+
+            <ImageView
+                android:id="@+id/air_wind_8"
+                android:layout_width="@dimen/tw_dp_w51"
+                android:layout_height="@dimen/tw_dp_h19"
+                android:layout_marginLeft="@dimen/tw_dp_w6"
+                android:layout_marginRight="@dimen/tw_dp_w6"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_wind"
+                android:visibility="gone" />
+
+            <ImageView
+                android:layout_width="@dimen/tw_dp_w49"
+                android:layout_height="@dimen/tw_dp_h46"
+                android:layout_marginLeft="@dimen/tw_dp_w12"
+                android:layout_marginRight="@dimen/tw_dp_w12"
+                android:scaleType="centerInside"
+                android:src="@drawable/air_wind_max" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/air_rt"
+            android:layout_width="@dimen/tw_dp_w197"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="@dimen/tw_dp_w1"
+            android:gravity="center"
+            android:textColor="#ebebeb"
+            android:textSize="@dimen/tw_dp_h45"
+            android:textStyle="normal" />
+    </LinearLayout>
+
+</LinearLayout>

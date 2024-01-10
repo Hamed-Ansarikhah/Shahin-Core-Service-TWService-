@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="volume">"الصوت"</string>
+    <string name="radio">"راديو"</string>
+    <string name="disc">"أسطوانة"</string>
+    <string name="ipod">"آيبود"</string>
+    <string name="bt">"بلوتوث"</string>
+    <string name="navi">"ملاحة"</string>
+    <string name="aux">"خارجي"</string>
+    <string name="tv">"تلفزيون"</string>
+    <string name="music">"موسيقى"</string>
+    <string name="video">"فيديو"</string>
+    <string name="photo">"صورة"</string>
+    
+    <string name="warning_no_signore_t">"لا توجد إشارة فيديو"</string>
+    <string name="warning_driving_t">"يحظر مشاهدة الفيديو أثناء القيادة"</string>
+	<string name="warning_preInstal">"يتم تكوين النظام ، لا تقم بإيقاف تشغيل الطاقة!"</string>
+    <string name="warning_reset">"لقد تغير ملف تكوين النظام ، وسيصبح بعضها ساري المفعول بعد إعادة تشغيل الجهاز!"</string>
+	<string name="warning_360error">لا تدعم الأجهزة عرض 360 درجة</string>
+
+    <!-- Extra -->
+    <string name="bt_music">"موسيقى بلوتوث"</string>
+</resources>

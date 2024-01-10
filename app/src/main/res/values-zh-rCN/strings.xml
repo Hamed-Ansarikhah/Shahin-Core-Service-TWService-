@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="brightness">亮度</string>
+    <string name="contrast">对比度</string>
+    <string name="saturation">色度</string>
+    <string name="camera_title">原车摄像头</string>
+    <string name="car_saturation">饱和度</string>
+    <string name="volume">音量</string>
+    <string name="radio">收音</string>
+    <string name="disc">碟片</string>
+    <string name="bt">电话</string>
+    <string name="navi">导航</string>
+    <string name="tv">电视</string>
+    <string name="stop">请停车</string>
+    <string name="music">音乐</string>
+    <string name="video">视频</string>
+    <string name="photo">图库</string>
+    <string name="release">释放</string>
+    <string name="memory">内存</string>
+    <string name="calibration">屏幕校准</string>
+    <string name="ui">UI未授权, 请联系供应商</string>
+    <string name="language_ui">当前语言未授权,请联系供应商</string>
+    <string name="box">协议盒无效, 请联系供应商</string>
+    <string name="cvbs_mode_title">CVBS 模式</string>
+    <string name="cvbs_mode_interlace">逐行显示</string>
+    <string name="cvbs_mode_deinterlace">隔行显示</string>
+    <string-array name="cvbs_mode_entries">
+        <item>交错</item>
+        <item>隔行显示</item>
+    </string-array>
+    <string name="reverse_nissan_no_prompt_display">无提示语显示</string>
+    <string name="reverse_nissan_ensure_it_is_safe_before_manoeuvring">确保在操纵之前是安全的</string>
+    <string name="reverse_nissan_park_assist_not_available">泊车辅助不可用</string>
+    <string name="reverse_nissan_use_turn_signal_to_change_side">使用转向信号改变方向</string>
+    <string name="reverse_nissan_select_forward_gear">选择前进挡</string>
+    <string name="reverse_nissan_space_found_drive_forward">发现空间，向前行驶</string>
+    <string name="reverse_nissan_stop_next_to_empty_parking_space">停在空的车位旁边</string>
+    <string name="reverse_nissan_press_to_set_parking_position">按“△▽”设置泊车位置</string>
+    <string name="reverse_nissan_adjust_park_position">调整停车位置</string>
+    <string name="reverse_nissan_park_assist_cancelled">泊车辅助取消</string>
+    <string name="reverse_nissan_drive_backwards">向后行驶</string>
+    <string name="reverse_nissan_stop_and_select_reverse_gear">停止并选择倒挡</string>
+    <string name="reverse_nissan_drive_forwards">前行</string>
+    <string name="reverse_nissan_stop_and_select_forward_gear">停止并选择前进挡</string>
+    <string name="reverse_nissan_park_assist_finished">泊车辅助完成</string>
+    <string name="reverse_nissan_centre_steering_wheel">中心方向盘</string>
+    <string name="reverse_nissan_remove_trailer">解除拖车</string>
+    <string name="reverse_nissan_vdc_must_be_on">VDC 必须为 ON</string>
+    <string name="reverse_nissan_close_door_to_start">关门开始</string>
+    <string name="reverse_nissan_system_fault">系统故障</string>
+    <string name="reverse_nissan_park_assist_fault">泊车辅助故障</string>
+    <string name="reverse_nissan_over_speed">超速</string>
+    <string name="reverse_nissan_steering_intervened">转向干预</string>
+    <string name="reverse_nissan_trailer_on">拖车 ON</string>
+    <string name="reverse_nissan_vdc_active">VDC 有效</string>
+    <string name="reverse_nissan_door_open_belt_off">门打开/未系安全带</string>
+    <string name="reverse_nissan_time_out">超时</string>
+    <string name="reverse_nissan_engine_not_active">引擎未激活</string>
+    <string name="reverse_nissan_esp_not_active">Esp 未激活</string>
+    <string name="reverse_nissan_fwd_gear_outside_of_park_slot">前轮驱动到泊车位外</string>
+    <string name="reverse_nissan_resume_not_possible">不可恢复</string>
+    <string name="reverse_nissan_stop">停止</string>
+    <string name="reverse_nissan_select_reverse_gear">选择倒挡</string>
+    <string name="reverse_nissan_check_surroundings">检查周围环境</string>
+    <string name="reverse_nissan_stop_beside_park_slot_to_start_park_assist">在停车位旁停下并启动泊车辅助</string>
+    <string name="reverse_nissan_reduce_speed">降低速度</string>
+    <string name="reverse_nissan_steering_rotating">方向盘转动</string>
+    <string name="reverse_nissan_drive_forward_with_care">小心驾驶</string>
+    <string name="reverse_nissan_drive_backward_with_care">小心倒车</string>
+    <string name="reverse_nissan_check_obstacle">检查障碍物</string>
+    
+    <string name="reverse_nissan_how_to_use_bay_parking">如何使用泊车辅助</string>
+    <string name="reverse_nissan_position_blue_box_in_empty_target_space">"① 将车停入蓝色空车位"</string>
+    <string name="reverse_nissan_red_lines_show_limits_of_the_system">"② 红线显示系统范围"</string>
+    <string name="reverse_nissan_push_start_to_initiate_auto_steering">"③ 按 'Start' ,启动汽车转向"</string>
+    <string name="reverse_nissan_no_obstacle_avoidance_function_always_check_surroundings">"※ 没有躲避功能,时刻注意周围环境"</string>
+    <string name="reverse_nissan_brake_manually">"※ 手动刹车"</string>
+    <string name="reverse_nissan_release_steering_wheel_during_auto_steer">"※ 松开方向盘在驾驶汽车"</string>
+
+    
+    <string name="lefts">从左侧搜索泊车位置</string>
+    <string name="rights">从右侧搜索泊车位置</string>
+    <string name="parking">主动泊车辅助</string>
+    <string name="right1">左侧发现泊车位</string>
+    <string name="right11">继续前进，准备泊车</string>
+    <string name="false1">错误</string>
+    <string name="cankao">请参考用户手册</string>
+    <string name="warning">减速以继续</string>
+    <string name="warning1">注意</string>
+    <string name="warning2">减速</string>
+    <string name="zhunbei">停车，准备开始泊车</string>
+    <string name="right_faxian">右侧发现泊车位置</string>
+    <string name="likai">请将手离开方向盘</string>
+    <string name="huan">换至"R"档，准备左侧泊车</string>
+    <string name="huan_r">换至"R"档，准备右侧泊车</string>
+    <string name="anquan">为了安全，请注意检查车辆周围环境</string>
+    <string name="left_bo">正往左泊车</string>
+    <string name="right_bo">正往右泊车</string>
+    <string name="please">请挂R档，缓慢后退</string>
+    <string name="please1">请挂前进挡，缓慢前进</string>
+    <string name="please2">请小心</string>
+    <string name="stop1">停车</string>
+    <string name="wanchen">主动泊车已完成</string>
+    <string name="an">按按钮回复泊车</string>
+    <string name="zhuyi">主动泊车辅助已取消</string>
+    <string name="sudu">因为速度过快</string>
+    <string name="zhuyi1">主动泊车辅助</string>
+    <string name="yijing">已经被驾驶员取消</string>
+    <string name="no1">不可用</string>
+    <string name="esc">因为ESC</string>
+    <string name="abs">因为ABS系统事故</string>
+	<string name="back_off_r">换至"R"档，缓慢后退</string>
+    <string name="kia_settings_title">泊车导航设置</string>
+    <string name="kia_settings_item1">指引线显示 </string>
+    <string name="kia_settings_item2">前/后接近警告显示 </string>
+    <string name="kia_settings_item3">前方初始化视图模式 </string>
+    <string name="kia_settings_item4">后方初始化视图模式</string>
+    
+    <string name="kia_settings_item1_info">指引线显示在后视图屏幕中央，如下所示 </string>
+    <string name="kia_settings_item2_info">当车辆靠近前方或后方时，会显示警告标志</string>
+    <string name="kia_settings_item3_info">用于选择前视图模式选择</string>
+    <string name="kia_settings_item4_info">用于选择后视图模式选择</string>
+    
+    <string name="kia_settings_all_view">全景</string>
+    <string name="kia_settings_front">仅前视</string>
+    <string name="kia_settings_front_left">前视+左视 </string>
+    <string name="kia_settings_front_right">前视+右视 </string>
+    <string name="kia_settings_rear">仅后视 </string>
+    <string name="kia_settings_reat_left">后视+左视 </string>
+    <string name="kia_settings_reat_right">后视+右视 </string>
+    <string name="start">开始</string>
+    <string name="end">结束</string>
+    <string name="set_up">设定</string>
+    <string name="auxiliary">辅助</string>
+    <string name="reversing">倒车</string>
+    <string name="side_out">侧出</string>
+    <string name="side_stop">侧停</string>
+
+    <string name="warning_no_signore_t">无视频信号</string>
+    <string name="warning_driving_t">行驶中禁止观看视频</string>
+	<string name="warning_preInstal">系统正在配置中，请勿关闭电源！</string>
+    <string name="warning_reset">系统配置已完成，部分功能需重启后生效！</string>
+    <string name="ok">确定</string>
+    <string name="canal">取消</string>
+    <string name="adjust">调节</string>
+    <string name="save">保存</string>
+    <string name="reset">重置</string>
+    <string name="reversing_ruler_line">倒车标尺线</string>
+    <string name="reversing_ruler_line_settings">倒车标尺线调节</string>
+    <string name="warning_360error">硬件不支持360°影像</string>
+	<string name="warning_360must9930">请升级TP9930的BOOT</string>
+	<string name="warning_360must2856">请升级TP2856的BOOT</string>
+    <string name="warning_360nodata">360 无图像数据，请检查机器硬件！</string>
+	<string name="warning_cpuhot">机器的CPU温度太高，请检查机器硬件！</string>
+	<string name="warning_camera6timeout">摄像头出错，请等待摄像头重启</string>
+	<string name="camera_frame">画面</string>
+    <string name="camera_title_camera">摄像头</string>
+    <string name="camera_reset">复位</string>
+    <string name="camera_title_settings">摄像头设置</string>
+    <string name="reverse_ahd_auto">自动</string>
+    <string name="reverse_tip">警告！修改此选项可能导致无视频信号</string>
+
+    <!-- Extra -->
+    <string name="bt_music">蓝牙音乐</string>
+</resources>

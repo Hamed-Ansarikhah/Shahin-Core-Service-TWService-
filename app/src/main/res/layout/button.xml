@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="142dip"
+    android:layout_height="360dip"
+    android:background="@drawable/button_bg"
+    android:orientation="vertical" >
+
+    <ImageView
+        android:id="@+id/button_home"
+        android:layout_width="match_parent"
+        android:layout_height="120dip"
+        android:background="@drawable/button_l_bg"
+        android:scaleType="center"
+        android:src="@drawable/button_home" />
+    <ImageView
+        android:id="@+id/button_menu"
+        android:layout_width="match_parent"
+        android:layout_height="120dip"
+        android:background="@drawable/button_c_bg"
+        android:scaleType="center"
+        android:src="@drawable/button_menu" />
+    <ImageView
+        android:id="@+id/button_back"
+        android:layout_width="match_parent"
+        android:layout_height="120dip"
+        android:background="@drawable/button_r_bg"
+        android:scaleType="center"
+        android:src="@drawable/button_back" />
+
+</LinearLayout>

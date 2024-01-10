@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    android:background="@drawable/radar_b_bg"
+    android:gravity="center" >
+
+	<RelativeLayout
+	    android:layout_width="match_parent"
+	    android:layout_height="match_parent" >
+	    
+	    <ImageView
+	        android:layout_width="wrap_content"
+	        android:layout_height="wrap_content"
+	        android:src="@drawable/radar_f_bg"
+	        android:layout_centerInParent="true" />
+
+        <com.tw.service.RadarView
+           android:id="@+id/radar_rv"
+           android:layout_width="660dip"
+           android:layout_height="400dip"
+           android:layout_centerInParent="true"  />
+
+		<LinearLayout
+		    android:layout_width="119dip"
+		    android:layout_height="wrap_content"
+		    android:layout_alignParentRight="true"
+		    android:layout_centerVertical="true"
+		    android:gravity="center"
+		    android:orientation="vertical" >
+		    
+	        <ImageView
+	            android:id="@+id/radar_back"
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	            android:layout_marginTop="5dip"
+	            android:layout_marginBottom="5dip"
+	            android:background="@drawable/radar_rb_bg"
+	            android:clickable="true"
+	            android:scaleType="center"
+	            android:src="@drawable/radar_back" />
+	        <ImageView
+	            android:visibility="invisible"
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	            android:layout_marginTop="5dip"
+	            android:layout_marginBottom="5dip"
+	            android:background="@drawable/radar_rb_bg"
+	            android:clickable="true"
+	            android:scaleType="center" />
+	        <ImageView
+	            android:visibility="invisible"
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	            android:layout_marginTop="5dip"
+	            android:layout_marginBottom="5dip"
+	            android:background="@drawable/radar_rb_bg"
+	            android:clickable="true"
+	            android:scaleType="center" />
+	        <ImageView
+	            android:visibility="invisible"
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	            android:layout_marginTop="5dip"
+	            android:layout_marginBottom="5dip"
+	            android:background="@drawable/radar_rb_bg"
+	            android:clickable="true"
+	            android:scaleType="center" />
+	        <ImageView
+	            android:visibility="invisible"
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	            android:layout_marginTop="5dip"
+	            android:layout_marginBottom="5dip"
+	            android:background="@drawable/radar_rb_bg"
+	            android:clickable="true"
+	            android:scaleType="center" />
+	        <ImageView
+	            android:id="@+id/radar_voice"
+	            android:layout_width="wrap_content"
+	            android:layout_height="wrap_content"
+	            android:layout_marginTop="5dip"
+	            android:layout_marginBottom="5dip"
+	            android:background="@drawable/radar_rb_bg"
+	            android:clickable="true"
+	            android:scaleType="center"
+	            android:src="@drawable/radar_voice" />
+	        	        	        	        	        	        	        	        	        		    
+		</LinearLayout>   
+	
+	</RelativeLayout>
+
+</LinearLayout>

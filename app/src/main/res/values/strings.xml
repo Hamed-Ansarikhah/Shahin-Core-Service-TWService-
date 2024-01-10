@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">TW</string>
+    <string name="brightness">Brightness</string>
+    <string name="contrast">Contrast</string>
+    <string name="saturation">Saturation</string>
+    <string name="camera_title">Car Camera</string>
+    <string name="car_saturation">Saturation</string>
+    <string name="down">-</string>
+    <string name="up">+</string>
+    <string name="volume">Volume</string>
+    <string name="radio">Radio</string>
+    <string name="disc">Disc</string>
+    <string name="ipod">iPod</string>
+    <string name="bt">Phone</string>
+    <string name="navi">Navi</string>
+    <string name="aux">AUX</string>
+    <string name="tv">TV</string>
+    <string name="ftemperature">°F</string>
+    <string name="temperature">°C</string>
+    <string name="cm">CM</string>
+    <string name="stop">STOP</string>
+    <string name="music">Music</string>
+    <string name="video">Video</string>
+    <string name="photo">Photo</string>
+    <string name="release">Release</string>
+    <string name="memory">memory</string>
+    <string name="calibration">Calibration</string>
+    <string name="ui">UI unauthorized, please contact the supplier</string>
+    <string name="language_ui">This language is not supported</string>
+	<style name="dialog" parent="@android:style/Theme.Dialog">
+        <item name="android:windowFrame">@null</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+	<drawable name="cvbs_mask">#080808</drawable>
+    <string name="traffic">Traffic</string>
+  <string name="box">Protocol box unauthorized, please contact the supplier</string>
+    <string name="cvbs_mode_title">CVBS mode</string>
+    <string name="cvbs_mode_interlace">Interlace</string>
+    <string name="cvbs_mode_deinterlace">Deinterlace</string>
+    <string-array name="cvbs_mode_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string-array name="cvbs_mode_entries">
+        <item>Interlace</item>
+        <item>Deinterlace</item>
+    </string-array>
+     <!-- Nissan -->
+    <string name="reverse_nissan_no_prompt_display">NO prompt display</string>
+    <string name="reverse_nissan_ensure_it_is_safe_before_manoeuvring">Ensure it is safe before manoeuvring</string>
+    <string name="reverse_nissan_park_assist_not_available">Park Assist not available</string>
+    <string name="reverse_nissan_use_turn_signal_to_change_side">Use turn signal to change side</string>
+    <string name="reverse_nissan_select_forward_gear">Select forward gear</string>
+    <string name="reverse_nissan_space_found_drive_forward">Space found,drive forward</string>
+    <string name="reverse_nissan_stop_next_to_empty_parking_space">Stop next to empty parking space</string>
+    <string name="reverse_nissan_press_to_set_parking_position">Press "△▽" to set parking position</string>
+    <string name="reverse_nissan_adjust_park_position">Adjust park position</string>
+    <string name="reverse_nissan_park_assist_cancelled">Park Assist Cancelled</string>
+    <string name="reverse_nissan_drive_backwards">Drive backwards</string>
+    <string name="reverse_nissan_stop_and_select_reverse_gear">Stop and select reverse gear</string>
+    <string name="reverse_nissan_drive_forwards">Drive forwards</string>
+    <string name="reverse_nissan_stop_and_select_forward_gear">Stop and select forward gear</string>
+    <string name="reverse_nissan_park_assist_finished">Park assist finished</string>
+    <string name="reverse_nissan_centre_steering_wheel">Centre steering wheel</string>
+    <string name="reverse_nissan_remove_trailer">Remove trailer</string>
+    <string name="reverse_nissan_vdc_must_be_on">VDC must be ON</string>
+    <string name="reverse_nissan_close_door_to_start">Close door to start</string>
+    <string name="reverse_nissan_system_fault">System Fault</string>
+    <string name="reverse_nissan_park_assist_fault">Park Assist fault</string>
+    <string name="reverse_nissan_over_speed">Over Speed</string>
+    <string name="reverse_nissan_steering_intervened">Steering Intervened</string>
+    <string name="reverse_nissan_trailer_on">Trailer ON</string>
+    <string name="reverse_nissan_vdc_active">VDC Active</string>
+    <string name="reverse_nissan_door_open_belt_off">Door Open/Belt OFF</string>
+    <string name="reverse_nissan_time_out">Time Out</string>
+    <string name="reverse_nissan_engine_not_active">Engine not active</string>
+    <string name="reverse_nissan_esp_not_active">Esp not active</string>
+    <string name="reverse_nissan_fwd_gear_outside_of_park_slot">Fwd gear outside of park slot</string>
+    <string name="reverse_nissan_resume_not_possible">Resume not possible</string>
+    <string name="reverse_nissan_stop">Stop</string>
+    <string name="reverse_nissan_select_reverse_gear">Select reverse gear</string>
+    <string name="reverse_nissan_check_surroundings">Check surroundings</string>
+    <string name="reverse_nissan_stop_beside_park_slot_to_start_park_assist">Stop beside park slot to start park assist</string>
+    <string name="reverse_nissan_reduce_speed">Reduce speed</string>
+    <string name="reverse_nissan_steering_rotating">Steering rotating</string>
+    <string name="reverse_nissan_drive_forward_with_care">Drive forward with care</string>
+    <string name="reverse_nissan_drive_backward_with_care">Drive backward with care</string>
+    <string name="reverse_nissan_check_obstacle">Check obstacle</string>
+    
+    <string name="reverse_nissan_how_to_use_bay_parking">How to Use Bay Parking</string>
+    <string name="reverse_nissan_position_blue_box_in_empty_target_space">"① Position blue box in empty target space"</string>
+    <string name="reverse_nissan_red_lines_show_limits_of_the_system">"② Red lines show limits of the system"</string>
+    <string name="reverse_nissan_push_start_to_initiate_auto_steering">"③ Push 'Start' ,to initiate auto steering"</string>
+    <string name="reverse_nissan_no_obstacle_avoidance_function_always_check_surroundings">"※ No obstacle avoidance function,always check surroundings"</string>
+    <string name="reverse_nissan_brake_manually">"※ Brake manually"</string>
+    <string name="reverse_nissan_release_steering_wheel_during_auto_steer">"※ Release steering wheel during auto steer"</string>
+     
+    <string name="right1">Parking space found on the left</string>
+    <string name="right11">Keep moving. get ready to park</string>
+    <string name="false1">Error</string>
+    <string name="cankao">Refer to the user manual</string>
+    
+    
+    <string name="lefts">Search for parking location from the left</string>
+    <string name="rights">Search for parking location from the right</string>
+    <string name="parking">Active parking assistance</string>
+    <string name="warning">Decelerate to continue</string>
+    <string name="warning1">Pay attention to</string>
+    
+    <string name="right_faxian">Parking position found on the right</string>
+	<string name="likai">Please move your hand away from the steering wheel</string>
+	<string name="huan">Change to "R" to prepare the left parking</string>
+	<string name="huan_r">Change to "R" and prepare the right parking</string>
+	<string name="anquan">For safety, check the surroundings of the vehicle</string>
+	<string name="left_bo">Parking to the left</string>
+
+	<string name="right_bo">Parking to the right</string>
+	<string name="please">Please hang up the R file, slowly back</string>
+	<string name="please1">Hang up the forward gear and move slowly</string>
+	<string name="please2">Please be careful</string>
+	<string name="stop1">Parking</string>
+	<string name="wanchen">Active parking is complete</string>
+	<string name="an">Press the button to return to parking</string>
+	<string name="zhuyi">Active parking aid cancelled</string>
+	<string name="sudu">Because it s too fast</string>
+	<string name="zhuyi1">Active parking assistance</string>
+	<string name="yijing">Has been cancelled by the driver</string>
+	<string name="no1">Not available</string>
+	<string name="esc">Because ESC</string>
+	<string name="abs">Because of an ABS system accident</string>
+    
+	<string name="zhunbei">Stop, ready to start parking</string>
+	<string name="warning2">Slow down</string>
+	<string name="back_off_r">Change to "R", slow back</string>
+
+    <string name="kia_settings_title">Parking guidance settings</string>
+    <string name="kia_settings_item1">Display guidance </string>
+    <string name="kia_settings_item2">F/R Proximity Warnings </string>
+    <string name="kia_settings_item3">front view mode </string>
+    <string name="kia_settings_item4">rear view mode </string>
+    <string name="kia_settings_item1_info">guidellnes are displayed in the rear view camere screen as shown below </string>
+    <string name="kia_settings_item2_info">Warming sign will be displayed when there is an object close to the front or back the car </string>
+    <string name="kia_settings_item3_info">Used to select the default screen for the front view camete screen </string>
+    <string name="kia_settings_item4_info">Used to select the default screen for the rear view camete screen </string>
+    
+    <string name="kia_settings_all_view">All views </string>
+    <string name="kia_settings_front">Front only </string>
+    <string name="kia_settings_front_left">Front + front left </string>
+    <string name="kia_settings_front_right">Front + front right </string>
+    <string name="kia_settings_rear">Rear only </string>
+    <string name="kia_settings_reat_left">Rear + rear left </string>
+    <string name="kia_settings_reat_right">Rear + rear right </string>
+    <string name="start">Start</string>
+    <string name="end">End</string>
+    <string name="set_up">Set up</string>
+    <string name="auxiliary">Auxiliary</string>
+    <string name="reversing">Reversing</string>
+    <string name="side_out">Side out</string>
+    <string name="side_stop">Side stop</string>
+
+    <string name="warning_no_signore_t">No video signal</string>
+    <string name="warning_driving_t">Regarder une vidéo en conduisant est interdit</string>
+	<string name="warning_preInstal">The system is being configured, do not turn off the power!</string>
+    <string name="warning_reset">The system configuration file has changed, and some of them will take effect after restarting the machine!</string>
+    
+    <string name="adjust">Adjust</string>
+    <string name="save">Save</string>
+    <string name="reset">Reset</string>
+    <string name="reversing_ruler_line">Reversing Ruler Line</string>
+    <string name="reversing_ruler_line_settings">Reversing Ruler Line Adjust</string>
+    <string name="warning_360error">Hardware does not support 360°view</string>
+	<string name="warning_360must9930">Please upgrade the BOOT of TP9930</string>
+	<string name="warning_360must2856">Please upgrade the BOOT of TP2856</string>
+    <string name="warning_360nodata">The camera have no data, please check your machine!</string>
+	<string name="warning_cpuhot">"The machine's CPU is too hot, please check your machine!"</string>
+	<string name="warning_camera6timeout">"Camera error, please wait for the camera to restart"</string>
+        <string name="camera_frame">Frame</string>
+    <string name="camera_title_camera">Camera</string>
+    <string name="camera_reset">Reset</string>
+    <string name="camera_title_settings">Camera Settings</string>
+        <string name="reverse_ahd_auto">AUTO</string>
+    <string name="reverse_ahd_ntsc">NTSC</string>
+    <string name="reverse_ahd_pal">PAL</string>
+    <string name="reverse_ahd_25f">AHD 720p 25fps</string>
+    <string name="reverse_ahd_30f">AHD 720p 30fps</string>
+    <string name="reverse_tvi_25f">TVI 720p 25fps</string>
+    <string name="reverse_tvi_30f">TVI 720p 30fps</string>
+    <string name="reverse_ahd_1080p_25f">AHD 1080p 25fps</string>
+    <string name="reverse_ahd_1080p_30f">AHD 1080p 30fps</string>
+    <string name="reverse_tvi_1080p_25f">TVI 1080p 25fps</string>
+    <string name="reverse_tvi_1080p_30f">TVI 1080p 30fps</string>
+    <string name="reverse_tip">Warning! Modifying this option may result in no video signal</string>
+        <string name="warning_signal_t">No video signal</string>
+    <string name="image_debounce">Image debounce</string>
+        <string name="ok">OK</string>
+    <string name="canal">NO</string>
+
+    <!-- Extra -->
+    <string name="bt_music">Bluetooth Music</string>
+</resources>

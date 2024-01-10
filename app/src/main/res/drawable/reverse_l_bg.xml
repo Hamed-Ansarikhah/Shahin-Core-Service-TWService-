@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<level-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:maxLevel="0" android:drawable="@drawable/reverse_l_bg_540" />
+    <item android:maxLevel="1" android:drawable="@drawable/reverse_l_bg_450" />
+    <item android:maxLevel="2" android:drawable="@drawable/reverse_l_bg_360" />
+    <item android:maxLevel="3" android:drawable="@drawable/reverse_l_bg_270" />
+    <item android:maxLevel="4" android:drawable="@drawable/reverse_l_bg_180" />
+    <item android:maxLevel="5" android:drawable="@drawable/reverse_l_bg_90" />
+    <item android:maxLevel="6" android:drawable="@drawable/reverse_l_bg_0" />
+    <item android:maxLevel="7" android:drawable="@drawable/reverse_l_bg_90n" />
+    <item android:maxLevel="8" android:drawable="@drawable/reverse_l_bg_180n" />
+    <item android:maxLevel="9" android:drawable="@drawable/reverse_l_bg_270n" />
+    <item android:maxLevel="10" android:drawable="@drawable/reverse_l_bg_360n" />
+    <item android:maxLevel="11" android:drawable="@drawable/reverse_l_bg_450n" />
+    <item android:maxLevel="12" android:drawable="@drawable/reverse_l_bg_540n" />
+</level-list>

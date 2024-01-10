@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music">"Müzik"</string>
+    <string name="radio">"Radyo"</string>
+    <string name="disc">"Disk"</string>
+    <string name="release">"serbest"</string>
+    <string name="memory">"hafıza"</string>
+    <string name="brightness">"Parlaklık"</string>
+    <string name="contrast">"Kontrast"</string>
+    <string name="saturation">"Doygunluk"</string>
+
+    <string name="warning_no_signore_t">"Video sinyali yok"</string>
+    <string name="warning_driving_t">"Araba kullanırken video izlemek yasaktır"</string>
+
+    <!-- Extra -->
+    <string name="bt_music">"Bluetooth müzik"</string>
+</resources>

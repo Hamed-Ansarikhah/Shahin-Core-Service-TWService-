@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent" >
+
+    <SurfaceView
+        android:id="@+id/surface_view"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <RelativeLayout
+        android:id="@+id/hb"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true" >
+
+		<ImageView
+			android:id="@+id/home"
+			android:visibility="gone"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_alignParentLeft="true"
+			android:background="@drawable/b_c_fg"
+			android:src="@drawable/home"
+			android:scaleType="center"
+			android:clickable="true"
+			android:onClick="onClick" />
+		<ImageView
+			android:id="@+id/back"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_alignParentRight="true"
+			android:background="@drawable/b_c_fg"
+			android:src="@drawable/back"
+			android:scaleType="center"
+			android:clickable="true"
+			android:onClick="onClick" />
+
+    </RelativeLayout>
+
+    <FrameLayout
+        android:id="@+id/warning_image"
+        android:layout_width="380dp"
+        android:layout_height="144dp"
+        android:layout_centerInParent="true"
+        android:visibility="gone" >
+
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:scaleType="center"
+            android:src="@drawable/warning_novideosignal" />
+
+        <TextView
+            android:id="@+id/warning_text_signal"
+            android:layout_width="380dp"
+            android:layout_height="144dp"
+            android:layout_marginEnd="13dp"
+            android:layout_marginStart="13dp"
+            android:gravity="center"
+            android:singleLine="false"
+            android:text="@string/warning_no_signore_t"
+            android:textColor="#000"
+            android:layout_gravity="center"
+            android:textSize="36dp" />
+    </FrameLayout>
+
+</RelativeLayout>

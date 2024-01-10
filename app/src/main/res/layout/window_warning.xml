@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical" >
+
+		    <RelativeLayout
+                    android:id="@+id/warning_image"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/cvbs_mask">
+			  <TextView
+                        android:id="@+id/warning_driving"
+                        android:layout_width="@dimen/tw_dp_w456"
+                        android:layout_height="@dimen/tw_dp_h173"
+                        android:layout_centerInParent="true"
+                        android:background="@drawable/warning_driving"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:paddingLeft="@dimen/tw_dp_w134"
+                        android:paddingRight="@dimen/tw_dp_w14"
+                        android:text="@string/warning_driving_t"
+                        android:textColor="#000"
+                        android:textSize="@dimen/tw_dp_h26" />
+						
+            </RelativeLayout>
+
+</LinearLayout>

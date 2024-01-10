@@ -1,0 +1,469 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="550dip"
+    android:layout_height="450dp"
+    android:background="#E6000000" >
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="50dip"
+        android:layout_centerHorizontal="true"
+        android:gravity="center" >
+
+        <TextView
+            android:id="@+id/tv_layout_frame"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:clickable="true"
+            android:drawableBottom="@drawable/lev_camera_title_line"
+            android:gravity="center"
+            android:text="@string/camera_frame"
+            android:textColor="@color/camera_title_white"
+            android:textSize="24dp" />
+
+        <TextView
+            android:id="@+id/tv_layout_camera"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:clickable="true"
+            android:drawableBottom="@drawable/lev_camera_title_line"
+            android:gravity="center"
+            android:text="@string/camera_title_camera"
+            android:textColor="@color/camera_title_white"
+            android:textSize="24dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/layout_frame"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="70dip"
+        android:gravity="center_horizontal"
+        android:visibility="gone"
+        android:orientation="vertical" >
+
+        <TextView
+            android:id="@+id/brightness_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dip"
+            android:gravity="center"
+            android:text="@string/brightness"
+            android:textColor="#ffffff"
+            android:textSize="18dip" />
+
+        <LinearLayout
+            android:layout_width="450dip"
+            android:layout_height="50dip"
+            android:gravity="center" >
+
+            <ImageView
+                android:id="@+id/brightness_down"
+                android:layout_width="50dip"
+                android:layout_height="50dip"
+                android:scaleType="center"
+                android:src="@drawable/btn_down"
+                android:text="@string/down" />
+
+            <SeekBar
+                android:id="@+id/brightness_level"
+                android:layout_width="300dip"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="5dp"
+                android:layout_marginRight="5dp"
+                android:maxHeight="9dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:progressDrawable="@drawable/progressdrawable"
+                android:thumb="@drawable/thumb"
+                android:thumbOffset="21dp" />
+
+            <ImageView
+                android:id="@+id/brightness_up"
+                android:layout_width="50dip"
+                android:layout_height="50dip"
+                android:scaleType="center"
+                android:src="@drawable/btn_up"
+                android:text="@string/up" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/contrast_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dip"
+            android:gravity="center"
+            android:text="@string/contrast"
+            android:textColor="#ffffff"
+            android:textSize="18dip" />
+
+        <LinearLayout
+            android:layout_width="450dip"
+            android:layout_height="50dip"
+            android:gravity="center" >
+
+            <ImageView
+                android:id="@+id/contrast_down"
+                android:layout_width="50dip"
+                android:layout_height="50dip"
+                android:scaleType="center"
+                android:src="@drawable/btn_down"
+                android:text="@string/down" />
+
+            <SeekBar
+                android:id="@+id/contrast_level"
+                android:layout_width="300dip"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="5dp"
+                android:layout_marginRight="5dp"
+                android:maxHeight="9dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:progressDrawable="@drawable/progressdrawable"
+                android:thumb="@drawable/thumb"
+                android:thumbOffset="21dp" />
+
+            <ImageView
+                android:id="@+id/contrast_up"
+                android:layout_width="50dip"
+                android:layout_height="50dip"
+                android:scaleType="center"
+                android:src="@drawable/btn_up"
+                android:text="@string/up" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/saturation_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dip"
+            android:gravity="center"
+            android:text="@string/saturation"
+            android:textColor="#ffffff"
+            android:textSize="18dip" />
+
+        <LinearLayout
+            android:layout_width="450dip"
+            android:layout_height="50dip"
+            android:gravity="center" >
+
+            <ImageView
+                android:id="@+id/saturation_down"
+                android:layout_width="50dip"
+                android:layout_height="50dip"
+                android:scaleType="center"
+                android:src="@drawable/btn_down"
+                android:text="@string/down" />
+
+            <SeekBar
+                android:id="@+id/saturation_level"
+                android:layout_width="300dip"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="5dp"
+                android:layout_marginRight="5dp"
+                android:maxHeight="9dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:progressDrawable="@drawable/progressdrawable"
+                android:thumb="@drawable/thumb"
+                android:thumbOffset="21dp" />
+
+            <ImageView
+                android:id="@+id/saturation_up"
+                android:layout_width="50dip"
+                android:layout_height="50dip"
+                android:scaleType="center"
+                android:src="@drawable/btn_up"
+                android:text="@string/up" />
+        </LinearLayout>
+<LinearLayout
+        android:layout_width="450dip"
+        android:layout_height="60dip"
+        android:gravity="center_vertical"
+        android:orientation="horizontal" >
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:paddingLeft="20dip"
+            android:paddingRight="10dip"
+            android:singleLine="true"
+            android:text="@string/reversing_ruler_line"
+            android:textColor="#FFFFFF"
+            android:textSize="24dip" />
+
+        <ImageView
+            android:id="@+id/reversing_ruler_line"
+            android:layout_width="100dip"
+            android:layout_height="60dip"
+            android:clickable="true"
+            android:scaleType="centerInside"
+            android:src="@drawable/btn_switch" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:src="@drawable/title_xian" />
+
+    <LinearLayout
+        android:layout_width="450dip"
+        android:layout_height="60dip"
+        android:gravity="center_vertical"
+        android:orientation="horizontal" >
+
+        <TextView
+            android:id="@+id/reversing_ruler_line_settings"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="true"
+            android:gravity="center_vertical"
+            android:paddingLeft="20dip"
+            android:paddingRight="20dip"
+            android:singleLine="true"
+            android:text="@string/reversing_ruler_line_settings"
+            android:textColor="#FFFFFF"
+            android:textSize="24dip"
+            android:visibility="visible" />
+    </LinearLayout>
+        <TextView
+            android:id="@+id/tv_camera_reset"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/btn_camera_alarm_user"
+            android:clickable="true"
+            android:gravity="center"
+            android:text="@string/camera_reset"
+            android:textColor="#FFF"
+            android:textSize="24dp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scrollViewCamera"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginTop="54dip"
+        android:gravity="center_horizontal"
+        android:orientation="vertical" 
+        android:visibility="visible">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical" >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:gravity="center"
+                android:orientation="horizontal" >
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/camera_title_settings"
+                    android:textColor="#FFFFFF"
+                    android:textSize="24dip" />
+
+                <TextView
+                    android:id="@+id/reverse_ahd"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_weight="1"
+                    android:gravity="right"
+                    android:text="@string/reverse_ahd_30f"
+                    android:textColor="@color/blue"
+                    android:textSize="16dip" />
+
+                <ImageView
+                    android:id="@+id/lev_arrow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="28dp"
+                    android:layout_marginRight="8dp"
+                    android:background="@drawable/button_jiantou"
+                    android:clickable="true"
+                    android:scaleType="center"
+                    android:src="@drawable/lev_arrow" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/camera_title_settings"
+                android:src="@drawable/title_xian" />
+
+            <LinearLayout
+                android:id="@+id/layout_camera"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_horizontal"
+                android:orientation="vertical" >
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/reverse_tip"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp" />
+
+                <RadioGroup
+                    android:id="@+id/ahd_check"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingLeft="26dp"
+                    android:paddingRight="26dp" >
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingBottom="12dp"
+                        android:paddingTop="18dp" >
+
+                        <RadioButton
+                            android:id="@+id/ahd_auto"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_ahd_auto" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="2dp"
+                            android:layout_weight="1" />
+
+                        <RadioButton
+                            android:id="@+id/ahd_ntsc"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_ahd_ntsc" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="2dp"
+                            android:layout_weight="1" />
+
+                        <RadioButton
+                            android:id="@+id/ahd_pal"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_ahd_pal" />
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingBottom="12dp"
+                        android:paddingTop="6dp" >
+
+                        <RadioButton
+                            android:id="@+id/ahd_25f"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_ahd_25f" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="2dp"
+                            android:layout_weight="1" />
+
+                        <RadioButton
+                            android:id="@+id/ahd_30f"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_ahd_30f" />
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingBottom="18dp"
+                        android:paddingTop="6dp" >
+
+                        <RadioButton
+                            android:id="@+id/ahd_1080p_25f"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_ahd_1080p_25f" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="2dp"
+                            android:layout_weight="1" />
+
+                        <RadioButton
+                            android:id="@+id/ahd_1080p_30f"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_ahd_1080p_30f" />
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingBottom="18dp"
+                        android:paddingTop="6dp" >
+
+                        <RadioButton
+                            android:id="@+id/tvi_25f"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_tvi_25f" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="2dp"
+                            android:layout_weight="1" />
+
+                        <RadioButton
+                            android:id="@+id/tvi_30f"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_tvi_30f" />
+                    </TableRow>
+
+                    <TableRow
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingBottom="18dp"
+                        android:paddingTop="6dp" >
+
+                        <RadioButton
+                            android:id="@+id/tvi_1080p_25f"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_tvi_1080p_25f" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="2dp"
+                            android:layout_weight="1" />
+
+                        <RadioButton
+                            android:id="@+id/tvi_1080p_30f"
+                            style="@style/cus_rb_480dp"
+                            android:text="@string/reverse_tvi_1080p_30f" />
+                    </TableRow>
+                </RadioGroup>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_camera_cis"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/btn_camera_alarm_user"
+                android:clickable="true"
+                android:gravity="center"
+                android:text="@string/ok"
+                android:textColor="#FFF"
+                android:textSize="24dp" />
+        </LinearLayout>
+    </ScrollView>
+
+</RelativeLayout>

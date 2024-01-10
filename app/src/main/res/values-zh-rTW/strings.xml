@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="brightness">亮度</string>
+    <string name="contrast">對比度</string>
+    <string name="saturation">色度</string>
+    <string name="camera_title">原車攝像頭</string>
+    <string name="car_saturation">飽和度</string>
+    <string name="volume">音量</string>
+    <string name="radio">收音</string>
+    <string name="disc">碟片</string>
+    <string name="bt">電話</string>
+    <string name="navi">導航</string>
+    <string name="tv">電視</string>
+    <string name="stop">請停車</string>
+    <string name="music">音樂</string>
+    <string name="video">視頻</string>
+    <string name="photo">圖庫</string>
+    <string name="release">釋放</string>
+    <string name="memory">内存</string>
+    <string name="calibration">屏幕校準</string>
+    <string name="ui">UI未授權, 請聯繫供應商</string>
+    <string name="box">协议盒无效, 請聯繫供應商</string>
+    <string name="cvbs_mode_title">CVBS 模式</string>
+    <string name="cvbs_mode_interlace">逐行顯示</string>
+    <string name="cvbs_mode_deinterlace">隔行顯示</string>
+    
+    <string-array name="cvbs_mode_entries">
+        <item>交錯</item>
+        <item>隔行顯示</item>
+    </string-array>
+    <string name="reverse_nissan_no_prompt_display">無提示語顯示</string>
+    <string name="reverse_nissan_ensure_it_is_safe_before_manoeuvring">確保在操控之前是安全的</string>
+    <string name="reverse_nissan_park_assist_not_available">泊車輔助不可用</string>
+    <string name="reverse_nissan_use_turn_signal_to_change_side">使用轉向信號改變方向</string>
+    <string name="reverse_nissan_select_forward_gear">選擇前進擋</string>
+    <string name="reverse_nissan_space_found_drive_forward">發現空間，前進行駛</string>
+    <string name="reverse_nissan_stop_next_to_empty_parking_space">停在空的車位傍邊</string>
+    <string name="reverse_nissan_press_to_set_parking_position">按“△▽”設置泊車位置</string>
+    <string name="reverse_nissan_adjust_park_position">調整停車位置</string>
+    <string name="reverse_nissan_park_assist_cancelled">泊車輔助取消</string>
+    <string name="reverse_nissan_drive_backwards">向後行駛</string>
+    <string name="reverse_nissan_stop_and_select_reverse_gear">停止并選擇倒擋</string>
+    <string name="reverse_nissan_drive_forwards">前行</string>
+    <string name="reverse_nissan_stop_and_select_forward_gear">停止并選擇前進擋</string>
+    <string name="reverse_nissan_park_assist_finished">泊車輔助完成</string>
+    <string name="reverse_nissan_centre_steering_wheel">中心方向盤</string>
+    <string name="reverse_nissan_remove_trailer">解除拖車</string>
+    <string name="reverse_nissan_vdc_must_be_on">VDC 必須為ON</string>
+    <string name="reverse_nissan_close_door_to_start">關門開始</string>
+    <string name="reverse_nissan_system_fault">系統故障</string>
+    <string name="reverse_nissan_park_assist_fault">泊車輔助故障</string>
+    <string name="reverse_nissan_over_speed">超速</string>
+    <string name="reverse_nissan_steering_intervened">轉向干預</string>
+    <string name="reverse_nissan_trailer_on">拖車 ON</string>
+    <string name="reverse_nissan_vdc_active">VDC 有效</string>
+    <string name="reverse_nissan_door_open_belt_off">門打開/未係安全帶</string>
+    <string name="reverse_nissan_time_out">超時</string>
+    <string name="reverse_nissan_engine_not_active">引擎未激活</string>
+    <string name="reverse_nissan_esp_not_active">Esp 未激活</string>
+    <string name="reverse_nissan_fwd_gear_outside_of_park_slot">前輪驅動到泊車位外</string>
+    <string name="reverse_nissan_resume_not_possible">不可恢復</string>
+    <string name="reverse_nissan_stop">停止</string>
+    <string name="reverse_nissan_select_reverse_gear">選擇倒擋</string>
+    <string name="reverse_nissan_check_surroundings">檢查周圍環境</string>
+    <string name="reverse_nissan_stop_beside_park_slot_to_start_park_assist">在停車位旁停下并啟動泊車輔助</string>
+    <string name="reverse_nissan_reduce_speed">降低速度</string>
+    <string name="reverse_nissan_steering_rotating">方向盤轉動</string>
+    <string name="reverse_nissan_drive_forward_with_care">小心駕駛</string>
+    <string name="reverse_nissan_drive_backward_with_care">小心倒車</string>
+    <string name="reverse_nissan_check_obstacle">檢查障礙物</string>
+    
+    <string name="reverse_nissan_how_to_use_bay_parking">如何使用泊車輔助</string>
+    <string name="reverse_nissan_position_blue_box_in_empty_target_space">"① 將車駛入藍色空車位"</string>
+    <string name="reverse_nissan_red_lines_show_limits_of_the_system">"② 紅線顯示系統範圍"</string>
+    <string name="reverse_nissan_push_start_to_initiate_auto_steering">"③ 按'Start' ,啟動汽車轉向"</string>
+    <string name="reverse_nissan_no_obstacle_avoidance_function_always_check_surroundings">"※ 沒有躲避功能，時刻注意周圍環境"</string>
+    <string name="reverse_nissan_brake_manually">"※ 手動剎車"</string>
+    <string name="reverse_nissan_release_steering_wheel_during_auto_steer">"※ 鬆開方向盤在駕駛汽車"</string>
+
+    <string name="warning_no_signore_t">無視頻信號</string>
+    <string name="warning_driving_t">行駛中禁止觀看視頻</string>
+	<string name="warning_preInstal">系統正在配置中，請勿關閉電源！ </string>
+    <string name="warning_reset">系統配置已完成，部分功能需重啟後生效！</string>
+    <string name="adjust">調節</string>
+    <string name="save">保存</string>
+    <string name="reset">重置</string>
+    <string name="reversing_ruler_line">倒車標尺線</string>
+    <string name="reversing_ruler_line_settings">倒車標尺線調節</string>
+    <string name="warning_360error">硬件不支持360°影像</string>
+	<string name="warning_360must9930">請升級TP9930的BOOT</string>
+	<string name="warning_360must2856">請升級TP2856的BOOT</string>
+    <string name="warning_360nodata">360 無圖像數據，請檢查機器硬件！</string>
+	<string name="warning_cpuhot">機器的CPU溫度太高，請檢查機器硬件！</string>
+	<string name="warning_camera6timeout">監視器出錯，請等待監視器重啓</string>
+	<string name="camera_frame">畫面</string>
+    <string name="camera_title_camera">攝像頭</string>
+    <string name="camera_reset">復位</string>
+    <string name="camera_title_settings">攝像頭設置</string>
+    <string name="reverse_ahd_auto">自動</string>
+    <string name="reverse_tip">警告！修改此選項可能導致無視頻信號</string>
+    <string name="ok">確定</string>
+    <string name="canal">取消</string>
+
+    <!-- Extra -->
+    <string name="bt_music">藍牙音樂</string>
+</resources>

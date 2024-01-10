@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="316dip"
+    android:layout_height="316dip"
+    android:background="@drawable/door_bg"
+    android:gravity="center" >
+
+    <RelativeLayout
+	    android:layout_width="match_parent"
+	    android:layout_height="match_parent" >
+
+		<ImageView
+		    android:id="@+id/door_b"
+		    android:visibility="visible"
+		    android:layout_width="wrap_content"
+		    android:layout_height="wrap_content"
+		    android:layout_centerInParent="true"
+		    android:src="@drawable/door_b" />
+		<ImageView
+		    android:id="@+id/door_br"
+		    android:visibility="gone"
+		    android:layout_width="wrap_content"
+		    android:layout_height="wrap_content"
+		    android:layout_centerInParent="true"
+		    android:src="@drawable/door_br" />
+		<ImageView
+		    android:id="@+id/door_bl"
+		    android:visibility="gone"
+		    android:layout_width="wrap_content"
+		    android:layout_height="wrap_content"
+		    android:layout_centerInParent="true"
+		    android:src="@drawable/door_bl" />
+		<ImageView
+		    android:id="@+id/door_fr"
+		    android:visibility="gone"
+		    android:layout_width="wrap_content"
+		    android:layout_height="wrap_content"
+		    android:layout_centerInParent="true"
+		    android:src="@drawable/door_fr" />
+		<ImageView
+		    android:id="@+id/door_fl"
+		    android:visibility="gone"
+		    android:layout_width="wrap_content"
+		    android:layout_height="wrap_content"
+		    android:layout_centerInParent="true"
+		    android:src="@drawable/door_fl" />
+					
+	</RelativeLayout>
+
+</LinearLayout>

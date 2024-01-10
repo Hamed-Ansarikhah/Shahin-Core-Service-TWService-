@@ -1,0 +1,220 @@
+/*
+ * Copyright (C) 2007 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.tw.service;
+
+
+import android.content.Context;
+import android.graphics.PixelFormat;
+import android.os.Handler;
+import android.os.Message;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.WindowManager;
+import android.view.View.OnClickListener;
+import android.view.WindowManager.LayoutParams;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.SeekBar;
+import android.widget.SeekBar.OnSeekBarChangeListener;
+import android.widget.TextView;
+import android.tw.john.TWUtil;
+
+public class VolumePanel extends Handler {
+    private static final String TAG = "VolumePanel";
+    private static boolean LOGD = false;
+
+    private static final int FREE_DELAY = 10000;
+
+    private static final int MSG_VOLUME_CHANGED = 0;
+    private static final int MSG_FREE_RESOURCES = 1;
+    private static final int REMOVE_VIEW = 2;
+    
+
+    protected Context mContext;
+
+    /*private final MToast mToast;*/
+    private final View mView;
+    private final TextView mMessage;
+    private final TextView mAdditionalMessage;
+    private final ImageView mSmallStreamIcon;
+    private final ImageView mLargeStreamIcon;
+    private final SeekBar mLevel;
+    private TWUtil mTWUtil;
+    
+    private WindowManager mWindowManager;
+	private LayoutParams mLayoutParams;
+	/*private TextView mIncomingText;
+	private boolean isShow = false;
+	private float startX = 0, startY = 0;
+	private float startRawX = 0, startRawY = 0;
+	private double stateHeight;*/
+	
+	public boolean mMute = false;
+
+    public VolumePanel(Context context,TWUtil TW) {
+        mContext = context;
+        mTWUtil = TW;
+        /*mToast = new MToast(context);*/
+        mWindowManager = (WindowManager)mContext.getSystemService(mContext.WINDOW_SERVICE);
+		
+        LayoutInflater inflater = (LayoutInflater) context
+                .getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+        View view = mView = inflater.inflate(R.layout.volume_adjust, null);
+        
+        mLayoutParams = new LayoutParams(LayoutParams.WRAP_CONTENT,
+				LayoutParams.WRAP_CONTENT
+				, (mWindowManager.getDefaultDisplay().getWidth() - 700)/2, 0, 
+				LayoutParams.TYPE_PHONE, 
+				LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE, 
+				PixelFormat.RGBA_8888);
+		mLayoutParams.gravity = Gravity.TOP | Gravity.LEFT;
+        mMessage = (TextView) view.findViewById(R.id.message);
+        mAdditionalMessage =
+                (TextView) view.findViewById(R.id.additional_message);
+        mSmallStreamIcon = (ImageView) view.findViewById(R.id.other_stream_icon);
+        mSmallStreamIcon.setOnClickListener(new OnClickListener() {				
+			@Override
+			public void onClick(View v) {
+				mTWUtil.write(0x0203, 0x00, mMute ? 0 : 1);		
+				mMute = !mMute;
+			}
+		});
+        mLargeStreamIcon = (ImageView) view.findViewById(R.id.ringer_stream_icon);
+        mLevel = (SeekBar) view.findViewById(R.id.level);
+        mLevel.setOnSeekBarChangeListener(new OnSeekBarChangeListener() {
+			
+			@Override
+			public void onStopTrackingTouch(SeekBar seekBar) {
+				
+			}
+			
+			@Override
+			public void onStartTrackingTouch(SeekBar seekBar) {
+				
+			}
+			
+			@Override
+			public void onProgressChanged(SeekBar seekBar, int progress,
+					boolean fromUser) {
+				if(fromUser){
+					mTWUtil.write(0x0203, 0x01, progress);
+				}
+				updateREMOVE_VIEW();
+			}
+		});
+    }
+
+    public void postVolumeChanged(int level, int max) {
+        if (hasMessages(MSG_VOLUME_CHANGED)) return;
+        removeMessages(MSG_FREE_RESOURCES);
+        obtainMessage(MSG_VOLUME_CHANGED, level, max).sendToTarget();
+        mSmallStreamIcon.setVisibility(View.VISIBLE);
+        mSmallStreamIcon.setImageResource(mMute ? R.drawable.ic_volume_off_small : R.drawable.ic_volume_small);
+    }
+
+    /**
+     * Override this if you have other work to do when the volume changes (for
+     * example, vibrating, playing a sound, etc.). Make sure to call through to
+     * the superclass implementation.
+     */
+    protected void onVolumeChanged(int level, int max) {
+        onShowVolumeChanged(level, max);
+        removeMessages(MSG_FREE_RESOURCES);
+        sendMessageDelayed(obtainMessage(MSG_FREE_RESOURCES), FREE_DELAY);
+    }
+
+    public boolean isViewShow = false;
+    protected void onShowVolumeChanged(int level, int max) {
+        level &= 0x7fffffff;
+        setSmallIcon(level);
+        if(level == 0) {
+	        mMessage.setText("");
+        } else {
+	        mMessage.setText("" + level);
+        }
+        mAdditionalMessage.setVisibility(View.GONE);
+        if (max != mLevel.getMax()) {
+            mLevel.setMax(max);
+        }
+        mLevel.setProgress(level);
+        
+        if(!isViewShow){
+        	isViewShow = true;
+        	mWindowManager.addView(mView, mLayoutParams);
+        	sendEmptyMessageDelayed(REMOVE_VIEW, 2500);
+        }
+        /*mToast.setView(mView);
+        mToast.setDuration(MToast.LENGTH_SHORT);
+        mToast.setGravity(Gravity.TOP, 0, 0);
+        mToast.show();*/
+    }
+    
+    private void updateREMOVE_VIEW(){
+    	removeMessages(REMOVE_VIEW);
+    	sendEmptyMessageDelayed(REMOVE_VIEW, 2500);
+    }
+
+
+    /**
+     * Makes the small icon visible, and hides the large icon.
+     *
+     * @param index The volume index, where 0 means muted.
+     */
+    private void setSmallIcon(int level) {
+        mLargeStreamIcon.setVisibility(View.GONE);
+        mSmallStreamIcon.setVisibility(View.VISIBLE);
+        if((level & 0x80000000) == 0x80000000) {
+            mSmallStreamIcon.setImageResource(R.drawable.ic_audio_off);
+        } else {
+            mSmallStreamIcon.setImageResource((level == 0) ? R.drawable.ic_volume_off_small : R.drawable.ic_volume_small);
+        }
+    }
+
+    protected void onFreeResources() {
+        // We'll keep the views, just ditch the cached drawable and hence
+        // bitmaps
+        mSmallStreamIcon.setImageDrawable(null);
+        mLargeStreamIcon.setImageDrawable(null);
+    }
+
+    @Override
+    public void handleMessage(Message msg) {
+        switch (msg.what) {
+            case MSG_VOLUME_CHANGED: {
+            	
+                onVolumeChanged(msg.arg1, msg.arg2);
+                updateREMOVE_VIEW();
+                break;
+            }
+            case MSG_FREE_RESOURCES: {
+                onFreeResources();
+                updateREMOVE_VIEW();
+                break;
+            }
+            case REMOVE_VIEW:{
+            	if(isViewShow){
+            		mWindowManager.removeView(mView);
+                	isViewShow = false;
+            	}
+            	break;
+            }
+        }
+    }
+}

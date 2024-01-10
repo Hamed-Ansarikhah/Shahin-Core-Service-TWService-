@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="volume">"Громкость"</string>
+    <string name="radio">"Радио"</string>
+    <string name="disc">"Диск"</string>
+    <string name="bt">"Телефон"</string>
+    <string name="navi">"Навигация"</string>
+    <string name="tv">"ТВ"</string>
+    <string name="music">"Музыка"</string>
+    <string name="video">"Видео"</string>
+    <string name="photo">"Фото"</string>
+    
+    <string name="warning_no_signore_t">"Нет видеосигнала"</string>
+    <string name="warning_driving_t">"Смотреть видео во время вождения запрещено"</string>
+	 <string name="warning_preInstal">"Система настраивается, не выключайте питание!"</string>
+    <string name="warning_reset">"Файл конфигурации системы изменился, и некоторые из них вступят в силу после перезагрузки компьютера!"</string>
+	<string name="warning_360error">Оборудование не поддерживает обзор на 360 °</string>
+	<string name="warning_360nodata">У камеры нет данных, проверьте свою машину!</string>
+	<string name="warning_cpuhot">Процессор устройства слишком горячий, проверьте свою машину!</string>
+
+    <!-- Extra -->
+    <string name="bt_music">"Музыка Bluetooth"</string>
+</resources>

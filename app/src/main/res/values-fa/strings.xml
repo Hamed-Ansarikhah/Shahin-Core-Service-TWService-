@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="volume">"حجم صدا"</string>
+    <string name="radio">"رادیو"</string>
+    <string name="disc">"دیسک"</string>
+    <string name="ipod">"آيبود"</string>
+    <string name="bt">"تلفن"</string>
+    <string name="navi">"جهت یاب"</string>
+    <string name="tv">"تلویزیون"</string>
+    <string name="music">"موزیک"</string>
+    <string name="video">"ویدیو"</string>
+    <string name="photo">"عکس"</string>
+    
+    <string name="warning_no_signore_t">"Pas de signal vidéo"</string>
+    <string name="warning_driving_t">"تماشای فیلم هنگام رانندگی ممنوع است"</string>
+
+    <!-- Extra -->
+    <string name="bt_music">"موسیقی بلوتوث"</string>
+</resources>
