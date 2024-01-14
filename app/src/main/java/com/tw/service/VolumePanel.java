@@ -68,7 +68,11 @@ public class VolumePanel extends Handler {
 	
 	public boolean mMute = false;
 
-    public VolumePanel(Context context,TWUtil TW) {
+    public int getmLevel() {
+        return mLevel.getProgress();
+    }
+
+    public VolumePanel(Context context, TWUtil TW) {
         mContext = context;
         mTWUtil = TW;
         /*mToast = new MToast(context);*/

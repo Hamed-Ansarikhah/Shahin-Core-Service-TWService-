@@ -119,6 +119,7 @@ public class TWService extends Service {
 	private int mCall = 0;
 	private int mActivity = 0;
 	private int mLevel = 0, mMax = 0;
+	boolean hideVolume = false ;
 	private int mSR = 0;
 	private boolean isSystemNavi = false;
 	private int mConfig = -1;
@@ -372,7 +373,9 @@ public class TWService extends Service {
 		@Override
 		public void handleMessage(Message msg) {
 			try {
+
 				switch(msg.what) {
+
 					case 0x0204: {
 						nightMode = msg.arg1 == 1 ? true : false;
 						int dayValue = msg.arg2 & 0xff;
@@ -943,7 +946,7 @@ public class TWService extends Service {
 						if(mVNavi != (obj[0] & 0xff)) {
 							mVNavi = obj[0] & 0xff;
 							if(mVNavi < 1) mVNavi = 1;
-							if(!isSystemNavi) mAudioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, mVNavi, 0);
+							if(!isSystemNavi) mAudioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, mVNavi, 0);//check hamed
 						}
 						mMusicNavi = obj[1] & 0xff;
 						if(mMusicNavi < 1) mMusicNavi = 1;
@@ -1352,9 +1355,11 @@ public class TWService extends Service {
 								}
 
 								break;
-							case 0x75://rayan_factory_reset
+							case 0x75://rayan_hide/unhide volume
+//								Log.i("TWService---", "msg.arg1 = "+msg.arg1);
+//								mVolumePanel.postVolumeChanged(msg.arg1 , mMax);
 
-//								clearNeshan();
+								hideVolume = (msg.arg1 == 1)?true:false ;
 
 								break;
 							case 0x76://rayan_lockscreen
@@ -1387,13 +1392,18 @@ public class TWService extends Service {
 								}
 								break;
 							}
-							case 0x78: { // Rayan_soundMix_state
+							case 0x78: { // Rayan_soundMix_state hamed
 								mAudioManager.setStreamVolume(AudioManager.STREAM_MUSIC, msg.arg1 == 1 ? 8 : 15, 0);
 								mAudioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, msg.arg1 == 1 ? 15 : 15, 0);
 								break;
 							}
-							case 0x79: { // Rayan_set_Navi_app
+							case 0x79: { // Rayan_set_Navi_app hamed
 								setNaviName(msg.arg1 == 1 ? "com.google.android.apps.maps" : "org.rajman.neshan.traffic.tehran.navigator");
+								break;
+							}
+							case 0x80: { // Rayan_sendVolume
+								sendVolumeLevelBroadcast(mVolumePanel.getmLevel(),false);
+//								Log.i("volumepanelHAMED",mVolumePanel.getmLevel()+"");
 								break;
 							}
 							case 0x10: {
@@ -2568,26 +2578,37 @@ public class TWService extends Service {
 //                            }
 //                        }
 //                        break;
-						mLevel = msg.arg1 & 0x7fffffff;
+//						Log.i("volume=volume=volume","msg.what = "+msg.what+" - "+"msg.arg1 = "+msg.arg1+" - "+"msg.arg2 = "+msg.arg2+" - "+"mLevel = "+mLevel
+//								);
+
+
+						mLevel = msg.arg1 & 0x7fffffff ;
+
 						boolean mute = (msg.arg1 & 0x80000000) == 0x80000000;
 						mMax = msg.arg2 & 0x7fffffff;
 						boolean hide = (msg.arg2 & 0x80000000) == 0x80000000;
 
-//						Log.i("volume=volume=volume","msg.what = "+msg.what+" - "+"msg.arg1 = "+msg.arg1+" - "+"msg.arg2 = "+msg.arg2+" - "+"mLevel = "+mLevel
-//								+" - "+"mute = "+mute);
+
 //						if(!hide) {
-						if(mute) {
-							postAirChanged(0x0501, 0, 0, null);
-							mVolumePanel.postVolumeChanged(0, mMax);
-						} else {
-							if(mSource == 0) {
+						if(!hideVolume) {
+							if (mute) {
 								postAirChanged(0x0501, 0, 0, null);
-								mVolumePanel.postVolumeChanged(mLevel | 0x80000000, mMax);
+								mVolumePanel.postVolumeChanged(0, mMax);
+								sendVolumeLevelBroadcast(0,true);//rayan_send volume
 							} else {
-								postAirChanged(0x0501, 0, 0, null);
-								mVolumePanel.postVolumeChanged(mLevel, mMax);
+								if (mSource == 0) {
+									postAirChanged(0x0501, 0, 0, null);
+									mVolumePanel.postVolumeChanged(mLevel | 0x80000000, mMax);
+									sendVolumeLevelBroadcast(mLevel,true);//rayan_send volume
+								} else {
+									postAirChanged(0x0501, 0, 0, null);
+									mVolumePanel.postVolumeChanged(mLevel, mMax);
+									sendVolumeLevelBroadcast(mLevel,true);//rayan_send volume
+								}
 							}
 						}
+//						}
+
 						break;
 					}
 					case 0x0404:
@@ -8234,12 +8255,19 @@ public class TWService extends Service {
 		sendBroadcast(intent);
 	}
 
-	public void sendVolumeLevelBroadcast(){
+	public void sendVolumeLevelBroadcast(int level,boolean eq){
 		final Intent intent=new Intent();
-		intent.setAction("com.android.lockscreen.start");
+		intent.setAction("com.android.level");
+		intent.putExtra("level",level);
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.rayan.rayanquickbase3","com.rayan.rayanquickbase3.receivers.StartLockScreen"));
+				new ComponentName("com.hooshafzar.shahineq","com.hooshafzar.shahineq.receivers.VolumeLevelReceiver"));
 		sendBroadcast(intent);
+		if(!eq){
+			intent.setComponent(
+					new ComponentName("com.tw.bt","com.tw.bt.receivers.VolumeLevelReceiver"));
+			sendBroadcast(intent);
+		}
+
 	}
 }
