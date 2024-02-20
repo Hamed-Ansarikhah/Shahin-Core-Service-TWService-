@@ -31,15 +31,15 @@ android {
     signingConfigs {
         getByName("debug") {
             keyAlias = "android"
-            keyPassword = "topway520"
-            storeFile = file("../t3_platform.jks")
-            storePassword = "topway520"
+            keyPassword = "dofun8888"
+            storeFile = file("../platform.jks")
+            storePassword = "dofun8888"
         }
         create("release") {
             keyAlias = "android"
-            keyPassword = "topway520"
-            storeFile = file("../t3_platform.jks")
-            storePassword = "topway520"
+            keyPassword = "dofun8888"
+            storeFile = file("../platform.jks")
+            storePassword = "dofun8888"
         }
     }
 

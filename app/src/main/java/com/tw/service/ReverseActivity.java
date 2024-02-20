@@ -44,11 +44,13 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import android.hardware.Camera;
 import android.tw.john.TWUtil;
+import android.widget.Toast;
 
 public class ReverseActivity extends Activity implements SurfaceHolder.Callback {
     private static final String TAG = "ReverseActivity";
@@ -80,6 +82,9 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	private int w = 1024, h = 600;
 	private boolean mPreview = false;
+
+	private float reverseVolumeRatio = 0.5f ;
+	private int lastVolumeLevel = 15 ;
 	
 	public void setPreview(boolean on) {
 		if (on && !mPreview) {
@@ -968,11 +973,27 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 				mMode2=0;
 			}
 		}
-		
-    
-    }
 
-    private void showCamera_settings(){
+//		setReverseVolume();
+
+	}
+
+	private void setReverseVolume() {
+		WeakReference<TWService> twService = TWService.instance ;
+		if(twService!=null ){
+			twService.get().hideVolume = true ;
+			lastVolumeLevel = twService.get().mVolumePanel.getmLevel();
+			int reverseVolume = (int)((float) lastVolumeLevel*reverseVolumeRatio);
+//			Toast.makeText(twService.get(), "reverseVolume = "+reverseVolume, Toast.LENGTH_SHORT).show();
+			mTW.write(0x0203, 0x01, reverseVolume);
+
+//			new Handler().postDelayed(()->{
+//				twService.get().hideVolume = false ;
+//			},500);
+		}
+	}
+
+	private void showCamera_settings(){
     	if(mCamera_settings.getVisibility()==View.GONE){
     		mCamera_settings.setVisibility(View.VISIBLE);
     	}else{
@@ -1612,6 +1633,8 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
     @Override
 	protected void onDestroy() {
+		restoreVolume();
+
 		mTW.close();
 		mTW = null;
 		if(mCameraView.isShow){
@@ -1624,10 +1647,26 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
         	it.setClass(this, LRReverseActivity.class);
         	startActivity(it);
 		}*/
+
 		super.onDestroy();
 	}
 
-    private void openCamera() {
+	private void restoreVolume() {
+		WeakReference<TWService> twService = TWService.instance ;
+		if(twService!=null ){
+
+//			twService.get().hideVolume = true ;
+
+			mTW.write(0x0203, 0x01, lastVolumeLevel);
+
+			new Handler().postDelayed(()->{
+				twService.get().hideVolume = false ;
+			},500);
+
+		}
+	}
+
+	private void openCamera() {
     	if(mCamera == null) {
     		try {
 				if(TWTW.mCameraId==3){
@@ -1712,6 +1751,10 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		mTW.addHandler(TAG, mHandler);
 		//if(TWTW.mReverseUnused!=2)
 		mTW.write(REQUEST_REVERSE, 1);
+
+//		mTW.write(0x0104, 2, 10);
+
+
 		mHandler.sendEmptyMessageDelayed(OPEN, 10);
 		mWaitMcuReverseCount = 0;
 		mMcuReverse = 0;
@@ -1724,6 +1767,9 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		}
 		mHandler.removeMessages(REVERSE_CHECK);
 		mHandler.sendEmptyMessageDelayed(REVERSE_CHECK, 500);
+
+
+		setReverseVolume();
     }
 
     @Override

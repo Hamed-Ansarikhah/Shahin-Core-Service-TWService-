@@ -36,7 +36,6 @@
             android:name=".ReverseActivity"
             android:launchMode="singleTask"
             android:theme="@style/AppTheme"
-            android:noHistory="true"
             android:excludeFromRecents="true"
             android:exported="true">
             <intent-filter>
@@ -46,18 +45,18 @@
             </intent-filter>
         </activity>
 
-        <!--        <receiver-->
-        <!--            android:name=".BootChecker"-->
-        <!--            android:directBootAware="true"-->
-        <!--            android:enabled="true"-->
-        <!--            android:exported="true">-->
-        <!--            <intent-filter android:priority="1000">-->
-        <!--                <action android:name="android.intent.action.BOOT" />-->
-        <!--                <action android:name="android.intent.action.BOOT_COMPLETED" />-->
-        <!--                <action android:name="android.intent.action.QUICKBOOT_POWERON" />-->
-        <!--                <category android:name="android.intent.category.DEFAULT" />-->
-        <!--            </intent-filter>-->
-        <!--        </receiver>-->
+                <receiver
+                    android:name=".BootChecker"
+                    android:directBootAware="true"
+                    android:enabled="true"
+                    android:exported="true">
+                    <intent-filter android:priority="1000">
+                        <action android:name="android.intent.action.BOOT" />
+                        <action android:name="android.intent.action.BOOT_COMPLETED" />
+                        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                        <category android:name="android.intent.category.DEFAULT" />
+                    </intent-filter>
+                </receiver>
 
         <!--        <activity-->
         <!--            android:name=".ReverseNissanActivity"-->

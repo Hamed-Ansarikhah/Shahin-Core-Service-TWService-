@@ -15,23 +15,29 @@
 -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="700dp"
-    android:layout_height="wrap_content"
+    android:layout_width="650dp"
+    android:layout_height="110dp"
     android:orientation="vertical"
+	android:layout_gravity="center"
     android:gravity="center">
-
+	<RelativeLayout
+		android:layout_width="650dp"
+		android:layout_height="110dp"
+		android:background="@drawable/volume_back"
+		android:gravity="center">
     <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@drawable/panel_background2"
+		android:layout_width="650dp"
+		android:layout_height="110dp"
+        android:background="@drawable/bg_volume3"
         android:gravity="center">
     
         <ImageView
             android:id="@+id/other_stream_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:src="@drawable/ic_volume_off_small"
-            android:layout_marginLeft="10dip"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:src="@drawable/ic_mute2"
+			android:layout_marginRight="5dp"
+            android:layout_marginLeft="30dip"
              />
         
         <SeekBar
@@ -40,8 +46,8 @@
 	        android:layout_width="500dip"
 	        android:layout_height="wrap_content"
 	        android:layout_weight="1.0"
-	        android:maxHeight="12dip"
-	        android:minHeight="12dip"
+	        android:maxHeight="4dip"
+	        android:minHeight="4dip"
 	        android:paddingLeft="18dip"
 	        android:paddingRight="18dip"
 	        android:progressDrawable="@drawable/seekbar_progress_drawable"
@@ -52,11 +58,11 @@
             android:layout_width="60dp"
             android:layout_height="wrap_content"
             android:id="@+id/message"
-            android:textSize="30dp"
+            android:textSize="28dp"
             android:singleLine="true"
             android:textAppearance="?android:attr/textAppearanceMedium" 
-            android:textColor="#FFF"
-            android:layout_marginLeft="20dp"
+            android:textColor="#00aeff"
+            android:layout_marginLeft="15dp"
             />
         
         <TextView
@@ -74,6 +80,8 @@
 	        />
 
     </LinearLayout>
+		</RelativeLayout>
+
 
 </LinearLayout>
 

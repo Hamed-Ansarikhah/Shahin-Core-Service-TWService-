@@ -82,13 +82,13 @@ public class VolumePanel extends Handler {
                 .getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         View view = mView = inflater.inflate(R.layout.volume_adjust, null);
         
-        mLayoutParams = new LayoutParams(LayoutParams.WRAP_CONTENT,
+        mLayoutParams = new LayoutParams(LayoutParams.MATCH_PARENT,
 				LayoutParams.WRAP_CONTENT
 				, (mWindowManager.getDefaultDisplay().getWidth() - 700)/2, 0, 
 				LayoutParams.TYPE_PHONE, 
 				LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE, 
 				PixelFormat.RGBA_8888);
-		mLayoutParams.gravity = Gravity.TOP | Gravity.LEFT;
+		mLayoutParams.gravity = Gravity.CENTER | Gravity.CENTER;
         mMessage = (TextView) view.findViewById(R.id.message);
         mAdditionalMessage =
                 (TextView) view.findViewById(R.id.additional_message);
@@ -126,11 +126,13 @@ public class VolumePanel extends Handler {
     }
 
     public void postVolumeChanged(int level, int max) {
-        if (hasMessages(MSG_VOLUME_CHANGED)) return;
-        removeMessages(MSG_FREE_RESOURCES);
-        obtainMessage(MSG_VOLUME_CHANGED, level, max).sendToTarget();
-        mSmallStreamIcon.setVisibility(View.VISIBLE);
-        mSmallStreamIcon.setImageResource(mMute ? R.drawable.ic_volume_off_small : R.drawable.ic_volume_small);
+
+            if (hasMessages(MSG_VOLUME_CHANGED)) return;
+            removeMessages(MSG_FREE_RESOURCES);
+            obtainMessage(MSG_VOLUME_CHANGED, level, max).sendToTarget();
+            mSmallStreamIcon.setVisibility(View.VISIBLE);
+            mSmallStreamIcon.setImageResource(mMute ? R.drawable.ic_mute2 : R.drawable.ic_speaker2);
+
     }
 
     /**
@@ -185,9 +187,9 @@ public class VolumePanel extends Handler {
         mLargeStreamIcon.setVisibility(View.GONE);
         mSmallStreamIcon.setVisibility(View.VISIBLE);
         if((level & 0x80000000) == 0x80000000) {
-            mSmallStreamIcon.setImageResource(R.drawable.ic_audio_off);
+            mSmallStreamIcon.setImageResource(R.drawable.ic_mute2);
         } else {
-            mSmallStreamIcon.setImageResource((level == 0) ? R.drawable.ic_volume_off_small : R.drawable.ic_volume_small);
+            mSmallStreamIcon.setImageResource((level == 0) ? R.drawable.ic_mute2 : R.drawable.ic_speaker2);
         }
     }
 

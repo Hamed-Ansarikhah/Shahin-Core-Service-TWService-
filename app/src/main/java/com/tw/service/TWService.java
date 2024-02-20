@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.InputStreamReader;
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -269,6 +270,8 @@ public class TWService extends Service {
 
 	private final boolean SHOW_BOOT_ANIMATION = true;
 
+	public static WeakReference<TWService> instance ;
+
 
 	private void DvrConnect() {
 		if (mDvrSocketClient == null) {
@@ -373,8 +376,10 @@ public class TWService extends Service {
 		@Override
 		public void handleMessage(Message msg) {
 			try {
+//				Log.i("gbdkghdfgklh","msg.what = "+msg.what+" - "+"msg.arg1 = "+msg.arg1+" - "+"msg.arg2 = "+msg.arg2);
 
 				switch(msg.what) {
+
 
 					case 0x0204: {
 						nightMode = msg.arg1 == 1 ? true : false;
@@ -1406,25 +1411,25 @@ public class TWService extends Service {
 //								Log.i("volumepanelHAMED",mVolumePanel.getmLevel()+"");
 								break;
 							}
-							case 0x10: {
-								// rayan_home
-								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
-									break;
-								}
-						/*
-						Intent it = new Intent(Intent.ACTION_MAIN);
-						it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-						it.addCategory(Intent.CATEGORY_HOME);
-						startActivity(it);
-						*/
-//								clearNeshan();
-//								clearCash();
-//								InteractionController.sendKey(KeyEvent.KEYCODE_HOME, 0);
-
-								sendStatusBarBroadcast(-1, 1);
-
-								break;
-							}
+//							case 0x10: {
+//								// rayan_home
+//								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
+//									break;
+//								}
+//						/*
+//						Intent it = new Intent(Intent.ACTION_MAIN);
+//						it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+//						it.addCategory(Intent.CATEGORY_HOME);
+//						startActivity(it);
+//						*/
+////								clearNeshan();
+////								clearCash();
+////								InteractionController.sendKey(KeyEvent.KEYCODE_HOME, 0);
+//
+//								sendStatusBarBroadcast(-1, 1);
+//
+//								break;
+//							}
 
 							case 0x09: {
 								if (SystemProperties.getInt("persist.tw.cursor.keycode.type", 0) == 0) {
@@ -1442,20 +1447,20 @@ public class TWService extends Service {
 								}
 								break;
 							}
-//                            case 0x10: {
-//                                // home
-//                                if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
-//                                    break;
-//                                }
-//						/*
-//						Intent it = new Intent(Intent.ACTION_MAIN);
-//						it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//						it.addCategory(Intent.CATEGORY_HOME);
-//						startActivity(it);
-//						*/
-//                                InteractionController.sendKey(KeyEvent.KEYCODE_HOME, 0);
-//                                break;
-//                            }
+                            case 0x10: {
+                                // home
+                                if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
+                                    break;
+                                }
+						/*
+						Intent it = new Intent(Intent.ACTION_MAIN);
+						it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+						it.addCategory(Intent.CATEGORY_HOME);
+						startActivity(it);
+						*/
+                                InteractionController.sendKey(KeyEvent.KEYCODE_HOME, 0);
+                                break;
+                            }
 							case 0x11:
 								// menu
 								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
@@ -2053,7 +2058,11 @@ public class TWService extends Service {
 								Intent it = new Intent();
 								it.setClassName("com.rayan.qucikeq", "com.rayan.qucikeq.EQActivity");
 								it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-								startActivity(it);
+								try {
+									startActivity(it);
+								} catch (Exception e) {
+									throw new RuntimeException(e);
+								}
 
 
 								break;
@@ -2132,7 +2141,7 @@ public class TWService extends Service {
 								}
 								// help
 								break;
-							case 0x51: {
+							case 0x51: {//Rayan_recents
 								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
@@ -2299,7 +2308,7 @@ public class TWService extends Service {
 												continue;
 											}
 										}
-										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3"))
+										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2"))
 											continue;
 										Log.d(TAG, "killPackages=" + packageName);
 										mActivityManager.forceStopPackage(packageName);
@@ -2522,19 +2531,18 @@ public class TWService extends Service {
 									break;
 								}
 
+//								Intent it = new Intent();
+//								it.setClassName("com.hooshafzar.shahinlockscreen", "com.hooshafzar.shahinlockscreen.MainActivity");
+//								it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+//								try {
+//									startActivity(it);
+//								} catch (Exception e) {
+//									throw new RuntimeException(e);
+//								}
+
 								sendLockScreenBroadcast();
 
-                                /*if (mReverse != 0) {
-                                    break;
-                                }
-                                if (isTvd360()) {
-                                    startChange360(0, 0);// 360 allview
-                                } else {
-                                    Intent it = new Intent();
-                                    it.setClassName("com.tw.fcam", "com.tw.fcam.DVRActivity");
-                                    it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                    startActivity(it);
-                                }*/
+
 								break;
 							}
 							case 0x73:
@@ -3365,7 +3373,7 @@ public class TWService extends Service {
 
 	}
 
-	private VolumePanel mVolumePanel;
+	public VolumePanel mVolumePanel;
 	//	private AirPanel mAirPanel;
 	private FRadarView mFRadarView;
 	private ButtonView mButtonView;
@@ -4656,7 +4664,7 @@ public class TWService extends Service {
 				{
 					continue;
 				}
-				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3"))
+				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2"))
 					continue;
 				Log.d(TAG, "killPackages=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
@@ -5210,6 +5218,7 @@ public class TWService extends Service {
 		super.onCreate();
 
 
+		instance = new WeakReference<>(this);
 		//======aidl======
         /*Intent intent = new Intent("com.rayan.rayanquickbase3.IHostSide.BIND");
         intent.setPackage("com.rayan.rayanquickbase3");
@@ -5913,6 +5922,11 @@ public class TWService extends Service {
 		}
 		String newForcePipTag = SystemProperties.get("persist.tw.forcepip","1");
 		checkAndUpdateThemeApk(newForcePipTag);
+
+
+
+		//====================================================
+//		copyToPrivApp();
 	}
 	private String[] mCarServicepackage= {
 			"com.tw.ac",
@@ -6813,7 +6827,7 @@ public class TWService extends Service {
 					}
 				}
 				if(packageName.equals("cn.kuwo.kwmusiccar")) continue;
-				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3"))
+				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2"))
 					continue;
 				Log.d(TAG, "killPackages=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
@@ -8240,7 +8254,7 @@ public class TWService extends Service {
 		intent.putExtra("auxconnection",state);
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.rayan.rayanquickbase3","com.rayan.rayanquickbase3.receivers.AUXReceiver"));
+				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.AUXReceiver"));
 		sendBroadcast(intent);
 		intent.setComponent(
 				new ComponentName("com.tw.rayanaux2","com.tw.rayanaux2.receivers.AUXReceiver"));
@@ -8251,7 +8265,13 @@ public class TWService extends Service {
 		intent.setAction("com.android.lockscreen.start");
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.rayan.rayanquickbase3","com.rayan.rayanquickbase3.receivers.StartLockScreen"));
+				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.StartLockScreen"));
+		sendBroadcast(intent);
+
+		intent.setAction("com.android.lockscreen.stop");
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+		intent.setComponent(
+				new ComponentName("com.hooshafzar.shahinlockscreen","com.hooshafzar.shahinlockscreen.receivers.StopLockScreen"));
 		sendBroadcast(intent);
 	}
 
@@ -8267,6 +8287,32 @@ public class TWService extends Service {
 			intent.setComponent(
 					new ComponentName("com.tw.bt","com.tw.bt.receivers.VolumeLevelReceiver"));
 			sendBroadcast(intent);
+		}
+
+	}
+
+	private void copyToPrivApp(){//rayan copyToPrivApp
+		Toast.makeText(this, "copyToPrivApp", Toast.LENGTH_SHORT).show();
+		try {
+			File twDefaultDir = new File("/system/priv-app/SystemUI/");
+			if(!twDefaultDir.exists()){
+				mTW.write(0x9f1a,1,0,"mkdir -p " + "/system/priv-app/SystemUI");
+				mTW.write(0x9f1a,1,0,"chmod 755 /system/priv-app/SystemUI");
+
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						try {
+							mTW.write(0x9f1a, 3, 0, "cp /SystemUI/SystemUI.apk /system/priv-app/SystemUI/SystemUI.apk");
+							mTW.write(0x9f1a,1,0,"chmod 755 /system/priv-app/SystemUI");
+						} catch (Exception e) {
+							Log.e(TAG,"copyThemeToDefaultDir:"+e.getLocalizedMessage());
+						}
+					}
+				}).start();
+			}
+		} catch (Exception e) {
+			// TODO: handle exception
 		}
 
 	}
