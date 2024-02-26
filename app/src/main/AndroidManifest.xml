@@ -108,5 +108,15 @@
             android:persistent="true"
             android:name=".TWService" >
         </service>
+
+        <receiver
+            android:name=".receivers.VolumeSettingsReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.volumesettings" />
+            </intent-filter>
+        </receiver>
     </application>
+
 </manifest>

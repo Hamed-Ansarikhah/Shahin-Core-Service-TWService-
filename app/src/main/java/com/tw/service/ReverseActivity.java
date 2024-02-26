@@ -974,13 +974,18 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 			}
 		}
 
-//		setReverseVolume();
+		setReverseVolume();
+
+
+
 
 	}
 
 	private void setReverseVolume() {
 		WeakReference<TWService> twService = TWService.instance ;
 		if(twService!=null ){
+
+			reverseVolumeRatio = ((float)TWApp.reverseVolume/100f);
 			twService.get().hideVolume = true ;
 			lastVolumeLevel = twService.get().mVolumePanel.getmLevel();
 			int reverseVolume = (int)((float) lastVolumeLevel*reverseVolumeRatio);
@@ -990,6 +995,8 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 //			new Handler().postDelayed(()->{
 //				twService.get().hideVolume = false ;
 //			},500);
+
+//			Toast.makeText(this,reverseVolumeRatio+"",Toast.LENGTH_LONG).show();
 		}
 	}
 
