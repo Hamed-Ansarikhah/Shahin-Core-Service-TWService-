@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
-    android:layout_height="fill_parent" >
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_height="fill_parent">
+
 
     <View
         android:id="@+id/v_focus"
@@ -1303,14 +1305,54 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentRight="true"
+        android:layout_alignParentBottom="true"
         android:layout_marginRight="25dp"
-        android:layout_marginTop="50dp"
+        android:layout_marginBottom="50dp"
         android:background="@drawable/radar_rb_bg"
         android:clickable="true"
         android:onClick="onClick"
         android:scaleType="center"
         android:src="@drawable/icon_camera_settings"
-        android:visibility="visible" />
+        android:visibility="invisible" />
 
-    
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginRight="32dp"
+        android:layout_marginTop="@dimen/tw_dp_w32"
+        android:background="@color/trans">
+
+        <ImageView
+            android:id="@+id/car_top_view"
+            android:layout_width="200dp"
+            android:layout_height="300dp"
+            android:layout_marginTop="@dimen/tw_dp_w32"
+            android:contentDescription="car top view"
+            android:src="@drawable/car_top_view"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/iv_rear_left_sensor"
+            android:layout_width="200dp"
+            android:layout_height="600dp"
+            android:contentDescription="sensor rear left"
+            android:paddingTop="120dp"
+            android:src="@drawable/rear_l15"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/iv_rear_right_sensor"
+            android:layout_width="200dp"
+            android:layout_height="600dp"
+            android:contentDescription="sensor rear right"
+            android:paddingTop="120dp"
+            android:src="@drawable/rear_r15"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
 </RelativeLayout>

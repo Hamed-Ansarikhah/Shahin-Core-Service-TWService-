@@ -1,11 +1,11 @@
 package com.tw.service;
 
-import android.R.integer;
+import static android.security.KeyStore.getApplicationContext;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.graphics.Color;
@@ -16,9 +16,11 @@ import android.hardware.Camera.Parameters;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.os.SystemProperties;
 import android.provider.Settings;
+import android.tw.john.TWUtil;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -29,9 +31,12 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.WindowManager;
 import android.view.WindowManager.LayoutParams;
+import android.view.animation.AlphaAnimation;
+import android.view.animation.Animation;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.CompoundButton.OnCheckedChangeListener;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -39,7 +44,12 @@ import android.widget.RelativeLayout;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.FrameLayout;
+
+import com.google.gson.Gson;
+import com.hooshafzar.uart.IECUServiceCallbackInterface;
+import com.tw.service.data.model.RearSensorState;
+import com.tw.service.service.ECUServiceConnection;
+
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.FileReader;
@@ -48,28 +58,37 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import android.hardware.Camera;
-import android.tw.john.TWUtil;
-import android.widget.Toast;
+
 
 public class ReverseActivity extends Activity implements SurfaceHolder.Callback {
-    private static final String TAG = "ReverseActivity";
+
+	private ECUServiceConnection serviceConnection;
+	Handler handler = new Handler(Looper.getMainLooper());
+	Handler mainHandler = new Handler(Looper.getMainLooper());
+	private static final int BLINK_INTERVAL = 500; // Blink interval in milliseconds
+	private boolean isLeftBlinking = false;
+	private boolean isRightBlinking = false;
+	private Runnable leftBlinkRunnable;
+	private Runnable rightBlinkRunnable;
+	private Thread leftThread;
+	private Thread rightThread;
+	private static final String TAG = "ReverseActivity";
 
 	public static final int REQUEST_REVERSE = 0x0304;
 	public static final int REQUEST_REVERSE2 = 0x9e14;
-    private static final int REVERSE_CHECK = 0xff00;
-    private static final int CAR_BRIGHTNESS = 0xff01;
-    private static final int CAR_CONTRAST = 0xff02;
-    private static final int CAR_SATURATION = 0xff03;
-    private static final int CAR_CAMERA_HIDE = 0xff04;
-    private static final int OPEN = 0xff0d;
-    private static final int CAMERA_HIDE = 0xff0e;
-    private static final int SIGNAL = 0xff0f;
+	private static final int REVERSE_CHECK = 0xff00;
+	private static final int CAR_BRIGHTNESS = 0xff01;
+	private static final int CAR_CONTRAST = 0xff02;
+	private static final int CAR_SATURATION = 0xff03;
+	private static final int CAR_CAMERA_HIDE = 0xff04;
+	private static final int OPEN = 0xff0d;
+	private static final int CAMERA_HIDE = 0xff0e;
+	private static final int SIGNAL = 0xff0f;
 
 	private TWTW mTW = null;
-    private Camera mCamera = null;
-    // private int mCameraId = TWTW.mCameraId;
-    private SurfaceView mSurfaceView = null;
+	private Camera mCamera = null;
+	// private int mCameraId = TWTW.mCameraId;
+	private SurfaceView mSurfaceView = null;
 	private FrameLayout mWarningImage;
 	private int mCount = 0;
 	private int mSignal = 0;
@@ -103,7 +122,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 	}
 
     private void startPreview() {
-		if(isCvbsCamera()||is2850Camera())//CVBS/AHD
+		if (isCvbsCamera() || is2850Camera())//CVBS/AHD
 		{
 			mSignalType = getSignalType();
 			setPreview(true);
@@ -113,30 +132,32 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	private CameraView mCameraView;
 	private CarCameraView mCarCameraView;
-	private int mCarCameraBringtness=20;
-	private int mCarCameraContrast=20;
-	private int mCarCameraSaturation=20;
+	private int mCarCameraBringtness = 20;
+	private int mCarCameraContrast = 20;
+	private int mCarCameraSaturation = 20;
 	private int mRadarVoice = -1;
-    private int mRadar = -1;
-    private int mRadarSet = -1;
-    private RelativeLayout mReverse;
-    private RelativeLayout mRReverse;
-    private LinearLayout mBReverse;
-    private LinearLayout mBReverse2;
-    private LinearLayout mBReverse3;
-    private LinearLayout mBReverse4;
-    private LinearLayout mBReverse5;
+	private int mRadar = -1;
+	private int mRadarSet = -1;
+	private RelativeLayout mReverse;
+	private RelativeLayout mRReverse;
+	private LinearLayout mBReverse;
+	private LinearLayout mBReverse2;
+	private LinearLayout mBReverse3;
+	private LinearLayout mBReverse4;
+	private LinearLayout mBReverse5;
 	private LinearLayout lin_settings;
 	private LinearLayout mBReverse6;
-    private Switch switch_settings_item1,switch_settings_item2;
-    private TextView mFReverseD;
-    private TextView mRReverseD;
-    private ImageView mLreverse;
-    private ImageView mLreverse2;
-    private RadarView mRV;
-    //private boolean mMirror = false;
-    private static Drawable mDrawable = null;
-    private int mSW = 24;
+	private Switch switch_settings_item1, switch_settings_item2;
+	private TextView mFReverseD;
+	private TextView mRReverseD;
+	private ImageView mLreverse;
+	private ImageView mLreverse2;
+	private ImageView ivRLSensor;
+	private ImageView ivRRSensor;
+	private RadarView mRV;
+	//private boolean mMirror = false;
+	private static Drawable mDrawable = null;
+	private int mSW = 24;
 	private boolean isFRadar = false;
 	private boolean isInvalid = false;
 	private ImageView mCamera_settings;
@@ -144,36 +165,36 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 	private ReverseLineRuler reverseLineRuler;
 	private Button btnAdjust;
 	private Button btnReset;
-	private int btnState=0;
-	private int reversingRulerState=0;
-    private int toV(int v, int m) {
-    	return v < m ? v * 11 / m + 1 : 0;
-    }
+	private int btnState = 0;
+	private int reversingRulerState = 0;
 
-    private int toV1(int v, int m) {
-    	return v < m ? v + 1 : 0;
-    }
-    
-    private int toV2(int v) {
-    	return v >= 5 ? 0 : (v + 1)<<1;
-    }
+	private int toV(int v, int m) {
+		return v < m ? v * 11 / m + 1 : 0;
+	}
 
-    private int toV11(int v) {
-    	if(v == 0) {
-    		return 1;
-    	} else if(v > 0xa5) {
-    		return 0;
-    	} else {
-    		return (v - 1) / 15 + 1;
-    	}
-    }
+	private int toV1(int v, int m) {
+		return v < m ? v + 1 : 0;
+	}
 
-    private int toV22(int v) {
-    	return v<<1;
-    }
-	
-	private int getSysClassNode(String name)
-	{
+	private int toV2(int v) {
+		return v >= 5 ? 0 : (v + 1) << 1;
+	}
+
+	private int toV11(int v) {
+		if (v == 0) {
+			return 1;
+		} else if (v > 0xa5) {
+			return 0;
+		} else {
+			return (v - 1) / 15 + 1;
+		}
+	}
+
+	private int toV22(int v) {
+		return v << 1;
+	}
+
+	private int getSysClassNode(String name) {
 		int v = 0;
 		try {
 			BufferedReader br = null;
@@ -183,7 +204,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 				v = Integer.parseInt(s);
 			} catch (Exception e) {
 			} finally {
-				if(br != null) {
+				if (br != null) {
 					br.close();
 				}
 			}
@@ -911,37 +932,100 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-    	super.onCreate(savedInstanceState);
-    	setContentView(R.layout.reverse);
+		super.onCreate(savedInstanceState);
+		setContentView(R.layout.reverse);
+
+		ivRLSensor = findViewById(R.id.iv_rear_left_sensor);
+		ivRRSensor = findViewById(R.id.iv_rear_right_sensor);
+
+		serviceConnection = new ECUServiceConnection(getApplicationContext());
+		new Thread(() -> {
+			// Perform long-running operations here
+
+			// Update UI or perform operations that require main thread access using Handler
+			handler.post(() -> {
+				serviceConnection.setCallback(new IECUServiceCallbackInterface.Stub() {
+					@Override
+					public void onNewData(String data) {
+					}
+
+					@Override
+					public void onNewDoorState(String data) {
+					}
+
+					@Override
+					public void onNewTireState(String data) {
+					}
+
+					@Override
+					public void onNewTPMSState(String data) {
+					}
+
+					@Override
+					public void onNewEngineSpeed(String data) {
+					}
+
+					@Override
+					public void onNewODOMeter(String data) {
+					}
+
+					@Override
+					public void onNewPowerDistributionState(String data) {
+					}
+
+					@Override
+					public void onNewRearSensorState(String data) {
+						Gson gson = new Gson();
+						RearSensorState dataModel = gson.fromJson(data, RearSensorState.class);
+						int leftDistance = dataModel.getRearLeftSensorDistanceMeasurement();
+						int rightDistance = dataModel.getRearRightSensorDistanceMeasurement();
+
+						int leftImageResource = getLeftImageResource(leftDistance);
+						int rightImageResource = getRightImageResource(rightDistance);
+
+						ivRLSensor.setImageResource(leftImageResource);
+						ivRRSensor.setImageResource(rightImageResource);
+
+
+						updateSensorImage(ivRLSensor, leftImageResource, leftDistance);
+						updateSensorImage(ivRRSensor, rightImageResource, rightDistance);
+					}
+
+				});
+				serviceConnection.bindToService(getApplicationContext());
+			});
+		}).start();
+
+
 		mTW = TWTW.open();
-		if(isCvbsCamera()||is2850Camera())//CVBS/AHD
-		setChannel(0);
-    	mWarningImage = (FrameLayout)findViewById(R.id.warning_image);
-        mSurfaceView = (SurfaceView)findViewById(R.id.surface_view);
+		if (isCvbsCamera() || is2850Camera())//CVBS/AHD
+			setChannel(0);
+		mWarningImage = (FrameLayout) findViewById(R.id.warning_image);
+		mSurfaceView = (SurfaceView) findViewById(R.id.surface_view);
 		SurfaceHolder holder = mSurfaceView.getHolder();
 		holder.addCallback(this);
-		holder.setType(SurfaceHolder.SURFACE_TYPE_PUSH_BUFFERS);        
-    	mReverse = (RelativeLayout)findViewById(R.id.reverse);
-    	mRReverse = (RelativeLayout)findViewById(R.id.rreverse);
-    	mBReverse = (LinearLayout)findViewById(R.id.breverse);
-    	mBReverse2 = (LinearLayout)findViewById(R.id.breverse2);
-    	mBReverse3 = (LinearLayout)findViewById(R.id.breverse3);
-    	mBReverse4 = (LinearLayout)findViewById(R.id.breverse4);
-		mBReverse6 = (LinearLayout)findViewById(R.id.breverse6);
-    
-    	
-    	mRV = (RadarView)findViewById(R.id.reverse_rv);
-    	mFReverseD = (TextView)findViewById(R.id.freverse_d);
-    	mRReverseD = (TextView)findViewById(R.id.rreverse_d);
-    	mLreverse=(ImageView)findViewById(R.id.lreverse);
-    	mLreverse2=(ImageView)findViewById(R.id.lreverse2);
-        mRV.setR(-15, 10, 2);
-        mRV.setPercent(50);
-        mRV.setAngle(330, -30);
-        mCamera_settings = (ImageView) findViewById(R.id.camera_settings);
-        mCameraView = new CameraView();
-        //mMirror = Settings.System.getInt(getContentResolver(), "SYSTEM_MIRROR", 0) != 0;
-        isFRadar = Settings.System.getInt(getContentResolver(), "SYSTEM_FRADAR", 0) != 0;
+		holder.setType(SurfaceHolder.SURFACE_TYPE_PUSH_BUFFERS);
+		mReverse = (RelativeLayout) findViewById(R.id.reverse);
+		mRReverse = (RelativeLayout) findViewById(R.id.rreverse);
+		mBReverse = (LinearLayout) findViewById(R.id.breverse);
+		mBReverse2 = (LinearLayout) findViewById(R.id.breverse2);
+		mBReverse3 = (LinearLayout) findViewById(R.id.breverse3);
+		mBReverse4 = (LinearLayout) findViewById(R.id.breverse4);
+		mBReverse6 = (LinearLayout) findViewById(R.id.breverse6);
+
+
+		mRV = (RadarView) findViewById(R.id.reverse_rv);
+		mFReverseD = (TextView) findViewById(R.id.freverse_d);
+		mRReverseD = (TextView) findViewById(R.id.rreverse_d);
+		mLreverse = (ImageView) findViewById(R.id.lreverse);
+		mLreverse2 = (ImageView) findViewById(R.id.lreverse2);
+		mRV.setR(-15, 10, 2);
+		mRV.setPercent(50);
+		mRV.setAngle(330, -30);
+		mCamera_settings = (ImageView) findViewById(R.id.camera_settings);
+		mCameraView = new CameraView();
+		//mMirror = Settings.System.getInt(getContentResolver(), "SYSTEM_MIRROR", 0) != 0;
+		isFRadar = Settings.System.getInt(getContentResolver(), "SYSTEM_FRADAR", 0) != 0;
 		/*
 		if(Settings.System.getInt(getContentResolver(), "SYSTEM_LINE", 0) != 0) {
 			findViewById(R.id.lreverse).setVisibility(View.VISIBLE);
@@ -955,12 +1039,12 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		if(Settings.System.getInt(getContentResolver(), "SYSTEM_LINE2", 0) != 0) {
 			findViewById(R.id.lreverse2).setVisibility(View.VISIBLE);
 		}*/
-		
 
-     	reverseLineRuler=(ReverseLineRuler) findViewById(R.id.lreverse3);
-		btnAdjust=(Button)findViewById(R.id.btn_adjust);
-		btnReset=(Button)findViewById(R.id.btn_reset);
-     	rl_reverse3=(RelativeLayout)findViewById(R.id.rl_reverse3);
+
+		reverseLineRuler = (ReverseLineRuler) findViewById(R.id.lreverse3);
+		btnAdjust = (Button) findViewById(R.id.btn_adjust);
+		btnReset = (Button) findViewById(R.id.btn_reset);
+		rl_reverse3 = (RelativeLayout) findViewById(R.id.rl_reverse3);
 		/*
      	if(Settings.System.getInt(getContentResolver(), "SYSTEM_LINE3", 0) != 0) {
      		rl_reverse3.setVisibility(View.VISIBLE);
@@ -968,9 +1052,9 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		}else{
 			reversingRulerState=0;
 		}*/
-		if (TWTW.mCType==4) {
-			if (TWTW.mModel==0x11||TWTW.mModel==0x16) {
-				mMode2=0;
+		if (TWTW.mCType == 4) {
+			if (TWTW.mModel == 0x11 || TWTW.mModel == 0x16) {
+				mMode2 = 0;
 			}
 		}
 
@@ -978,12 +1062,106 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	}
 
+	private void updateSensorImage(ImageView sensorView, int imageResource, int distance) {
+		sensorView.setImageResource(imageResource);
+		if (distance <= 30) {
+			startBlinkingAnimation(sensorView);
+		} else {
+			stopBlinkingAnimation(sensorView);
+		}
+	}
+
+	private void startBlinkingAnimation(ImageView sensorView) {
+		Animation anim = new AlphaAnimation(0.0f, 1.0f);
+		anim.setDuration(600); // Set the blinking time
+		anim.setRepeatMode(Animation.REVERSE);
+		anim.setRepeatCount(Animation.INFINITE);
+		sensorView.startAnimation(anim);
+	}
+
+	private void stopBlinkingAnimation(ImageView sensorView) {
+		sensorView.clearAnimation();
+	}
+	private int getLeftImageResource(int distance) {
+		// Calculate range between 1 and 15, incrementing by one
+		int range = Math.min(Math.max((distance + 9) / 10, 1), 15); // Ensure range between 1 and 15
+		switch (range) {
+			case 1:
+				return R.drawable.rear_l1;
+			case 2:
+				return R.drawable.rear_l2;
+			case 3:
+				return R.drawable.rear_l3;
+			case 4:
+				return R.drawable.rear_l4;
+			case 5:
+				return R.drawable.rear_l5;
+			case 6:
+				return R.drawable.rear_l6;
+			case 7:
+				return R.drawable.rear_l7;
+			case 8:
+				return R.drawable.rear_l8;
+			case 9:
+				return R.drawable.rear_l9;
+			case 10:
+				return R.drawable.rear_l10;
+			case 11:
+				return R.drawable.rear_l11;
+			case 12:
+				return R.drawable.rear_l12;
+			case 13:
+				return R.drawable.rear_l13;
+			case 14:
+				return R.drawable.rear_l14;
+			default:
+				return R.drawable.rear_l15; // Default image resource
+		}
+	}
+
+	private int getRightImageResource(int distance) {
+		// Calculate range between 1 and 15, incrementing by one
+		int range = Math.min(Math.max((distance + 9) / 10, 1), 15); // Ensure range between 1 and 15
+		switch (range) {
+			case 1:
+				return R.drawable.rear_r1;
+			case 2:
+				return R.drawable.rear_r2;
+			case 3:
+				return R.drawable.rear_r3;
+			case 4:
+				return R.drawable.rear_r4;
+			case 5:
+				return R.drawable.rear_r5;
+			case 6:
+				return R.drawable.rear_r6;
+			case 7:
+				return R.drawable.rear_r7;
+			case 8:
+				return R.drawable.rear_r8;
+			case 9:
+				return R.drawable.rear_r9;
+			case 10:
+				return R.drawable.rear_r10;
+			case 11:
+				return R.drawable.rear_r11;
+			case 12:
+				return R.drawable.rear_r12;
+			case 13:
+				return R.drawable.rear_r13;
+			case 14:
+				return R.drawable.rear_r14;
+			default:
+				return R.drawable.rear_r15; // Default image resource
+		}
+	}
+
 	private void setReverseVolume() {
-		WeakReference<TWService> twService = TWService.instance ;
-		if(twService!=null ){
-			twService.get().hideVolume = true ;
+		WeakReference<TWService> twService = TWService.instance;
+		if (twService != null) {
+			twService.get().hideVolume = true;
 			lastVolumeLevel = twService.get().mVolumePanel.getmLevel();
-			int reverseVolume = (int)((float) lastVolumeLevel*reverseVolumeRatio);
+			int reverseVolume = (int) ((float) lastVolumeLevel * reverseVolumeRatio);
 //			Toast.makeText(twService.get(), "reverseVolume = "+reverseVolume, Toast.LENGTH_SHORT).show();
 			mTW.write(0x0203, 0x01, reverseVolume);
 
@@ -1633,11 +1811,15 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
     @Override
 	protected void onDestroy() {
+
+//		if (serviceConnection.isServiceBound()) {
+//			serviceConnection.unbindFromService(getApplicationContext());
+//		}
 		restoreVolume();
 
 		mTW.close();
 		mTW = null;
-		if(mCameraView.isShow){
+		if (mCameraView.isShow) {
 			mCameraView.hide();
 		}
 		/*
