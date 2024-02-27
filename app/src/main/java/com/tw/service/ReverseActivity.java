@@ -47,6 +47,7 @@ import android.widget.TextView;
 
 import com.google.gson.Gson;
 import com.hooshafzar.uart.IECUServiceCallbackInterface;
+import com.tw.service.data.model.PowerDistributionData;
 import com.tw.service.data.model.RearSensorState;
 import com.tw.service.service.ECUServiceConnection;
 
@@ -152,6 +153,15 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 	private TextView mRReverseD;
 	private ImageView mLreverse;
 	private ImageView mLreverse2;
+	private ImageView ivFrontLeftDoor;
+	private ImageView ivFrontRightDoor;
+	private ImageView ivRearLeftDoor;
+	private ImageView ivRearRightDoor;
+	private ImageView ivTrunkDoor;
+	private ImageView ivHoodDoor;
+	private ImageView ivSunroofDoor;
+
+
 	private ImageView ivRLSensor;
 	private ImageView ivRRSensor;
 	private RadarView mRV;
@@ -197,126 +207,90 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 	private int getSysClassNode(String name) {
 		int v = 0;
 		try {
-			BufferedReader br = null;
-			try {
-				br = new BufferedReader(new FileReader(name));
+			try (BufferedReader br = new BufferedReader(new FileReader(name))) {
 				String s = br.readLine();
 				v = Integer.parseInt(s);
 			} catch (Exception e) {
-			} finally {
-				if (br != null) {
-					br.close();
-				}
 			}
 		} catch (Exception e) {
 		}
 		return v;
 	}
-	
-	private void setSysClassNode(String name, String data)
-	{
+
+	private void setSysClassNode(String name, String data) {
 		try {
-			BufferedWriter bw = null;
-			try {
-				bw = new BufferedWriter(new FileWriter(name));
+			try (BufferedWriter bw = new BufferedWriter(new FileWriter(name))) {
 				bw.write(data);
 				bw.flush();
-			} catch (Exception e) {
-			} finally {
-				if(bw != null) {
-					bw.close();
-				}
+			} catch (Exception ignored) {
 			}
-		} catch (Exception e) {
+		} catch (Exception ignored) {
 		}
 	}
-	
-	private int getSignal(){
+
+	private int getSignal() {
 		return getSysClassNode("/sys/devices/tp2850/signal");
 	}
-	
-	private int getRealSignal(){
+
+	private int getRealSignal() {
 		return getSysClassNode("/sys/devices/tp2850/realsignal");
 	}
-	
-	private int getSignalType(){
+
+	private int getSignalType() {
 		return getSysClassNode("/sys/devices/tp2850/type");
 	}
-	
-	private void setChannel(int ch)
-	{
-		if(mTW!=null)
-		mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp2850/channel "+ch);
+
+	private void setChannel(int ch) {
+		if (mTW != null)
+			mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp2850/channel " + ch);
 	}
-	
-	private void setAnalogInputColor(int brightness,int contrast,int saturation)
-	{
-		if(mTW!=null)
-		{
-			if(isCvbsCamera()||(is2850Camera()))
-			{
-				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp2850/brightness "+brightness);
-				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp2850/contrast "+contrast);
-				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp2850/saturation "+saturation);
-			}
-			else
-			{
-				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/brightness "+brightness);
-				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/contrast "+contrast);
-				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/saturation "+saturation);
+
+	private void setAnalogInputColor(int brightness, int contrast, int saturation) {
+		if (mTW != null) {
+			if (isCvbsCamera() || (is2850Camera())) {
+				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp2850/brightness " + brightness);
+				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp2850/contrast " + contrast);
+				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp2850/saturation " + saturation);
+			} else {
+				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/brightness " + brightness);
+				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/contrast " + contrast);
+				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/saturation " + saturation);
 			}
 		}
 	}
-	
-	private boolean isCvbsCamera()
-	{
-		if(((TWTW.mCsiuse>=255)&&(TWTW.mTvdtype==2))
-		||((TWTW.mCsiuse<=2)&&(TWTW.mTvdtype==1))
-		)//CVBS
-		return true;
-		return false;
+
+	private boolean isCvbsCamera() {
+		//CVBS
+		return ((TWTW.mCsiuse >= 255) && (TWTW.mTvdtype == 2))
+				|| ((TWTW.mCsiuse <= 2) && (TWTW.mTvdtype == 1));
 	}
-	
-	private boolean is2850Camera()
-	{
-		if((TWTW.mCsiuse<255)&&(TWTW.mTvdtype==1))//AHD
-		return true;
-		return false;
+
+	private boolean is2850Camera() {
+		//AHD
+		return (TWTW.mCsiuse < 255) && (TWTW.mTvdtype == 1);
 	}
-	
-	private boolean is720PCamera()
-	{
-		if(TWTW.mCsiuse<255)
-		{
-			if(((TWTW.mTvdtype==0)&&(TWTW.mTvdresolution==0||TWTW.mTvdresolution==1))
-			||((TWTW.mTvdtype==1)&&(TWTW.mCsiuse==3||TWTW.mCsiuse==4||TWTW.mCsiuse==7||TWTW.mCsiuse==8))	
-			)//720P
-			return true;
+
+	private boolean is720PCamera() {
+		if (TWTW.mCsiuse < 255) {
+			//720P
+			return ((TWTW.mTvdtype == 0) && (TWTW.mTvdresolution == 0 || TWTW.mTvdresolution == 1))
+					|| ((TWTW.mTvdtype == 1) && (TWTW.mCsiuse == 3 || TWTW.mCsiuse == 4 || TWTW.mCsiuse == 7 || TWTW.mCsiuse == 8));
+		} else {
+			//720P
+			return TWTW.mTvdresolution == 0 || TWTW.mTvdresolution == 1;
 		}
-		else
-		{
-			if(TWTW.mTvdresolution==0||TWTW.mTvdresolution==1)//720P
-			return true;
-		}
-		return false;
 	}
-	
-	private boolean is1080PCamera()
-	{
-		if(TWTW.mCsiuse<255)
-		{
+
+	private boolean is1080PCamera() {
+		if (TWTW.mCsiuse < 255) {
 			//if(TWTW.mTvdresolution==2||TWTW.mTvdresolution==3)//1080P
-			if(((TWTW.mTvdtype==0)&&(TWTW.mTvdresolution==2||TWTW.mTvdresolution==3))
-			||((TWTW.mTvdtype==1)&&(TWTW.mCsiuse==5||TWTW.mCsiuse==6||TWTW.mCsiuse==9||TWTW.mCsiuse==10))	
-			)//1080P
-			return true;
+			//1080P
+			return ((TWTW.mTvdtype == 0) && (TWTW.mTvdresolution == 2 || TWTW.mTvdresolution == 3))
+					|| ((TWTW.mTvdtype == 1) && (TWTW.mCsiuse == 5 || TWTW.mCsiuse == 6 || TWTW.mCsiuse == 9 || TWTW.mCsiuse == 10));
+		} else {
+			//1080P
+			return TWTW.mTvdresolution == 2 || TWTW.mTvdresolution == 3;
 		}
-		else
-		{
-			if(TWTW.mTvdresolution==2||TWTW.mTvdresolution==3)//1080P
-			return true;
-		}
-		return false;
 	}
 
     private Handler mHandler = new Handler() {
@@ -971,6 +945,12 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 					@Override
 					public void onNewPowerDistributionState(String data) {
+						if (data != null) {
+							Gson gson = new Gson();
+							PowerDistributionData dataModel = gson.fromJson(data, PowerDistributionData.class);
+							handleDoorState(dataModel);
+
+						}
 					}
 
 					@Override
@@ -1052,6 +1032,15 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		}else{
 			reversingRulerState=0;
 		}*/
+
+		ivFrontLeftDoor = (ImageView) findViewById(R.id.iv_fl_door);
+		ivFrontRightDoor = (ImageView) findViewById(R.id.iv_fr_door);
+		ivRearLeftDoor = (ImageView) findViewById(R.id.iv_rl_door);
+		ivRearRightDoor = (ImageView) findViewById(R.id.iv_rr_door);
+		ivHoodDoor = (ImageView) findViewById(R.id.iv_bonnet_door);
+		ivTrunkDoor = (ImageView) findViewById(R.id.iv_trunk_door);
+		ivSunroofDoor = (ImageView) findViewById(R.id.iv_sunroof_door);
+
 		if (TWTW.mCType == 4) {
 			if (TWTW.mModel == 0x11 || TWTW.mModel == 0x16) {
 				mMode2 = 0;
@@ -1060,6 +1049,26 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 //		setReverseVolume();
 
+	}
+
+	private void handleDoorState(final PowerDistributionData data) {
+		runOnUiThread(() -> {
+			setDoorVisibility(data.getDoorAjarFRD(), ivFrontRightDoor);
+			setDoorVisibility(data.getDoorAjarFLD(), ivFrontLeftDoor);
+			setDoorVisibility(data.getDoorAjarRRD(), ivRearRightDoor);
+			setDoorVisibility(data.getDoorAjarRLD(), ivRearLeftDoor);
+			setDoorVisibility(data.getDoorAjarTalgt(), ivTrunkDoor);
+			setDoorVisibility(data.getDoorAjarHood(), ivHoodDoor);
+			setDoorVisibility(data.getDoorAjarSunrf() == 0 ? 1 : 0, ivSunroofDoor);
+		});
+	}
+
+	private void setDoorVisibility(int doorStatus, View doorView) {
+		if (doorStatus == 1) {
+			doorView.setVisibility(View.GONE);
+		} else {
+			doorView.setVisibility(View.VISIBLE);
+		}
 	}
 
 	private void updateSensorImage(ImageView sensorView, int imageResource, int distance) {
@@ -1073,8 +1082,8 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	private void startBlinkingAnimation(ImageView sensorView) {
 		Animation anim = new AlphaAnimation(0.0f, 1.0f);
-		anim.setDuration(600); // Set the blinking time
-		anim.setRepeatMode(Animation.REVERSE);
+		anim.setDuration(800); // Set the blinking time
+		anim.setRepeatMode(Animation.RESTART);
 		anim.setRepeatCount(Animation.INFINITE);
 		sensorView.startAnimation(anim);
 	}
