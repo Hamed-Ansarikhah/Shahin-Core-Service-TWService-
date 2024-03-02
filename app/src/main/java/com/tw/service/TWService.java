@@ -97,6 +97,7 @@ import android.widget.Toast;
 import com.tw.service.ToastCustom;
 
 import java.net.Socket;
+import java.util.Objects;
 
 public class TWService extends Service {
 	public static final String TAG = "TWService";
@@ -372,7 +373,7 @@ public class TWService extends Service {
 		}
 	}
 
-	private Handler mHandler = new Handler() {
+	private Handler mHandler = new Handler(Objects.requireNonNull(Looper.myLooper())) {
 		@Override
 		public void handleMessage(Message msg) {
 			try {
@@ -8245,7 +8246,7 @@ public class TWService extends Service {
 		intent.putExtra("keystate",state);
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.rayan.rayanquickbase3","com.rayan.rayanquickbase3.receivers.PanelKeysReceiver"));
+				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.PanelKeysReceiver"));
 		sendBroadcast(intent);
 	}
 	public void sendAUXBroadcast(int state){

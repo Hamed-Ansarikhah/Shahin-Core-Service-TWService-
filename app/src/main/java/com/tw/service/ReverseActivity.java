@@ -59,6 +59,7 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 
 public class ReverseActivity extends Activity implements SurfaceHolder.Callback {
@@ -207,7 +208,9 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 	private int getSysClassNode(String name) {
 		int v = 0;
 		try {
-			try (BufferedReader br = new BufferedReader(new FileReader(name))) {
+			BufferedReader br = null;
+			try {
+				br = new BufferedReader(new FileReader(name));
 				String s = br.readLine();
 				v = Integer.parseInt(s);
 			} catch (Exception e) {
@@ -315,7 +318,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		{
 			//if(TWTW.mTvdresolution==2||TWTW.mTvdresolution==3)//1080P
 			if(((TWTW.mTvdtype==0)&&(TWTW.mTvdresolution==2||TWTW.mTvdresolution==3))
-			||((TWTW.mTvdtype==1)&&(TWTW.mCsiuse==5||TWTW.mCsiuse==6||TWTW.mCsiuse==9||TWTW.mCsiuse==10))	
+			||((TWTW.mTvdtype==1)&&(TWTW.mCsiuse==5||TWTW.mCsiuse==6||TWTW.mCsiuse==9||TWTW.mCsiuse==10))
 			)//1080P
 			return true;
 		}
@@ -327,7 +330,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		return false;
 	}
 
-    private Handler mHandler = new Handler() {
+    private Handler mHandler = new Handler(Objects.requireNonNull(Looper.myLooper())) {
 		@Override
 		public void handleMessage(Message msg) {
 			try {
