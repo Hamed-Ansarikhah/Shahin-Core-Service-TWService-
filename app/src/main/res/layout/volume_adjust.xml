@@ -15,14 +15,16 @@
 -->
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="650dp"
-    android:layout_height="110dp"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="630dp"
+    android:layout_height="100dp"
     android:orientation="vertical"
 	android:layout_gravity="center"
     android:gravity="center">
 	<RelativeLayout
-		android:layout_width="650dp"
-		android:layout_height="110dp"
+		android:layout_width="630dp"
+		android:layout_height="100dp"
 		android:background="@drawable/volume_back"
 		android:gravity="center">
     <LinearLayout
@@ -36,6 +38,7 @@
             android:layout_width="45dp"
             android:layout_height="45dp"
             android:src="@drawable/ic_mute2"
+			app:tint="#00B7FF"
 			android:layout_marginRight="5dp"
             android:layout_marginLeft="30dip"
              />
@@ -46,22 +49,23 @@
 	        android:layout_width="500dip"
 	        android:layout_height="wrap_content"
 	        android:layout_weight="1.0"
-	        android:maxHeight="4dip"
-	        android:minHeight="4dip"
+	        android:maxHeight="3dip"
+	        android:minHeight="3dip"
 	        android:paddingLeft="18dip"
 	        android:paddingRight="18dip"
 	        android:progressDrawable="@drawable/seekbar_progress_drawable"
-	        android:thumb="@drawable/ic_circle" 
+			app:tint="#00B7FF"
+			android:thumb="@drawable/ic_circle"
 	        />
         
         <TextView
             android:layout_width="60dp"
             android:layout_height="wrap_content"
             android:id="@+id/message"
-            android:textSize="28dp"
+            android:textSize="25dp"
             android:singleLine="true"
             android:textAppearance="?android:attr/textAppearanceMedium" 
-            android:textColor="#00aeff"
+            android:textColor="#008CEA"
             android:layout_marginLeft="15dp"
             />
         

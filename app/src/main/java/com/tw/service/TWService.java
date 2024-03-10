@@ -1797,6 +1797,7 @@ public class TWService extends Service {
 								}
 
 								sendPannelKeyBroadcast("mode");
+//								sendPannelKeyBroadcastTest("mode");
 
                                 /*if (mReverse != 0) {
                                     break;
@@ -8247,6 +8248,22 @@ public class TWService extends Service {
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
 				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.PanelKeysReceiver"));
+		sendBroadcast(intent);
+	}
+	public void sendPannelKeyBroadcastTest(String state){//media - navi
+		final Intent intent=new Intent();
+		intent.setAction("com.hooshafzar.uart");
+		intent.putExtra("Status_Type","DoorStatus");
+		intent.putExtra("fr","0");
+		intent.putExtra("fl","1");
+		intent.putExtra("rr","0");
+		intent.putExtra("rl","1");
+		intent.putExtra("h","1");
+		intent.putExtra("t","0");
+		intent.putExtra("s","0");
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+		intent.setComponent(
+				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.CarInfoReceiver"));
 		sendBroadcast(intent);
 	}
 	public void sendAUXBroadcast(int state){

@@ -4,14 +4,14 @@
          android:id="@android:id/background">
           <shape>
                <corners android:radius="10dip" />
-               <solid android:color="#90adadad" />
+               <solid android:color="#80adadad" />
           </shape>
      </item>
      <item android:id="@android:id/secondaryProgress">
           <clip>
                <shape>
                     <corners android:radius="10dip" />
-                    <solid android:color="#00aeff" />
+                    <solid android:color="#00B7FF" />
                </shape>
           </clip>
      </item>
@@ -19,7 +19,7 @@
           <clip>
                <shape>
                     <corners android:radius="10dip" />
-                    <solid android:color="#00aeff" />
+                    <solid android:color="#00B7FF" />
                 </shape>
           </clip>
      </item>
