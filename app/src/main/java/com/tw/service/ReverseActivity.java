@@ -945,6 +945,82 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
     public void onCreate(Bundle savedInstanceState) {
     	super.onCreate(savedInstanceState);
     	setContentView(R.layout.reverse);
+
+		ivRLSensor = findViewById(R.id.iv_rear_left_sensor);
+		ivRRSensor = findViewById(R.id.iv_rear_right_sensor);
+
+		serviceConnection = new ECUServiceConnection(getApplicationContext());
+		new Thread(() -> {
+			// Perform long-running operations here
+
+			// Update UI or perform operations that require main thread access using Handler
+			handler.post(() -> {
+				serviceConnection.setCallback(new IECUServiceCallbackInterface.Stub() {
+					@Override
+					public void onNewData(String data) {
+					}
+
+					@Override
+					public void onNewDoorState(String data) {
+					}
+
+					@Override
+					public void onNewTireState(String data) {
+					}
+
+					@Override
+					public void onNewTPMSState(String data) {
+					}
+
+					@Override
+					public void onNewEngineSpeed(String data) {
+					}
+
+					@Override
+					public void onNewODOMeter(String data) {
+					}
+
+					@Override
+					public void onNewPowerDistributionState(String data) {
+						if (data != null) {
+							Gson gson = new Gson();
+							PowerDistributionData dataModel = gson.fromJson(data, PowerDistributionData.class);
+							handleDoorState(dataModel);
+
+						}
+					}
+
+					@Override
+					public void onNewRearSensorState(String data) {
+						Gson gson = new Gson();
+						RearSensorState dataModel = gson.fromJson(data, RearSensorState.class);
+						int leftDistance = dataModel.getRearLeftSensorDistanceMeasurement();
+						int rightDistance = dataModel.getRearRightSensorDistanceMeasurement();
+
+						int leftImageResource = getLeftImageResource(leftDistance);
+						int rightImageResource = getRightImageResource(rightDistance);
+
+						ivRLSensor.setImageResource(leftImageResource);
+						ivRRSensor.setImageResource(rightImageResource);
+
+
+						updateSensorImage(ivRLSensor, leftImageResource, leftDistance);
+						updateSensorImage(ivRRSensor, rightImageResource, rightDistance);
+					}
+
+				});
+				serviceConnection.bindToService(getApplicationContext());
+			});
+		}).start();
+
+		ivFrontLeftDoor = (ImageView) findViewById(R.id.iv_fl_door);
+		ivFrontRightDoor = (ImageView) findViewById(R.id.iv_fr_door);
+		ivRearLeftDoor = (ImageView) findViewById(R.id.iv_rl_door);
+		ivRearRightDoor = (ImageView) findViewById(R.id.iv_rr_door);
+		ivHoodDoor = (ImageView) findViewById(R.id.iv_bonnet_door);
+		ivTrunkDoor = (ImageView) findViewById(R.id.iv_trunk_door);
+		ivSunroofDoor = (ImageView) findViewById(R.id.iv_sunroof_door);
+
 		mTW = TWTW.open();
 		if(isCvbsCamera()||is2850Camera())//CVBS/AHD
 		setChannel(0);
