@@ -21,6 +21,8 @@ import java.util.Locale;
 import java.util.HashMap;
 
 import com.android.internal.app.LocalePicker;
+
+import android.graphics.Point;
 import android.speech.RecognizerIntent;
 
 import android.app.ActivityManager;
@@ -80,6 +82,7 @@ import android.os.StatFs;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
+import android.text.method.ScrollingMovementMethod;
 import android.tw.john.InteractionController;
 import android.tw.john.TWUtil;
 import android.util.Log;
@@ -121,7 +124,7 @@ public class TWService extends Service {
 	private int mCall = 0;
 	private int mActivity = 0;
 	private int mLevel = 0, mMax = 0;
-	boolean hideVolume = false ;
+	boolean hideVolume = true ;
 	private int mSR = 0;
 	private boolean isSystemNavi = false;
 	private int mConfig = -1;
@@ -269,9 +272,16 @@ public class TWService extends Service {
 	private int mLockScreen = 0;
 
 
-	private final boolean SHOW_BOOT_ANIMATION = true;
+	//=================rayan_bootanimation==================
+	private boolean SHOW_BOOT_ANIMATION = false;
+	private final long elapsedTimeToShowBootAnim = 21 ; //second
+
 
 	public static WeakReference<TWService> instance ;
+
+	private long startTime = 0;
+
+
 
 
 	private void DvrConnect() {
@@ -428,7 +438,7 @@ public class TWService extends Service {
 								Log.e(TAG, "BUGBUG");
 							}
 							mHandler.removeMessages(NET_MSG_DELAYED);
-							if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages();
+							if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages(true);
 							mTW.write(0x0202, 0x08, 0);
 							Log.i(TAG, "+SLEEP3");
 							net_arg1 = 0;
@@ -653,7 +663,7 @@ public class TWService extends Service {
 							mCpuhotView.show();
 							mCpuhotView.lock(true);
 						}
-						killPackages();
+						killPackages(false);
 						break;
 					case CPUTOHOT_END:
 						if(mCputmpView != null){
@@ -675,6 +685,7 @@ public class TWService extends Service {
 						}
 						break;
 					case SHOWBOOTANIM_START:
+						Log.i("HAMEDHAMEDHAMED","SHOWBOOTANIM_START");
 						mHandler.removeMessages(SHOWBOOTANIM_START);
 						if(!startBootAnim)
 						{
@@ -1348,7 +1359,12 @@ public class TWService extends Service {
 									muteSpeech(true);
 								}
 								break;
+							case 0x81://rayan_acc time
 
+//								generateTextViews("acc time received");
+								killRecentTasks(false);
+								killPackages(false);
+								break;
 							case 0x74://rayan_password page
 
 								if (msg.arg1 == 0) { // password page closed
@@ -1357,7 +1373,7 @@ public class TWService extends Service {
 								} else if (msg.arg1 == 1) { // password page is open
 									mPasswordPage = 1;
 									Log.i("TWService---", "mPasswordPage = 1");
-
+									killRecentTasks(false);
 								}
 
 								break;
@@ -1404,6 +1420,7 @@ public class TWService extends Service {
 								break;
 							}
 							case 0x79: { // Rayan_set_Navi_app hamed
+
 								setNaviName(msg.arg1 == 1 ? "com.google.android.apps.maps" : "org.rajman.neshan.traffic.tehran.navigator");
 								break;
 							}
@@ -1717,6 +1734,9 @@ public class TWService extends Service {
                                     }
                                 }*/
 								sendPannelKeyBroadcast("navi");
+//								generateTextViews("button pressed");
+//								sendLogoBroadcast();
+//								Log.i("set_Navi_app","set_Navi_app");
 								break;
 							}
 							case 0x21: {
@@ -2168,7 +2188,7 @@ public class TWService extends Service {
 								String packageName2 = null;
 								if(mSource==0x03)
 									mTW.write(0x9f00, 0x03, 0, null);
-								killRecentTasks();
+								killRecentTasks(true);
 								try {
 									br = new BufferedReader(new FileReader("/data/tw/navi_name"));
 									packageName2 = br.readLine();
@@ -2283,7 +2303,8 @@ public class TWService extends Service {
 														|| "com.tw.phfcam".equals(packageName)
 														|| "com.tw.core".equals(packageName)
 														|| "com.tw.caratinfo".equals(packageName)
-														|| "com.tw.driving".equals(packageName)) {
+														|| "com.tw.driving".equals(packageName)
+												) {
 													continue;
 												}
 											} else {
@@ -2312,7 +2333,7 @@ public class TWService extends Service {
 										}
 										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2"))
 											continue;
-										Log.d(TAG, "killPackages=" + packageName);
+										Log.d("hamedhamed", "killPackages1=" + packageName);
 										mActivityManager.forceStopPackage(packageName);
 										if ("com.tw.radio".equals(packageName)) {
 											if (mSource == 0x01)
@@ -2368,7 +2389,7 @@ public class TWService extends Service {
 								it.setClassName("com.android.settings", "com.android.settings.tw.activity.TouchActivity");
 								it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 								it.putExtra("calibration", 1);
-								startActivityAsUser(it, UserHandle.CURRENT);
+//								startActivityAsUser(it, UserHandle.CURRENT);
 								break;
 							}
 							case 0x58: {
@@ -2527,7 +2548,7 @@ public class TWService extends Service {
 								}
 								break;
 							}
-							case 0x72: { //rayan_lockscreen
+							case 0x72: { //rayan_lockscreen dvr
 
 								if(mReverse != 0 || mPasswordPage !=0) {
 									break;
@@ -3203,7 +3224,15 @@ public class TWService extends Service {
 			mTW.write(REQUEST_BT, 2, 0);
 		mTW.write(REQUEST_BT, 0);
 		generateTextViews("sleep method called source " + source + " power " + poweroff);
+
+		startTime = System.currentTimeMillis();
 		sendBroadcast(new Intent(YZS_ACC_OFF));
+		SHOW_BOOT_ANIMATION = false ;
+		Log.i("HAMEDHAMEDHAMED","YZS_ACC_OFF");
+		Log.i("HAMEDHAMEDHAMED","Top app : "+getTopApplication(this));
+
+
+
 		//sendBroadcastAsUser(new Intent(YZS_ACC_OFF), UserHandle.ALL);
 		isStartPengHuiapk = true;
 		isStartPengHuiapk2 = true;
@@ -3238,7 +3267,14 @@ public class TWService extends Service {
 		sendBroadcast(intent);
 		Log.d(TAG, "Z-LINK ACTION_ENTER");
 		mTW.write(REQUEST_BT, 1);
+
+
+
 		sendBroadcast(new Intent(YZS_ACC_ON));
+		Log.i("HAMEDHAMEDHAMED","YZS_ACC_ON");
+
+
+
 		//sendBroadcastAsUser(new Intent(YZS_ACC_ON), UserHandle.ALL);
 		try {
 			startServiceAPK("com.dofun.carsetting","com.dofun.carsetting.config.ConfigService");
@@ -4087,7 +4123,7 @@ public class TWService extends Service {
 				AFChange(false);
 				InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PLAY, 0);
 			}else if(intent.getAction().equals(YZS_CLOSE)) {
-				killRecentTasks(intent.getStringExtra("packageName"));
+				killRecentTasks(intent.getStringExtra("packageName"),true);
 				//mActivityManager.forceStopPackage(intent.getStringExtra("packageName"));
 			} else if(intent.getAction().equals(YZS_ACTION)) {
 				try {
@@ -4668,7 +4704,7 @@ public class TWService extends Service {
 				}
 				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2"))
 					continue;
-				Log.d(TAG, "killPackages=" + packageName);
+				Log.d("hamedhamed", "killPackages2=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
 			} catch (Exception e) {
 				Log.d(TAG, "error:" + e);
@@ -5173,34 +5209,58 @@ public class TWService extends Service {
     int counter = 1;
 
     private void generateTextViews(String identification) {
-        /*new Handler(Looper.getMainLooper()).post(() -> {
+      /* new Handler(Looper.getMainLooper()).post(() -> {
             if (mt == null) {
-                mt = new TextView(this);
-                mt.setGravity(Gravity.CENTER | Gravity.TOP);
-                mt.setText(counter + " " + identification);
-                mt.setTextColor(0xffff0000);
-                mt.setBackgroundResource(R.drawable.panel_background);
-                if (mWindowManager == null)
-                    mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-                Point point = new Point();
-                mWindowManager.getDefaultDisplay().getSize(point);
-                LayoutParams mLayoutParams = new LayoutParams(
-                        LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
-                        LayoutParams.TYPE_PHONE,
-                        LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
-                        PixelFormat.RGBA_8888);
-                mLayoutParams.gravity = Gravity.TOP | Gravity.CENTER;
-                mLayoutParams.horizontalMargin = 8;
-                mLayoutParams.verticalMargin = 8;
-                int centerX = point.x / 2;
-                int centerY = point.y / 2;
-                mLayoutParams.x = centerX - (mt.getWidth() / 2);
-                mLayoutParams.y = centerY - (mt.getHeight() / 2);
-                mt.setMovementMethod(new ScrollingMovementMethod());
-                mWindowManager.addView(mt, mLayoutParams);
+				mt = new TextView(this);
+				mt.setGravity(Gravity.CENTER | Gravity.TOP);
+				mt.setText(counter + " " + identification);
+				mt.setTextColor(0xffff0000);
+				mt.setBackgroundResource(R.drawable.panel_background);
+				if (mWindowManager == null)
+					mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+				Point point = new Point();
+				mWindowManager.getDefaultDisplay().getSize(point);
+				LayoutParams mLayoutParams = new LayoutParams(
+						LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
+						LayoutParams.TYPE_PHONE,
+						LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
+						PixelFormat.RGBA_8888);
+				mLayoutParams.gravity = Gravity.TOP | Gravity.CENTER;
+				mLayoutParams.horizontalMargin = 8;
+				mLayoutParams.verticalMargin = 8;
+				int centerX = point.x / 2;
+				int centerY = point.y / 2;
+				mLayoutParams.x = centerX - (mt.getWidth() / 2);
+				mLayoutParams.y = centerY - (mt.getHeight() / 2);
+
+// Set a maximum height for the TextView to make it scrollable
+				mLayoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
+//				mt.setMaxHeight(200); // Set a maximum height in pixels
+
+				mt.setMovementMethod(new ScrollingMovementMethod());
+
+				mt.setClickable(true);
+				mt.setFocusable(true);
+
+// Scroll to the last line automatically
+
+				mWindowManager.addView(mt, mLayoutParams);
+
             } else {
                 counter++;
                 mt.append("\n " + counter + " " + identification);
+
+				mt.post(new Runnable() {
+					@Override
+					public void run() {
+						int scrollAmount = mt.getLayout().getLineTop(mt.getLineCount()) - mt.getHeight();
+						if (scrollAmount > 0) {
+							mt.scrollTo(0, scrollAmount);
+						} else {
+							mt.scrollTo(0, 0);
+						}
+					}
+				});
             }
             Log.i(TAG, "generateTextViews: " + counter + " " + identification);
         });*/
@@ -5380,10 +5440,10 @@ public class TWService extends Service {
 										mShutdownTime = 0;
 										mTW.write(0x9f10, 0, (sleepMode & 0x03) == 0x03 ? 7000 : 3000);
 										sleep(mSource,false);
-										killRecentTasks();
+										killRecentTasks(true);
 										mTW.write(0x9f1a, 2);
 										SystemProperties.set("sys.tw.forcepip","0");
-										if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages();
+										if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages(true);
 									} else {
 										Log.e(TAG, "BUGBUG");
 									}
@@ -5451,9 +5511,9 @@ public class TWService extends Service {
 
 											sendBroadcast(new Intent(YZS_DO_SHUTDOWN));
 											sleep(sleepSource,false);
-											killRecentTasks();
+											killRecentTasks(true);
 											mTW.write(0x9f1a, 2);
-											if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages();
+											if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages(false);
 										} else if(mSR == 0x01) {
 											Log.i(TAG, "+SLEEP4");
 											mSR = 0x02;
@@ -5484,7 +5544,7 @@ public class TWService extends Service {
 											}
 											Log.i(TAG, "netRun=" + netRun);
 										}
-										if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages();
+										if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages(true);
 										Log.i(TAG, "+SLEEP");
 										mTW.write(0x0202, 0x04);
 										bSleep = true;
@@ -5499,6 +5559,9 @@ public class TWService extends Service {
 								case 0x05: {
 									generateTextViews("0x8202 or 0x0202 arg1 0x05 received");
 									if(bSleep) {
+
+										Log.i("HAMEDHAMEDHAMED","ACC on ACC on");
+
 										bSleep = false;
 										bPoweroff = false;
 										mTW.write(0x9f1a, 1, 0, "rwrite /sys/power/state on");
@@ -5578,7 +5641,19 @@ public class TWService extends Service {
 										mHandler.removeMessages(NET_MSG_TIMEOUT);
 										//sendBroadcast(new Intent("com.android.action_acc_on"));//for aios
 										sendBroadcast(new Intent(YZS_DO_WAKEUP));
-										if (getSystemVersion().equals("VGVU70") || SHOW_BOOT_ANIMATION)
+
+										long elapsedTime = System.currentTimeMillis() - startTime;
+										long elapsedSeconds = elapsedTime / 1000;
+
+										if(elapsedSeconds>elapsedTimeToShowBootAnim){
+											SHOW_BOOT_ANIMATION = true ;
+											killRecentTasks(false);
+											killPackages(false);
+										}
+
+										Log.i("HAMEDHAMEDHAMED","elapsedSeconds : "+elapsedSeconds);
+										Log.i("HAMEDHAMEDHAMED","SHOW_BOOT_ANIMATION :"+SHOW_BOOT_ANIMATION);
+										if (getSystemVersion().equals("VGVU70") || SHOW_BOOT_ANIMATION)//hamed hamed
 											mHandler.sendEmptyMessageDelayed(SHOWBOOTANIM_START, 100);
 									}
 									break;
@@ -5929,6 +6004,15 @@ public class TWService extends Service {
 
 		//====================================================
 //		copyToPrivApp();
+
+
+        //===========================rayan kill apps on startup=========================
+		killRecentTasks(false);
+		killPackages(false);
+
+		new Handler().postDelayed(()->{
+			hideVolume = false;
+		},6000);
 	}
 	private String[] mCarServicepackage= {
 			"com.tw.ac",
@@ -6590,7 +6674,7 @@ public class TWService extends Service {
 	}
 
 	private ActivityInfo homeInfo = null;
-	private void killRecentTasks() {
+	private void killRecentTasks(boolean keepForground) {
 		BufferedReader brCustomPip = null;
 		String pckCustomPip = null;
 		try {
@@ -6646,6 +6730,7 @@ public class TWService extends Service {
 						|| "com.vn.zestech.mapviet.tracking".equals(packageName)
 						|| "com.dogen.usbcameradogen".equals(packageName)
 						|| "com.tw.caratinfo".equals(packageName)
+//						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
 						|| packageName.startsWith("com.iflytek.inputmethod")
 						|| packageName.startsWith("com.sohu.inputmethod")
 						|| packageName.startsWith("com.tencent.qqpinyin")
@@ -6653,6 +6738,11 @@ public class TWService extends Service {
 						&& homeInfo.packageName.equals(packageName)
 						&& homeInfo.name.equals(component.getClassName())
 						|| TextUtils.equals(pckCustomPip, packageName))) {
+					continue;
+				}
+
+
+				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
 					continue;
 				}
 				Log.d(TAG, "killRecentTasks=" + packageName);
@@ -6663,7 +6753,7 @@ public class TWService extends Service {
 		}
 	}
 
-	private void killRecentTasks(String _packageName) {
+	private void killRecentTasks(String _packageName,boolean keepForground) {
 		if(homeInfo == null) {
 			homeInfo = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivityInfo(getPackageManager(), 0);
 		}
@@ -6705,12 +6795,17 @@ public class TWService extends Service {
 						|| "com.vn.zestech.mapviet.tracking".equals(packageName)
 						|| "com.dogen.usbcameradogen".equals(packageName)
 						|| "com.tw.caratinfo".equals(packageName)
+//						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
 						|| packageName.startsWith("com.iflytek.inputmethod")
 						|| packageName.startsWith("com.sohu.inputmethod")
 						|| packageName.startsWith("com.tencent.qqpinyin")
 						|| (homeInfo != null
 						&& homeInfo.packageName.equals(packageName)
 						&& homeInfo.name.equals(component.getClassName()))) {
+					continue;
+				}
+
+				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
 					continue;
 				}
 				if(packageName.equals(_packageName)) {
@@ -6735,7 +6830,7 @@ public class TWService extends Service {
 		}
 	}
 
-	private void killPackages() {
+	private void killPackages(boolean keepForground) {
 		List<PackageInfo> pkgList = getPackageManager().getInstalledPackages(0);
 		if(pkgList != null) for(PackageInfo pkg : pkgList) {
 			try {
@@ -6831,7 +6926,11 @@ public class TWService extends Service {
 				if(packageName.equals("cn.kuwo.kwmusiccar")) continue;
 				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2"))
 					continue;
-				Log.d(TAG, "killPackages=" + packageName);
+
+				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
+					continue;
+				}
+				Log.d("hamedhamed", "killPackages3=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
 			} catch (Exception e) {
 				Log.d(TAG, "error:" + e);
@@ -8355,4 +8454,39 @@ public class TWService extends Service {
 		}
 
 	}
+
+
+	private Handler handler;
+	private Runnable runnable;
+
+//	public void startAccTimer() {
+//		stopAccTimer(); // Stop any previous ticking
+//
+//		handler = new Handler(Looper.getMainLooper());
+//		runnable = new Runnable() {
+//			@Override
+//			public void run() {
+//				// Code to execute every second goes here
+//				Log.d("hamedhamed", "Tick at " + System.currentTimeMillis()/1000);
+//				generateTextViews("Tick at " + System.currentTimeMillis()/1000);
+//				handler.postDelayed(this,1000);
+//			}
+//		};
+//
+//		// Start the initial tick
+//		handler.post(runnable);
+//	}
+//
+//	public void stopAccTimer() {
+//		if (handler != null) {
+//			handler.removeCallbacks(runnable);
+//		}
+//		handler = null;
+//		runnable = null;
+//	}
+
+
+
+
+
 }
