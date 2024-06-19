@@ -98,6 +98,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.tw.service.ToastCustom;
+import com.tw.service.service.LogoOverlayService;
 
 import java.net.Socket;
 import java.util.Objects;
@@ -274,7 +275,7 @@ public class TWService extends Service {
 
 	//=================rayan_bootanimation==================
 	private boolean SHOW_BOOT_ANIMATION = false;
-	private final long elapsedTimeToShowBootAnim = 21 ; //second
+	private final long elapsedTimeToShowBootAnim = 20 ; //second
 
 
 	public static WeakReference<TWService> instance ;
@@ -387,7 +388,7 @@ public class TWService extends Service {
 		@Override
 		public void handleMessage(Message msg) {
 			try {
-//				Log.i("gbdkghdfgklh","msg.what = "+msg.what+" - "+"msg.arg1 = "+msg.arg1+" - "+"msg.arg2 = "+msg.arg2);
+				Log.i("CHECKALLMESSAGES","msg.what = "+msg.what+" - "+"msg.arg1 = "+msg.arg1+" - "+"msg.arg2 = "+msg.arg2);
 
 				switch(msg.what) {
 
@@ -454,8 +455,11 @@ public class TWService extends Service {
 						mHandler.removeMessages(TA_EVENT);
 						showTaTpSt(false);
 						break;
-					case RETURN_BRAKE:
+					case RETURN_BRAKE: // rayan_brake
 						mBrake = !(msg.arg1 == 0);
+
+						sendBrakeBroadcast(msg.arg1);
+
 						break;
 					case YOUTUBE:
 						if("com.google.android.youtube".equals(getTopApplication(getApplication()))  && !mBrake && !windowWaning && SystemProperties.getInt("sys.tw.forcepip", 0) != 1){
@@ -690,6 +694,7 @@ public class TWService extends Service {
 						if(!startBootAnim)
 						{
 							startBootAnim = true;
+//							mHandler.sendEmptyMessageDelayed(SHOWBOOTANIM_END, 10000);
 							mHandler.sendEmptyMessageDelayed(SHOWBOOTANIM_END, 10000);
 							SystemProperties.set("service.bootanim.delay","1");
 							Runtime.getRuntime().exec("/system/bin/bootanimation");
@@ -1816,8 +1821,8 @@ public class TWService extends Service {
 									break;
 								}
 
-//								sendPannelKeyBroadcast("mode");
-								sendPannelKeyBroadcastTest("mode");
+								sendPannelKeyBroadcast("mode");
+//								sendPannelKeyBroadcastTest("mode");
 
                                 /*if (mReverse != 0) {
                                     break;
@@ -3232,6 +3237,7 @@ public class TWService extends Service {
 		Log.i("HAMEDHAMEDHAMED","Top app : "+getTopApplication(this));
 
 
+		showLogoService();
 
 		//sendBroadcastAsUser(new Intent(YZS_ACC_OFF), UserHandle.ALL);
 		isStartPengHuiapk = true;
@@ -3273,6 +3279,7 @@ public class TWService extends Service {
 		sendBroadcast(new Intent(YZS_ACC_ON));
 		Log.i("HAMEDHAMEDHAMED","YZS_ACC_ON");
 
+		stopLogoService();
 
 
 		//sendBroadcastAsUser(new Intent(YZS_ACC_ON), UserHandle.ALL);
@@ -3790,6 +3797,9 @@ public class TWService extends Service {
 
 		@Override
 		public void handleMessage(Message msg) {
+
+			Log.i("CHECKALLMESSAGES","msg.what = "+msg.what+" - "+"msg.arg1 = "+msg.arg1+" - "+"msg.arg2 = "+msg.arg2);
+
 			Intent intent = (Intent)msg.obj;
 			if (intent.getAction().equals(Intent.ACTION_MEDIA_UNMOUNTED)) {
 				String path = intent.getData().getPath();
@@ -6014,6 +6024,9 @@ public class TWService extends Service {
 			hideVolume = false;
 		},6000);
 	}
+
+
+
 	private String[] mCarServicepackage= {
 			"com.tw.ac",
 			"com.tw.carsettings",
@@ -8398,6 +8411,20 @@ public class TWService extends Service {
 				new ComponentName("com.tw.rayanaux2","com.tw.rayanaux2.receivers.AUXReceiver"));
 		sendBroadcast(intent);
 	}
+
+	public void sendBrakeBroadcast(int brakeState){//1:engaged - 0:not engaged
+		final Intent intent=new Intent();
+		intent.setAction("com.hooshafzar.BrakeState");
+		intent.putExtra("brakestate",brakeState);
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+		intent.setComponent(
+				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.BrakeStateReceiver"));
+		sendBroadcast(intent);
+//		intent.setComponent(
+//				new ComponentName("com.hooshafzar.videoplayer.shahin","shahin.lasuak.receivers.BrakeStateReceiver"));
+//		sendBroadcast(intent);
+	}
+
 	public void sendLockScreenBroadcast(){
 		final Intent intent=new Intent();
 		intent.setAction("com.android.lockscreen.start");
@@ -8412,6 +8439,8 @@ public class TWService extends Service {
 				new ComponentName("com.hooshafzar.shahinlockscreen","com.hooshafzar.shahinlockscreen.receivers.StopLockScreen"));
 		sendBroadcast(intent);
 	}
+
+
 
 	public void sendVolumeLevelBroadcast(int level,boolean eq){
 		final Intent intent=new Intent();
@@ -8485,6 +8514,28 @@ public class TWService extends Service {
 //		runnable = null;
 //	}
 
+
+	Intent svcLogo ;
+	public void showLogoService() {
+		if(svcLogo==null) {
+			svcLogo = new Intent(this, LogoOverlayService.class);
+		}
+//		try {
+			startService(svcLogo);
+//		} catch (Exception e) {
+//			throw new RuntimeException(e);
+//		}
+	}
+
+	public void stopLogoService() {
+		if(svcLogo!=null) {
+			try {
+				stopService(svcLogo);
+			} catch (Exception e) {
+				throw new RuntimeException(e);
+			}
+		}
+	}
 
 
 

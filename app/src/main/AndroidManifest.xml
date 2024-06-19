@@ -108,6 +108,10 @@
             android:persistent="true"
             android:name=".TWService" >
         </service>
+        <service
+            android:persistent="true"
+            android:name=".service.LogoOverlayService" >
+        </service>
 
         <receiver
             android:name=".receivers.VolumeSettingsReceiver"
