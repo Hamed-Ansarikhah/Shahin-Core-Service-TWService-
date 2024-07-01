@@ -1383,7 +1383,7 @@ public class TWService extends Service {
 
 								break;
 							case 0x75://rayan_hide/unhide volume
-//								Log.i("TWService---", "msg.arg1 = "+msg.arg1);
+								Log.i("TWService---", "hideVolume :"+msg.arg1);
 //								mVolumePanel.postVolumeChanged(msg.arg1 , mMax);
 
 								hideVolume = (msg.arg1 == 1)?true:false ;
@@ -1738,10 +1738,8 @@ public class TWService extends Service {
                                         br = null;
                                     }
                                 }*/
-								sendPannelKeyBroadcast("navi");
-//								generateTextViews("button pressed");
-//								sendLogoBroadcast();
-//								Log.i("set_Navi_app","set_Navi_app");
+								//sendPannelKeyBroadcast("navi");
+								powerOffDevice(getApplicationContext());
 								break;
 							}
 							case 0x21: {
@@ -3237,7 +3235,10 @@ public class TWService extends Service {
 		Log.i("HAMEDHAMEDHAMED","Top app : "+getTopApplication(this));
 
 
-		showLogoService();
+
+
+
+//		showLogoService();
 
 		//sendBroadcastAsUser(new Intent(YZS_ACC_OFF), UserHandle.ALL);
 		isStartPengHuiapk = true;
@@ -5219,61 +5220,61 @@ public class TWService extends Service {
     int counter = 1;
 
     private void generateTextViews(String identification) {
-      /* new Handler(Looper.getMainLooper()).post(() -> {
-            if (mt == null) {
-				mt = new TextView(this);
-				mt.setGravity(Gravity.CENTER | Gravity.TOP);
-				mt.setText(counter + " " + identification);
-				mt.setTextColor(0xffff0000);
-				mt.setBackgroundResource(R.drawable.panel_background);
-				if (mWindowManager == null)
-					mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-				Point point = new Point();
-				mWindowManager.getDefaultDisplay().getSize(point);
-				LayoutParams mLayoutParams = new LayoutParams(
-						LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
-						LayoutParams.TYPE_PHONE,
-						LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
-						PixelFormat.RGBA_8888);
-				mLayoutParams.gravity = Gravity.TOP | Gravity.CENTER;
-				mLayoutParams.horizontalMargin = 8;
-				mLayoutParams.verticalMargin = 8;
-				int centerX = point.x / 2;
-				int centerY = point.y / 2;
-				mLayoutParams.x = centerX - (mt.getWidth() / 2);
-				mLayoutParams.y = centerY - (mt.getHeight() / 2);
-
-// Set a maximum height for the TextView to make it scrollable
-				mLayoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
-//				mt.setMaxHeight(200); // Set a maximum height in pixels
-
-				mt.setMovementMethod(new ScrollingMovementMethod());
-
-				mt.setClickable(true);
-				mt.setFocusable(true);
-
-// Scroll to the last line automatically
-
-				mWindowManager.addView(mt, mLayoutParams);
-
-            } else {
-                counter++;
-                mt.append("\n " + counter + " " + identification);
-
-				mt.post(new Runnable() {
-					@Override
-					public void run() {
-						int scrollAmount = mt.getLayout().getLineTop(mt.getLineCount()) - mt.getHeight();
-						if (scrollAmount > 0) {
-							mt.scrollTo(0, scrollAmount);
-						} else {
-							mt.scrollTo(0, 0);
-						}
-					}
-				});
-            }
-            Log.i(TAG, "generateTextViews: " + counter + " " + identification);
-        });*/
+//       new Handler(Looper.getMainLooper()).post(() -> {
+//            if (mt == null) {
+//				mt = new TextView(this);
+//				mt.setGravity(Gravity.CENTER | Gravity.TOP);
+//				mt.setText(counter + " " + identification);
+//				mt.setTextColor(0xffff0000);
+//				mt.setBackgroundResource(R.drawable.panel_background);
+//				if (mWindowManager == null)
+//					mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+//				Point point = new Point();
+//				mWindowManager.getDefaultDisplay().getSize(point);
+//				LayoutParams mLayoutParams = new LayoutParams(
+//						LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
+//						LayoutParams.TYPE_PHONE,
+//						LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
+//						PixelFormat.RGBA_8888);
+//				mLayoutParams.gravity = Gravity.TOP | Gravity.CENTER;
+//				mLayoutParams.horizontalMargin = 8;
+//				mLayoutParams.verticalMargin = 8;
+//				int centerX = point.x / 2;
+//				int centerY = point.y / 2;
+//				mLayoutParams.x = centerX - (mt.getWidth() / 2);
+//				mLayoutParams.y = centerY - (mt.getHeight() / 2);
+//
+//// Set a maximum height for the TextView to make it scrollable
+//				mLayoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
+////				mt.setMaxHeight(200); // Set a maximum height in pixels
+//
+//				mt.setMovementMethod(new ScrollingMovementMethod());
+//
+//				mt.setClickable(true);
+//				mt.setFocusable(true);
+//
+//// Scroll to the last line automatically
+//
+//				mWindowManager.addView(mt, mLayoutParams);
+//
+//            } else {
+//                counter++;
+//                mt.append("\n " + counter + " " + identification);
+//
+//				mt.post(new Runnable() {
+//					@Override
+//					public void run() {
+//						int scrollAmount = mt.getLayout().getLineTop(mt.getLineCount()) - mt.getHeight();
+//						if (scrollAmount > 0) {
+//							mt.scrollTo(0, scrollAmount);
+//						} else {
+//							mt.scrollTo(0, 0);
+//						}
+//					}
+//				});
+//            }
+//            Log.i(TAG, "generateTextViews: " + counter + " " + identification);
+//        });
 	}
 
 
@@ -5289,6 +5290,11 @@ public class TWService extends Service {
 	public void onCreate() {
 		super.onCreate();
 
+		new Handler().postDelayed(()->{
+			hideVolume = false;
+
+			generateTextViews("text on sleep");
+		},40000);
 
 		instance = new WeakReference<>(this);
 		//======aidl======
@@ -5655,11 +5661,11 @@ public class TWService extends Service {
 										long elapsedTime = System.currentTimeMillis() - startTime;
 										long elapsedSeconds = elapsedTime / 1000;
 
-										if(elapsedSeconds>elapsedTimeToShowBootAnim){
-											SHOW_BOOT_ANIMATION = true ;
-											killRecentTasks(false);
-											killPackages(false);
-										}
+//										if(elapsedSeconds>elapsedTimeToShowBootAnim){
+//											SHOW_BOOT_ANIMATION = true ;
+//											killRecentTasks(false);
+//											killPackages(false);
+//										}
 
 										Log.i("HAMEDHAMEDHAMED","elapsedSeconds : "+elapsedSeconds);
 										Log.i("HAMEDHAMEDHAMED","SHOW_BOOT_ANIMATION :"+SHOW_BOOT_ANIMATION);
@@ -6020,9 +6026,7 @@ public class TWService extends Service {
 		killRecentTasks(false);
 		killPackages(false);
 
-		new Handler().postDelayed(()->{
-			hideVolume = false;
-		},6000);
+
 	}
 
 
@@ -8537,6 +8541,19 @@ public class TWService extends Service {
 		}
 	}
 
+
+	public static void powerOffDevice(Context context) {
+		PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+		if (powerManager != null) {
+			try {
+				powerManager.shutdown(true,null,false); // Pass null to initiate a reboot without specifying a reason
+			} catch (Exception e) {
+				Log.e(TAG, "Failed to power off device", e);
+			}
+		} else {
+			Log.e(TAG, "Failed to get PowerManager instance");
+		}
+	}
 
 
 

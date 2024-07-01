@@ -640,7 +640,7 @@
                         android:orientation="vertical"
                         android:paddingLeft="20dp"
                         android:paddingRight="20dp"
-                        android:visibility="visible" >
+                        android:visibility="invisible" >
 
                         <Switch
                             android:id="@+id/switch_settings_item1"
@@ -1328,7 +1328,7 @@
             android:layout_height="300dp"
             android:layout_marginTop="@dimen/tw_dp_w32"
             android:contentDescription="car top view"
-            android:src="@drawable/car_top_view"
+            android:src="@drawable/car_top_view6"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -1338,7 +1338,16 @@
             android:layout_height="300dp"
             android:visibility="invisible"
             android:layout_marginTop="@dimen/tw_dp_w32"
-            android:src="@drawable/car_top_view_fl2"
+            android:src="@drawable/car_top_view_fl"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+        <ImageView
+            android:id="@+id/iv_fl_door_closed"
+            android:layout_width="200dp"
+            android:layout_height="300dp"
+            android:visibility="invisible"
+            android:layout_marginTop="@dimen/tw_dp_w32"
+            android:src="@drawable/car_top_view_fl_c"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -1348,7 +1357,16 @@
             android:layout_height="300dp"
             android:visibility="invisible"
             android:layout_marginTop="@dimen/tw_dp_w32"
-            android:src="@drawable/car_top_view_fr2"
+            android:src="@drawable/car_top_view_fr"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+        <ImageView
+            android:id="@+id/iv_fr_door_closed"
+            android:layout_width="200dp"
+            android:layout_height="300dp"
+            android:visibility="invisible"
+            android:layout_marginTop="@dimen/tw_dp_w32"
+            android:src="@drawable/car_top_view_fr_c"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -1358,7 +1376,16 @@
             android:layout_height="300dp"
             android:visibility="invisible"
             android:layout_marginTop="@dimen/tw_dp_w32"
-            android:src="@drawable/car_top_view_rl2"
+            android:src="@drawable/car_top_view_rl"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+        <ImageView
+            android:id="@+id/iv_rl_door_closed"
+            android:layout_width="200dp"
+            android:layout_height="300dp"
+            android:visibility="invisible"
+            android:layout_marginTop="@dimen/tw_dp_w32"
+            android:src="@drawable/car_top_view_rl_c"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -1368,7 +1395,16 @@
             android:layout_height="300dp"
             android:visibility="invisible"
             android:layout_marginTop="@dimen/tw_dp_w32"
-            android:src="@drawable/car_top_view_rr2"
+            android:src="@drawable/car_top_view_rr"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+        <ImageView
+            android:id="@+id/iv_rr_door_closed"
+            android:layout_width="200dp"
+            android:layout_height="300dp"
+            android:visibility="invisible"
+            android:layout_marginTop="@dimen/tw_dp_w32"
+            android:src="@drawable/car_top_view_rr_c"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -1378,7 +1414,7 @@
             android:layout_height="300dp"
             android:visibility="invisible"
             android:layout_marginTop="@dimen/tw_dp_w32"
-            android:src="@drawable/car_top_view_bonnet2"
+            android:src="@drawable/car_top_view_bonnet"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -1388,7 +1424,7 @@
             android:layout_height="300dp"
             android:visibility="invisible"
             android:layout_marginTop="@dimen/tw_dp_w32"
-            android:src="@drawable/car_top_view_tl2"
+            android:src="@drawable/car_top_view_tl"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -1398,7 +1434,7 @@
             android:layout_height="300dp"
             android:visibility="invisible"
             android:layout_marginTop="@dimen/tw_dp_w32"
-            android:src="@drawable/car_top_view_roof"
+            android:src="@drawable/car_top_view_sunroof"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 

@@ -162,6 +162,15 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 	private ImageView ivHoodDoor;
 	private ImageView ivSunroofDoor;
 
+	private ImageView car_top_view;
+
+
+
+	private ImageView ivFrontLeftDoor_closed;
+	private ImageView ivFrontRightDoor_closed;
+	private ImageView ivRearLeftDoor_closed;
+	private ImageView ivRearRightDoor_closed;
+
 
 	private ImageView ivRLSensor;
 	private ImageView ivRRSensor;
@@ -1017,9 +1026,16 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		ivFrontRightDoor = (ImageView) findViewById(R.id.iv_fr_door);
 		ivRearLeftDoor = (ImageView) findViewById(R.id.iv_rl_door);
 		ivRearRightDoor = (ImageView) findViewById(R.id.iv_rr_door);
+		ivFrontLeftDoor_closed = (ImageView) findViewById(R.id.iv_fl_door_closed);
+		ivFrontRightDoor_closed = (ImageView) findViewById(R.id.iv_fr_door_closed);
+		ivRearLeftDoor_closed = (ImageView) findViewById(R.id.iv_rl_door_closed);
+		ivRearRightDoor_closed = (ImageView) findViewById(R.id.iv_rr_door_closed);
 		ivHoodDoor = (ImageView) findViewById(R.id.iv_bonnet_door);
 		ivTrunkDoor = (ImageView) findViewById(R.id.iv_trunk_door);
 		ivSunroofDoor = (ImageView) findViewById(R.id.iv_sunroof_door);
+		car_top_view = (ImageView) findViewById(R.id.car_top_view);
+
+		setSources();
 
 		mTW = TWTW.open();
 		if(isCvbsCamera()||is2850Camera())//CVBS/AHD
@@ -1086,12 +1102,58 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	}
 
+	private void setSources() {
+		switch (TWApp.carModel){
+			case TWApp.atlas:
+			case TWApp.quick:
+			case TWApp.sp100Hb:
+
+				ivFrontLeftDoor.setImageResource(R.drawable.car_top_view_fl_atlas);
+				ivFrontRightDoor.setImageResource(R.drawable.car_top_view_fr_atlas);
+				ivRearLeftDoor.setImageResource(R.drawable.car_top_view_rl_atlas);
+				ivRearRightDoor.setImageResource(R.drawable.car_top_view_rr_atlas);
+				ivFrontLeftDoor_closed.setImageResource(R.drawable.car_top_view_fl_c_atlas);
+				ivFrontRightDoor_closed.setImageResource(R.drawable.car_top_view_fr_c_atlas);
+				ivRearLeftDoor_closed.setImageResource(R.drawable.car_top_view_rl_c_atlas);
+				ivRearRightDoor_closed.setImageResource(R.drawable.car_top_view_rr_c_atlas);
+				ivHoodDoor.setImageResource(R.drawable.car_top_view_bonnet_atlas);
+				ivTrunkDoor.setImageResource(R.drawable.car_top_view_tl_atlas);
+				ivSunroofDoor.setImageResource(R.drawable.car_top_view_roof_atlas);
+				car_top_view.setImageResource(R.drawable.car_top_view3_atlas);
+				break;
+			case TWApp.sp100Sd:
+			case TWApp.saina:
+
+				ivFrontLeftDoor.setImageResource(R.drawable.car_top_view_fl);
+				ivFrontRightDoor.setImageResource(R.drawable.car_top_view_fr);
+				ivRearLeftDoor.setImageResource(R.drawable.car_top_view_rl);
+				ivRearRightDoor.setImageResource(R.drawable.car_top_view_rr);
+				ivFrontLeftDoor_closed.setImageResource(R.drawable.car_top_view_fl_c);
+				ivFrontRightDoor_closed.setImageResource(R.drawable.car_top_view_fr_c);
+				ivRearLeftDoor_closed.setImageResource(R.drawable.car_top_view_rl_c);
+				ivRearRightDoor_closed.setImageResource(R.drawable.car_top_view_rr_c);
+				ivHoodDoor.setImageResource(R.drawable.car_top_view_bonnet);
+				ivTrunkDoor.setImageResource(R.drawable.car_top_view_tl);
+				ivSunroofDoor.setImageResource(R.drawable.car_top_view_sunroof);
+				car_top_view.setImageResource(R.drawable.car_top_view6);
+				break;
+		}
+
+	}
+
 	private void handleDoorState(final PowerDistributionData data) {
 		runOnUiThread(() -> {
 			setDoorVisibility(data.getDoorAjarFRD(), ivFrontRightDoor);
 			setDoorVisibility(data.getDoorAjarFLD(), ivFrontLeftDoor);
 			setDoorVisibility(data.getDoorAjarRRD(), ivRearRightDoor);
 			setDoorVisibility(data.getDoorAjarRLD(), ivRearLeftDoor);
+
+			setDoorVisibility(data.getDoorAjarFRD()== 0 ? 1 : 0, ivFrontRightDoor_closed);
+			setDoorVisibility(data.getDoorAjarFLD()== 0 ? 1 : 0, ivFrontLeftDoor_closed);
+			setDoorVisibility(data.getDoorAjarRRD()== 0 ? 1 : 0, ivRearRightDoor_closed);
+			setDoorVisibility(data.getDoorAjarRLD()== 0 ? 1 : 0, ivRearLeftDoor_closed);
+
+
 			setDoorVisibility(data.getDoorAjarTalgt(), ivTrunkDoor);
 			setDoorVisibility(data.getDoorAjarHood(), ivHoodDoor);
 			setDoorVisibility(data.getDoorAjarSunrf() == 0 ? 1 : 0, ivSunroofDoor);

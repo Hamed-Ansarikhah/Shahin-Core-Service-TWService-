@@ -121,6 +121,15 @@
                 <action android:name="com.android.volumesettings" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".receivers.UartReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.hooshafzar.uart" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
