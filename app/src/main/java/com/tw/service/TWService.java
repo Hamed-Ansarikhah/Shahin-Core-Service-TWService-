@@ -600,7 +600,8 @@ public class TWService extends Service {
 						startServiceAPK("com.tw.overscan","com.tw.overscan.DifferentService");
 						break;
 					case HEARTBEAT:
-						Log.i(TAG, "HEARTBEAT");
+//						Log.i(TAG, "HEARTBEAT");
+//						Log.i("twtwtw","mTW.write(0x0202, 0x06, mSR) HEARTBEAT");
 						mTW.write(0x0202, 0x06, mSR);
 						mHandler.removeMessages(HEARTBEAT);
 						mHandler.sendEmptyMessageDelayed(HEARTBEAT, 10000);
@@ -1699,47 +1700,73 @@ public class TWService extends Service {
 								if(mReverse != 0 || mPasswordPage !=0 || mLockScreen!=0) {
 									break;
 								}
-                                /*ComponentName cn = getTA();
-                                BufferedReader br = null;
-                                try {
-                                    br = new BufferedReader(new FileReader("/data/tw/navi_name"));
-                                    String packageName = br.readLine();
-                                    String className = br.readLine();
-                                    String cnpackageName = null;
-                                    if ((cn != null) && ((cnpackageName = cn.getPackageName()) != null) && cnpackageName.equals(packageName)) {
-                                        if (mTopActivity != null) {
-                                            Intent it = new Intent();
-                                            it.setComponent(mTopActivity);
-                                            it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                            startActivity(it);
-                                        } else {
-                                            Intent it = new Intent(Intent.ACTION_MAIN);
-                                            it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                            it.addCategory(Intent.CATEGORY_HOME);
-                                            startActivity(it);
-                                        }
-                                    } else {
-                                        Intent it = getPackageManager().getLaunchIntentForPackage(packageName);
-                                        it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                        startActivity(it);
-                                        mTopActivity = cn;
-                                    }
-                                } catch (Exception e) {
-                                    try {
-                                        Intent it = new Intent();
-                                        it.setClassName("com.android.settings", "com.android.settings.NaviActivity");
-                                        it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                        startActivity(it);
-                                    } catch (Exception ex) {
-                                    }
-                                } finally {
-                                    if (br != null) {
-                                        br.close();
-                                        br = null;
-                                    }
-                                }*/
-								//sendPannelKeyBroadcast("navi");
-								powerOffDevice(getApplicationContext());
+
+								sendPannelKeyBroadcast("navi");
+
+								//=====================hamed_copy bootanim====================
+//								mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/tw-service.apk /system/priv-app/tw-service.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/tw-service.apk");
+
+//								mTW.write(0x9f1a, 3, 0, "cp /mnt/sdcard/bootanimation7.zip /system/media/bootanimation.zip");
+//								mTW.write(0x9f1a, 3, 0, "cp -r system/etc/goc /mnt/sdcard/");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/media/bootanimation.zip");
+
+								//==============hamed_remove bootanim================
+//								mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/media/bootanimation.zip");
+
+
+								//==============hamed_remove priv-app================
+//								mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
+//
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/com.hooshafzar.launcher2.apk");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/com.hooshafzar.uart");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/com.tw.bt");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/com.tw.service");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/DoFunPlay");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/DoFunWeather");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/com.tw.tv_f39c");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/Truck360");
+
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/Launcher.apk");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/launcher.apk");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/com.hooshafzar.launcher2.apk");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/UartService-release-1.6.0.apk");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/ShahinBluetooth-release-1.3.0.apk");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/Shahin-TW-service.apk");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/com.tw.music_a41e");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/com.tw.video_869a");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/com.tw.dvd_8f6e");
+//								mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/Baony360");
+
+
+//								mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
+
+//
+//								new Thread(new Runnable() {
+//									@Override
+//									public void run() {
+//										try {
+////											mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/compress/Launcher.apk /system/priv-app/launcher.apk");
+////											mTW.write(0x9f1a, 1, 0, "chmod 755 /system/priv-app/com.hooshafzar.launcher2/com.hooshafzar.launcher2.apk");
+//											mTW.write(0x9f1a, 1, 0, "cp -r /mnt/sdcard/compress/ /system/priv-app/");
+//
+//
+//
+//										} catch (Exception e) {
+//											Log.e(TAG, "copyThemeToDefaultDir:" + e.getLocalizedMessage());
+//										}
+//									}
+//								}).start();
+
+//								mTW.write(0x9f1a, 1, 0, "chmod 755 /system/priv-app/Launcher.apk");
+//								mTW.write(0x9f1a, 1, 0, "chmod 755 /system/priv-app/UartService-release-1.6.0.apk");
+//								mTW.write(0x9f1a, 1, 0, "chmod 755 /system/priv-app/ShahinBluetooth-release-1.3.0.apk");
+//								mTW.write(0x9f1a, 1, 0, "chmod 755 /system/priv-app/Shahin-TW-service.apk");
+
+
+
 								break;
 							}
 							case 0x21: {
@@ -2334,7 +2361,7 @@ public class TWService extends Service {
 												continue;
 											}
 										}
-										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2"))
+										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart"))
 											continue;
 										Log.d("hamedhamed", "killPackages1=" + packageName);
 										mActivityManager.forceStopPackage(packageName);
@@ -3268,6 +3295,10 @@ public class TWService extends Service {
 		if(mSR != 0) {
 			return;
 		}
+
+		Toast.makeText(this,"mSR : "+mSR+"sleep source : "+source+" - poweroff : "+poweroff+" - sleepMode : "+sleepMode,Toast.LENGTH_LONG).show();
+//		Log.i("android_resume","sleep source : "+source);
+
 		/**********added by ph for carplay && AA ***************/
 		Intent intent = new Intent("com.zjinnova.zlink");
 		intent.putExtra("command","ACTION_ENTER");
@@ -3280,7 +3311,6 @@ public class TWService extends Service {
 		sendBroadcast(new Intent(YZS_ACC_ON));
 		Log.i("HAMEDHAMEDHAMED","YZS_ACC_ON");
 
-		stopLogoService();
 
 
 		//sendBroadcastAsUser(new Intent(YZS_ACC_ON), UserHandle.ALL);
@@ -3337,50 +3367,54 @@ public class TWService extends Service {
 				||(!isTvd360())//not 360
 				||(isnotAutostart360())//360 not auto start
 		){
-			switch(source) {
-				case 0x00:
-					if(mStartTA == 1) {
-						mHandler.sendEmptyMessageDelayed(START_TA, 1000);
-					}
-					break;
-				case 0x01:
-					mTW.write(0x8201, 0x01, 0x21);//radio
-					break;
-				case 0x02:
-					mTW.write(0x8201, 0x01, 0x24);//dvd
-					break;
-				case 0x03:
-					if(mMediaScanCount > 0) {
-						if(poweroff)
-							mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x29), 1000);
-						else
-							mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x29), 2000);
-					}
-					break;
-				case 0x0a:
-				case 0x04:
-					mTW.write(0x8201, 0x01, 0x23);//ipod
-					break;
-				case 0x05:
-					mTW.write(0x8201, 0x01, 0x27);//tv
-					break;
-				case 0x06:
-					break;
-				case 0x07:
-					mTW.write(0x8201, 0x01, 0x28);//aux
-					break;
-				case 0x08:
-					mTW.write(0x0301, (1<<7) | (1<<6), 0x08);
-					break;
-				case 0x09:
-					if(mMediaScanCount > 0) {
-						if(poweroff)
-							mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x2c), 1000);
-						else
-							mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x2c), 2000);
-					}
-					break;
-			}
+
+
+//			runByPackage(packageName);
+
+//			switch(source) { //temp temp
+//				case 0x00:
+//					if(mStartTA == 1) {
+//						mHandler.sendEmptyMessageDelayed(START_TA, 1000);
+//					}
+//					break;
+//				case 0x01:
+//					mTW.write(0x8201, 0x01, 0x21);//radio
+//					break;
+//				case 0x02:
+//					mTW.write(0x8201, 0x01, 0x24);//dvd
+//					break;
+//				case 0x03:
+//					if(mMediaScanCount > 0) {
+//						if(poweroff)
+//							mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x29), 1000);
+//						else
+//							mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x29), 2000);
+//					}
+//					break;
+//				case 0x0a:
+//				case 0x04:
+//					mTW.write(0x8201, 0x01, 0x23);//ipod
+//					break;
+//				case 0x05:
+//					mTW.write(0x8201, 0x01, 0x27);//tv
+//					break;
+//				case 0x06:
+//					break;
+//				case 0x07:
+//					mTW.write(0x8201, 0x01, 0x28);//aux
+//					break;
+//				case 0x08:
+//					mTW.write(0x0301, (1<<7) | (1<<6), 0x08);
+//					break;
+//				case 0x09:
+//					if(mMediaScanCount > 0) {
+//						if(poweroff)
+//							mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x2c), 1000);
+//						else
+//							mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x2c), 2000);
+//					}
+//					break;
+//			}
 
 			if(mStartTA == 2) {
 				mHandler.sendEmptyMessageDelayed(START_TA, 3000);
@@ -3417,6 +3451,38 @@ public class TWService extends Service {
 			mHandler.sendEmptyMessageDelayed(START_QZSCONNECT2, 3000);
 		}
 
+	}
+
+	private void runByPackage(String pkg) {
+		Intent intent0 = new Intent();
+		if (mReverse == 0 && mPasswordPage == 0 ) {
+
+//			if (intent0 != null) {
+//				intent0.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+//				intent0.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+////                    intent.setComponent(new ComponentName("com.rayan.videoplayerquick", "com.rayan.videoplayerquick.MainActivity"));
+//				intent0.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
+//				try {
+//					startActivity(intent0);
+//				} catch (Exception e) {
+//					e.printStackTrace();
+//				}
+//			}
+
+			Intent launchIntent = getPackageManager().getLaunchIntentForPackage(pkg);
+
+			if (launchIntent != null) {
+				launchIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+				launchIntent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+
+				try {
+					startActivity(launchIntent);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+
+		}
 	}
 
 	public VolumePanel mVolumePanel;
@@ -4713,7 +4779,7 @@ public class TWService extends Service {
 				{
 					continue;
 				}
-				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2"))
+				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart"))
 					continue;
 				Log.d("hamedhamed", "killPackages2=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
@@ -5297,6 +5363,8 @@ public class TWService extends Service {
 		},40000);
 
 		instance = new WeakReference<>(this);
+
+		setBroadcastReceivers();
 		//======aidl======
         /*Intent intent = new Intent("com.rayan.rayanquickbase3.IHostSide.BIND");
         intent.setPackage("com.rayan.rayanquickbase3");
@@ -5418,11 +5486,17 @@ public class TWService extends Service {
 							}
 							return true;
 						} else if(what == 0x8202 || what == 0x0202) {
-							Log.d(TAG, "what=" + Integer.toHexString(what) + "arg1=" + Integer.toHexString(arg1) + "arg2=" + Integer.toHexString(arg2));
+							Log.d("HAMEDHAMEDHAMED", "0x0202");
+							Log.d("HAMEDHAMEDHAMED", "what=" + Integer.toHexString(what) + "arg1=" + Integer.toHexString(arg1) + "arg2=" + Integer.toHexString(arg2));
+							Log.d("HAMEDHAMEDHAMED", "mSR=" + mSR);
+							Log.d("HAMEDHAMEDHAMED", "mSource=" + mSource);
 							switch(arg1) {
 								case 0x01: {
 									generateTextViews("0x8202 or 0x0202 arg1 0x01 received");
 									if(mSR == 0 && SystemProperties.getInt("sys.boot_completed", 0) == 1) {
+
+										saveForgroundAppPackage();//rayan
+
 										generateTextViews("0x8202 or 0x0202 arg1 0x01 received and mSR " + mSR + "and boot completed");
 										mSR = 0x01;
 										send360ACC(0);
@@ -5573,6 +5647,7 @@ public class TWService extends Service {
 									break;
 								}
 								case 0x05: {
+
 									generateTextViews("0x8202 or 0x0202 arg1 0x05 received");
 									if(bSleep) {
 
@@ -5628,6 +5703,9 @@ public class TWService extends Service {
 												Log.i(TAG, "-SLEEP");
 												//setAirplaneModeOn(false);
 												resume(sleepSource,false);
+												if(mReverse != 0 && mPasswordPage !=0) {
+													resumeForgroundApp(getSavedForgroundAppPackage(),sleepSource,false);//rayan
+												}
 												if(isAutostart360())
 												{
 													if(!isLd360)
@@ -5667,10 +5745,13 @@ public class TWService extends Service {
 //											killPackages(false);
 //										}
 
-										Log.i("HAMEDHAMEDHAMED","elapsedSeconds : "+elapsedSeconds);
-										Log.i("HAMEDHAMEDHAMED","SHOW_BOOT_ANIMATION :"+SHOW_BOOT_ANIMATION);
-										if (getSystemVersion().equals("VGVU70") || SHOW_BOOT_ANIMATION)//hamed hamed
-											mHandler.sendEmptyMessageDelayed(SHOWBOOTANIM_START, 100);
+//										Log.i("HAMEDHAMEDHAMED","elapsedSeconds : "+elapsedSeconds);
+//										Log.i("HAMEDHAMEDHAMED","SHOW_BOOT_ANIMATION :"+SHOW_BOOT_ANIMATION);
+//										if (getSystemVersion().equals("VGVU70") || SHOW_BOOT_ANIMATION)//hamed hamed
+//											mHandler.sendEmptyMessageDelayed(SHOWBOOTANIM_START, 100);
+
+//										Toast.makeText(TWService.this, "SavedForgroundAppPackage : "+getSavedForgroundAppPackage(), Toast.LENGTH_SHORT).show();
+
 									}
 									break;
 								}
@@ -5736,6 +5817,7 @@ public class TWService extends Service {
 								case 0x0a:
 									//                          String x = "0x" + Integer.toHexString(arg1);
 									//                           generateTextViews("0x8202 or 0x0202 arg1 " + x + " received");
+//									Log.i("twtwtw","mTW.write(0x0202, 0x06, mSR) 0x0a");
 									mTW.write(0x0202, 0x06, mSR);
 									mTimeClick = 0;
 									checkSenderDpi();
@@ -5813,6 +5895,10 @@ public class TWService extends Service {
 							*/
 									break;
 							}
+
+							Log.d("HAMEDHAMEDHAMED", "mSR=" + mSR);
+							Log.d("HAMEDHAMEDHAMED", "mSource=" + mSource);
+
 							return true;
 						}
 					} catch (Exception e) {
@@ -6029,6 +6115,113 @@ public class TWService extends Service {
 
 	}
 
+	private void resumeForgroundApp(String savedForgroundAppPackage,int source, boolean poweroff) {
+		Log.i("HAMEDHAMEDHAMED","resumeForgroundApp : "+savedForgroundAppPackage);
+
+		switch(source) { //temp temp
+			case 0x00:
+				if(mStartTA == 1) {
+					mHandler.sendEmptyMessageDelayed(START_TA, 1000);
+				}
+				return ;
+			case 0x01:
+				mTW.write(0x8201, 0x01, 0x21);//radio
+				return;
+			case 0x02:
+				mTW.write(0x8201, 0x01, 0x24);//dvd
+				return;
+			case 0x03:
+				if(mMediaScanCount > 0) {
+					if(poweroff)
+						mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x29), 1000);
+					else
+						mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x29), 2000);
+				}
+
+				return;
+			case 0x06:
+				return;
+			case 0x07:
+				mTW.write(0x8201, 0x01, 0x28);//aux
+				return;
+			case 0x08://bt music
+				mTW.write(0x0301, (1<<7) | (1<<6), 0x08);
+				return;
+		}
+
+		switch (savedForgroundAppPackage){
+			case "org.rajman.neshan.traffic.tehran.navigator"://neshan
+			case "com.google.android.apps.maps"://google
+			case "net.easyconn"://easy conn
+			case "com.example.saipa"://saipa
+				runByPackage(savedForgroundAppPackage);
+				return;
+
+			case "com.tw.radio"://radio
+				mTW.write(0x8201, 0x01, 0x21);//radio
+				return;
+			case "com.lasuak.kvplayer"://music
+				Intent intent = new Intent();
+				if (intent != null) {
+					intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+					intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+//                    intent.setComponent(new ComponentName("com.rayanfans.quick_music", "com.rayanfans.quick_music.MainActivity"));
+					intent.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
+					try {
+						startActivity(intent);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+				}
+				return;
+			case "com.tw.bt"://bt
+				runByPackage(savedForgroundAppPackage);
+				return;
+			case "com.hooshafzar.carinformation"://carinfo
+			case "com.hooshafzar.imageplayer.shahin"://imageplayer
+			case "com.rejowan.pdfreaderpro"://user manual
+			case "com.hooshafzar.shahineq"://equlizer
+
+				runByPackage(savedForgroundAppPackage);
+
+				return;
+			case "com.hooshafzar.videoplayer.shahin"://videoplayer
+
+				sendPannelKeyBroadcast("video");
+
+				return;
+			case "com.tw.rayanaux2"://aux
+				mTW.write(0x8201, 0x01, 0x28);//aux
+				return;
+			case "com.hooshafzar.shahinlockscreen"://lockscreen
+
+				final Intent intent0=new Intent();
+				intent0.setAction("com.android.lockscreen.start");
+				intent0.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+				intent0.setComponent(
+						new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.StartLockScreen"));
+				sendBroadcast(intent0);
+
+				return;
+
+		}
+	}
+
+
+	private void saveForgroundAppPackage() {
+		String forgroundPackage = getTopApplication(this);
+
+		//save forgroundPackage to shared prefrences
+		SharedPreferences prefs = getSharedPreferences(getPackageName(), Context.MODE_PRIVATE);
+		SharedPreferences.Editor ed = prefs.edit();
+		ed.putString("FORGROUNDAPP", forgroundPackage);
+		ed.apply();
+	}
+
+	private String getSavedForgroundAppPackage() {
+		SharedPreferences prefs = getSharedPreferences(getPackageName(), Context.MODE_PRIVATE);
+		return prefs.getString("FORGROUNDAPP", "0");
+	}
 
 
 	private String[] mCarServicepackage= {
@@ -6747,6 +6940,7 @@ public class TWService extends Service {
 						|| "com.vn.zestech.mapviet.tracking".equals(packageName)
 						|| "com.dogen.usbcameradogen".equals(packageName)
 						|| "com.tw.caratinfo".equals(packageName)
+						|| "com.hooshafzar.uart".equals(packageName) //rayan
 //						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
 						|| packageName.startsWith("com.iflytek.inputmethod")
 						|| packageName.startsWith("com.sohu.inputmethod")
@@ -6759,9 +6953,9 @@ public class TWService extends Service {
 				}
 
 
-				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
-					continue;
-				}
+//				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
+//					continue;
+//				}
 				Log.d(TAG, "killRecentTasks=" + packageName);
 				mActivityManager.getService().removeTask(recentInfo.persistentId);
 			} catch (Exception e) {
@@ -6812,6 +7006,7 @@ public class TWService extends Service {
 						|| "com.vn.zestech.mapviet.tracking".equals(packageName)
 						|| "com.dogen.usbcameradogen".equals(packageName)
 						|| "com.tw.caratinfo".equals(packageName)
+						|| "com.hooshafzar.uart".equals(packageName) //rayan
 //						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
 						|| packageName.startsWith("com.iflytek.inputmethod")
 						|| packageName.startsWith("com.sohu.inputmethod")
@@ -6822,9 +7017,9 @@ public class TWService extends Service {
 					continue;
 				}
 
-				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
-					continue;
-				}
+//				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
+//					continue;
+//				}
 				if(packageName.equals(_packageName)) {
 					Log.d(TAG, "_recentTasks.add=" + packageName);
 					_recentTasks.add(recentInfo);
@@ -6941,12 +7136,12 @@ public class TWService extends Service {
 					}
 				}
 				if(packageName.equals("cn.kuwo.kwmusiccar")) continue;
-				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2"))
+				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart"))
 					continue;
 
-				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
-					continue;
-				}
+//				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
+//					continue;
+//				}
 				Log.d("hamedhamed", "killPackages3=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
 			} catch (Exception e) {
@@ -7224,17 +7419,15 @@ public class TWService extends Service {
 	public static String getTopApplication(Context context){
 		String packageName = "";
 		ActivityManager manager = ((ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE));
-		if (Build.VERSION.SDK_INT >= 21) {
-			List<ActivityManager.RunningAppProcessInfo> pis = manager.getRunningAppProcesses();
-			ActivityManager.RunningAppProcessInfo topAppProcess = pis.get(0);
-			if (topAppProcess != null && topAppProcess.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
-				packageName = topAppProcess.processName;
-			}
-		} else {
-			ComponentName cn = manager.getRunningTasks(1).get(0).topActivity;
-			packageName = cn.getPackageName();
-		}
-		return packageName;
+        List<ActivityManager.RunningAppProcessInfo> pis = manager.getRunningAppProcesses();
+        ActivityManager.RunningAppProcessInfo topAppProcess = pis.get(0);
+		Log.i("getTopApplication", "getTopApplication :"+topAppProcess.processName);
+
+        if (topAppProcess != null && topAppProcess.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
+            packageName = topAppProcess.processName;
+			Log.i("getTopApplication", "packageName :"+packageName);
+        }
+        return packageName;
 
 	}
 
@@ -8418,6 +8611,7 @@ public class TWService extends Service {
 
 	public void sendBrakeBroadcast(int brakeState){//1:engaged - 0:not engaged
 		final Intent intent=new Intent();
+		Log.i("tw_brake","sendBrakeBroadcast "+brakeState);
 		intent.setAction("com.hooshafzar.BrakeState");
 		intent.putExtra("brakestate",brakeState);
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
@@ -8458,6 +8652,11 @@ public class TWService extends Service {
 			intent.setComponent(
 					new ComponentName("com.tw.bt","com.tw.bt.receivers.VolumeLevelReceiver"));
 			sendBroadcast(intent);
+
+			intent.setComponent(
+					new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.VolumeLevelReceiver"));
+			sendBroadcast(intent);
+
 		}
 
 	}
@@ -8519,27 +8718,27 @@ public class TWService extends Service {
 //	}
 
 
-	Intent svcLogo ;
-	public void showLogoService() {
-		if(svcLogo==null) {
-			svcLogo = new Intent(this, LogoOverlayService.class);
-		}
-//		try {
-			startService(svcLogo);
-//		} catch (Exception e) {
-//			throw new RuntimeException(e);
+//	Intent svcLogo ;
+//	public void showLogoService() {
+//		if(svcLogo==null) {
+//			svcLogo = new Intent(this, LogoOverlayService.class);
 //		}
-	}
-
-	public void stopLogoService() {
-		if(svcLogo!=null) {
-			try {
-				stopService(svcLogo);
-			} catch (Exception e) {
-				throw new RuntimeException(e);
-			}
-		}
-	}
+////		try {
+//			startService(svcLogo);
+////		} catch (Exception e) {
+////			throw new RuntimeException(e);
+////		}
+//	}
+//
+//	public void stopLogoService() {
+//		if(svcLogo!=null) {
+//			try {
+//				stopService(svcLogo);
+//			} catch (Exception e) {
+//				throw new RuntimeException(e);
+//			}
+//		}
+//	}
 
 
 	public static void powerOffDevice(Context context) {
@@ -8555,6 +8754,54 @@ public class TWService extends Service {
 		}
 	}
 
+
+	BroadcastReceiver mReceiver;
+
+	public void setBroadcastReceivers() {
+
+		mReceiver = new BroadcastReceiver() {
+			public void onReceive(Context context, Intent intent) {
+				String action = intent.getAction();
+
+				if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action) || UsbManager.ACTION_USB_ACCESSORY_ATTACHED.equals(action)) {
+
+					Intent intent0 = new Intent();
+					if (mReverse == 0 && mPasswordPage == 0 ) {
+
+						if (intent0 != null) {
+							intent0.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+							intent0.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+//                    intent.setComponent(new ComponentName("com.rayan.videoplayerquick", "com.rayan.videoplayerquick.MainActivity"));
+							intent0.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
+							try {
+								startActivity(intent0);
+							} catch (Exception e) {
+								e.printStackTrace();
+							}
+						}
+
+					}
+
+//					Toast.makeText(context, "ACTION_USB_DEVICE_ATTACHED", Toast.LENGTH_SHORT).show();
+				} else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action) || UsbManager.ACTION_USB_ACCESSORY_DETACHED.equals(action)) {
+					UsbDevice device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+					if (device != null) {
+
+					}
+
+//					Toast.makeText(context, "ACTION_USB_DEVICE_DETACHED", Toast.LENGTH_SHORT).show();
+
+				}
+			}
+		};
+
+		IntentFilter filter = new IntentFilter();
+		filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
+		filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
+
+		registerReceiver(mReceiver, filter);
+
+	}
 
 
 }

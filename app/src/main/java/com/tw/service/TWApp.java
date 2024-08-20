@@ -1,7 +1,9 @@
 package com.tw.service;
 
 import android.app.Application;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.util.Log;
 
 public class TWApp extends Application {
@@ -15,10 +17,39 @@ public class TWApp extends Application {
 	public static final int atlas = 4;
 	public static final int sahand = 5;
 	public static final int p90 = 6;
+
+
+	public static final int saipa = 0;
+	public static final int pk = 2;
+
+
 	public static  int carModel = 2;
+	public static  int carManufacturer = 0;
+
+
+
+
+
+	private SharedPreferences sp;
+
 
 	@Override
 	public void onCreate() {
+
+		SharedPreferences prefs = getSharedPreferences(getPackageName(), Context.MODE_PRIVATE);
+
 		startService(new Intent(this, TWService.class));
+
+		try {
+			carModel = Integer.parseInt(prefs.getString("CarModel","2"));
+		} catch (NumberFormatException e) {
+			throw new RuntimeException(e);
+		}
+
+		try {
+			carManufacturer = Integer.parseInt(prefs.getString("CarManufacturer","0"));
+		} catch (NumberFormatException e) {
+			throw new RuntimeException(e);
+		}
 	}
 }

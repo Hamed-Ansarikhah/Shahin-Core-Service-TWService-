@@ -1120,6 +1120,8 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 				ivTrunkDoor.setImageResource(R.drawable.car_top_view_tl_atlas);
 				ivSunroofDoor.setImageResource(R.drawable.car_top_view_roof_atlas);
 				car_top_view.setImageResource(R.drawable.car_top_view3_atlas);
+
+
 				break;
 			case TWApp.sp100Sd:
 			case TWApp.saina:
