@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:sharedUserId="android.uid.system"
     package="com.tw.service"
-    >
-
+    android:sharedUserId="android.uid.system">
 
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -16,102 +14,114 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.CAMERA" />
+
     <uses-feature android:name="android.hardware.camera" />
 
     <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
-    <uses-permission android:name="android.permission.SET_TIME"/>
+    <uses-permission android:name="android.permission.SET_TIME" />
     <uses-permission android:name="android.permission.SET_TIME_ZONE" />
-    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
-    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:name=".TWApp"
-        android:persistent="true"
-        android:resizeableActivity="false"
         android:icon="@drawable/ic_launcher"
-        android:label="@string/app_name" >
+        android:label="@string/app_name"
+        android:persistent="true"
+        android:excludeFromRecents="true"
+
+        android:resizeableActivity="false">
+
         <activity
             android:name=".ReverseActivity"
-            android:launchMode="singleTask"
-            android:theme="@style/AppTheme"
             android:excludeFromRecents="true"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/AppTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-                <receiver
-                    android:name=".BootChecker"
-                    android:directBootAware="true"
-                    android:enabled="true"
-                    android:exported="true">
-                    <intent-filter android:priority="1000">
-                        <action android:name="android.intent.action.BOOT" />
-                        <action android:name="android.intent.action.BOOT_COMPLETED" />
-                        <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-                        <category android:name="android.intent.category.DEFAULT" />
-                    </intent-filter>
-                </receiver>
+        <receiver
+            android:name=".BootChecker"
+            android:directBootAware="true"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter android:priority="1000">
+                <action android:name="android.intent.action.BOOT" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
 
-        <!--        <activity-->
-        <!--            android:name=".ReverseNissanActivity"-->
-        <!--            android:launchMode="singleTask"-->
-        <!--            android:theme="@style/AppTheme"-->
-        <!--            android:noHistory="true"-->
-        <!--            android:excludeFromRecents="true" >-->
-        <!--            <intent-filter>-->
-        <!--                <action android:name="android.intent.action.MAIN" />-->
-        <!--                <category android:name="android.intent.category.DEFAULT" />-->
-        <!--            </intent-filter>-->
-        <!--        </activity>-->
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </receiver> <!-- <activity -->
+        <!-- android:name=".ReverseNissanActivity" -->
+        <!-- android:launchMode="singleTask" -->
+        <!-- android:theme="@style/AppTheme" -->
+        <!-- android:noHistory="true" -->
+        <!-- android:excludeFromRecents="true" > -->
+        <!-- <intent-filter> -->
+        <!-- <action android:name="android.intent.action.MAIN" /> -->
+        <!-- <category android:name="android.intent.category.DEFAULT" /> -->
+        <!-- </intent-filter> -->
+        <!-- </activity> -->
         <activity
             android:name=".LRReverseActivity"
-            android:launchMode="singleTask"
-            android:theme="@style/AppTheme"
-            android:noHistory="true"
             android:excludeFromRecents="true"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:theme="@style/AppTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-        </activity>
-        <!--        <activity-->
-        <!--            android:name=".ActiePark"-->
-        <!--            android:launchMode="singleTask"-->
-        <!--            android:theme="@style/AppTheme"-->
-        <!--            android:noHistory="true"-->
-        <!--            android:excludeFromRecents="true" >-->
-        <!--            <intent-filter>-->
-        <!--                <action android:name="android.intent.action.MAIN" />-->
-        <!--                <category android:name="android.intent.category.DEFAULT" />-->
-        <!--            </intent-filter>-->
-        <!--        </activity>-->
+        </activity> <!-- <activity -->
+        <!-- android:name=".ActiePark" -->
+        <!-- android:launchMode="singleTask" -->
+        <!-- android:theme="@style/AppTheme" -->
+        <!-- android:noHistory="true" -->
+        <!-- android:excludeFromRecents="true" > -->
+        <!-- <intent-filter> -->
+        <!-- <action android:name="android.intent.action.MAIN" /> -->
+        <!-- <category android:name="android.intent.category.DEFAULT" /> -->
+        <!-- </intent-filter> -->
+        <!-- </activity> -->
         <activity
             android:name=".SRActivity"
-            android:launchMode="singleTask"
-            android:theme="@style/AppTheme"
-            android:noHistory="true"
             android:excludeFromRecents="true"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:theme="@style/AppTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
         <service
-            android:persistent="true"
-            android:name=".TWService" >
-        </service>
+            android:name=".TWService"
+            android:persistent="true"></service>
+<!--        <service-->
+<!--            android:name=".service.LogoOverlayService"-->
+<!--            android:persistent="true"></service>-->
         <service
-            android:persistent="true"
-            android:name=".service.LogoOverlayService" >
-        </service>
+            android:name=".service.PasswordOverlayService"
+            android:persistent="true"></service>
+
+
+
 
         <receiver
             android:name=".receivers.VolumeSettingsReceiver"
@@ -121,7 +131,6 @@
                 <action android:name="com.android.volumesettings" />
             </intent-filter>
         </receiver>
-
         <receiver
             android:name=".receivers.UartReceiver"
             android:enabled="true"
@@ -130,6 +139,19 @@
                 <action android:name="com.hooshafzar.uart" />
             </intent-filter>
         </receiver>
+
+       <receiver
+            android:name=".receivers.SettingsReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.hooshafzar.settings" />
+            </intent-filter>
+        </receiver>
+
+
+
+
     </application>
 
 </manifest>

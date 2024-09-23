@@ -2512,6 +2512,8 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 				break;			
 		}
 	}
+
+
 	
 	public void reverse5modeRefresh(int mode) {
 		((ImageView)findViewById(R.id.reverse5_mode1)).getDrawable().setLevel(0);

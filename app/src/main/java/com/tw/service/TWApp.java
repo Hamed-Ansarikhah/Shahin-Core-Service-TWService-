@@ -26,8 +26,9 @@ public class TWApp extends Application {
 	public static  int carModel = 2;
 	public static  int carManufacturer = 0;
 
-
-
+	public static  int keyBeepIsActive = 0;
+//    public static String systemPassword = "111111";
+//	public static boolean isPassWordEntered = false;
 
 
 	private SharedPreferences sp;
@@ -36,20 +37,30 @@ public class TWApp extends Application {
 	@Override
 	public void onCreate() {
 
+		super.onCreate();
 		SharedPreferences prefs = getSharedPreferences(getPackageName(), Context.MODE_PRIVATE);
 
 		startService(new Intent(this, TWService.class));
 
 		try {
-			carModel = Integer.parseInt(prefs.getString("CarModel","2"));
+			carModel = Integer.parseInt(prefs.getString("CarModel", "2"));
 		} catch (NumberFormatException e) {
 			throw new RuntimeException(e);
 		}
 
 		try {
-			carManufacturer = Integer.parseInt(prefs.getString("CarManufacturer","0"));
+			carManufacturer = Integer.parseInt(prefs.getString("CarManufacturer", "0"));
 		} catch (NumberFormatException e) {
 			throw new RuntimeException(e);
 		}
+
+		try {
+			keyBeepIsActive = prefs.getInt("beepkey_isactive", 0);
+		} catch (NumberFormatException e) {
+			throw new RuntimeException(e);
+		}
+
+
+
 	}
 }
