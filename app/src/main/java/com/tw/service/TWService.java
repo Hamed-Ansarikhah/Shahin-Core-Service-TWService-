@@ -92,8 +92,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.tw.service.utils.SoundEffectPlayer;
-import com.tw.service.utils.SoundEffectPlayer2;
 
 import java.net.Socket;
 import java.util.Objects;
@@ -2692,7 +2690,7 @@ public class TWService extends Service {
 						boolean hide = (msg.arg2 & 0x80000000) == 0x80000000;
 
 
-//						if(!hide) {
+						if(!hide) {
 						if(!hideVolume) {
 							playBeep();
 							if (mute) {
@@ -2711,7 +2709,7 @@ public class TWService extends Service {
 								}
 							}
 						}
-//						}
+						}
 
 						break;
 					}
@@ -6171,6 +6169,10 @@ public class TWService extends Service {
 		killPackages(false);
 
 
+//		Toast.makeText(this, "source : "+mSource, Toast.LENGTH_LONG).show();
+
+		//===========================beepbeep===========================
+		mTW.write(40465, 192, 3);
 	}
 
 	private void showPasswordPage() {
@@ -6212,6 +6214,7 @@ public class TWService extends Service {
 		},5000);
 
 
+//		Toast.makeText(this, "source : "+source, Toast.LENGTH_SHORT).show();
 //		if(savedForgroundAppPackage.equals("com.hooshafzar.launcher2")){
 //
 //		switch(source) { //topway commands

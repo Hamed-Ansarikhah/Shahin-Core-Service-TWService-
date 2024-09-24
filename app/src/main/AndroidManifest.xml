@@ -116,9 +116,7 @@
 <!--        <service-->
 <!--            android:name=".service.LogoOverlayService"-->
 <!--            android:persistent="true"></service>-->
-        <service
-            android:name=".service.PasswordOverlayService"
-            android:persistent="true"></service>
+
 
 
 
