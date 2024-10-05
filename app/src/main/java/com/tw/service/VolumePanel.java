@@ -68,6 +68,8 @@ public class VolumePanel extends Handler {
 	
 	public boolean mMute = false;
 
+    public int lastLevel = 0 ;
+
     public int getmLevel() {
         return mLevel.getProgress();
     }
@@ -96,8 +98,16 @@ public class VolumePanel extends Handler {
         mSmallStreamIcon.setOnClickListener(new OnClickListener() {				
 			@Override
 			public void onClick(View v) {
-				mTWUtil.write(0x0203, 0x00, mMute ? 0 : 1);		
+				mTWUtil.write(0x0203, 0x00, mMute ? 0 : 1);
 				mMute = !mMute;
+
+//                mSmallStreamIcon.setImageResource(mMute ? R.drawable.ic_mute2 : R.drawable.ic_speaker2);
+                if(mMute){
+                    lastLevel = getmLevel();
+                    onVolumeChanged(0,30);
+                }else{
+                    onVolumeChanged(lastLevel,30);
+                }
 			}
 		});
         mLargeStreamIcon = (ImageView) view.findViewById(R.id.ringer_stream_icon);

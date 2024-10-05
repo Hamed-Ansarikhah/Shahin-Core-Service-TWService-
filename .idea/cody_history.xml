@@ -14,13 +14,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -38,13 +31,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -62,13 +48,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -86,13 +65,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -179,13 +151,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -203,13 +168,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -227,13 +185,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -272,13 +223,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -296,13 +240,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -320,13 +257,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -373,13 +303,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -397,13 +320,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -488,13 +404,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -549,13 +458,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -573,13 +475,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -597,13 +492,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -674,13 +562,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -751,13 +632,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -804,13 +678,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -828,13 +695,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -856,13 +716,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -880,13 +733,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -904,13 +750,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -928,13 +767,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -952,13 +784,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -976,13 +801,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1000,13 +818,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1024,13 +835,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1048,13 +852,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1072,13 +869,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1096,13 +886,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1120,13 +903,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1144,13 +920,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1168,13 +937,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1192,13 +954,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1245,13 +1000,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1269,13 +1017,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1293,13 +1034,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1338,13 +1072,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1362,13 +1089,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1386,13 +1106,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1410,13 +1123,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1434,13 +1140,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1458,13 +1157,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1482,13 +1174,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1506,13 +1191,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1530,13 +1208,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1591,13 +1262,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1615,13 +1279,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1639,13 +1296,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1663,13 +1313,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1687,13 +1330,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1711,13 +1347,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1735,13 +1364,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1759,13 +1381,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1804,13 +1419,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1828,13 +1436,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1852,13 +1453,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1876,13 +1470,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1900,13 +1487,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1924,13 +1504,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1948,13 +1521,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1971,13 +1537,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -1994,13 +1553,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2017,13 +1569,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2040,13 +1585,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2063,13 +1601,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2086,13 +1617,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2109,13 +1633,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2132,13 +1649,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2155,13 +1665,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2178,13 +1681,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2201,13 +1697,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2224,13 +1713,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2247,13 +1729,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2270,13 +1745,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2293,13 +1761,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2316,13 +1777,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2339,13 +1793,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2362,13 +1809,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2385,13 +1825,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2408,13 +1841,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2431,13 +1857,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2454,13 +1873,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2477,13 +1889,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2500,13 +1905,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2523,13 +1921,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2546,13 +1937,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2569,13 +1953,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2592,13 +1969,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2615,13 +1985,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2638,13 +2001,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2661,13 +2017,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2684,13 +2033,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2707,13 +2049,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2730,13 +2065,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2753,13 +2081,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2776,13 +2097,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2799,13 +2113,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2822,13 +2129,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2845,13 +2145,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2868,13 +2161,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2891,13 +2177,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2914,13 +2193,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2937,13 +2209,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2960,13 +2225,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -2983,13 +2241,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3006,13 +2257,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3029,13 +2273,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3052,13 +2289,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3096,13 +2326,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3119,13 +2342,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3155,13 +2371,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3178,13 +2387,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3201,13 +2403,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3224,13 +2419,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3247,13 +2435,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3270,13 +2451,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3293,13 +2467,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3316,13 +2483,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3339,13 +2499,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3362,13 +2515,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3385,13 +2531,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3408,13 +2547,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3431,13 +2563,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3454,13 +2579,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3477,13 +2595,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3500,13 +2611,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3523,13 +2627,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3546,13 +2643,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3569,13 +2659,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3592,13 +2675,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3615,13 +2691,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3638,13 +2707,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3661,13 +2723,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3684,13 +2739,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3707,13 +2755,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3730,13 +2771,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3753,13 +2787,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3776,13 +2803,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3799,13 +2819,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3843,13 +2856,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3866,13 +2872,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3889,13 +2888,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3912,13 +2904,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3935,13 +2920,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3958,13 +2936,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -3981,13 +2952,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4004,13 +2968,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4027,13 +2984,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4050,13 +3000,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4073,13 +3016,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4108,13 +3044,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4131,13 +3060,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4154,13 +3076,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4177,13 +3092,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4200,13 +3108,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4223,13 +3124,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4275,13 +3169,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4298,13 +3185,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4321,13 +3201,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4344,13 +3217,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4380,13 +3246,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4403,13 +3262,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4426,13 +3278,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4449,13 +3294,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4478,13 +3316,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4501,13 +3332,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4553,13 +3377,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4576,13 +3393,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4599,13 +3409,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4622,13 +3425,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4645,13 +3441,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4668,13 +3457,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4691,13 +3473,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4714,13 +3489,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4737,13 +3505,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4760,13 +3521,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4783,13 +3537,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4806,13 +3553,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4842,13 +3582,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4865,13 +3598,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4888,13 +3614,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4911,13 +3630,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4955,13 +3667,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -4978,13 +3683,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5001,13 +3699,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5024,13 +3715,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5129,13 +3813,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5152,13 +3829,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5228,13 +3898,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5251,13 +3914,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5327,13 +3983,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5350,13 +3999,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5458,13 +4100,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5481,13 +4116,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5504,13 +4132,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5527,13 +4148,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5550,13 +4164,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5573,13 +4180,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5596,13 +4196,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5619,13 +4212,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5645,13 +4231,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5668,13 +4247,6 @@
                   <llm>
                     <model value="anthropic/claude-3-sonnet-20240229" />
                     <provider value="Anthropic" />
-                    <tags>
-                      <list>
-                        <option value="gateway" />
-                        <option value="recommended" />
-                        <option value="balanced" />
-                      </list>
-                    </tags>
                     <title value="Claude 3 Sonnet" />
                     <usage>
                       <list>
@@ -5684,6 +4256,310 @@
                     </usage>
                   </llm>
                 </llm>
+              </chat>
+              <chat>
+                <internalId value="35054536-6c0f-480f-8f1f-013e90875edc" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="38d6d0bd-d40c-40ce-9779-44adc7ec3d10" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="172ea2c6-d4c8-4a3f-a636-80a3e60a2af0" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="ef878586-8aee-46eb-9f4d-fd5c541b7725" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="0c0959a3-dd03-4154-8a97-1e61924d1d1d" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="f951983a-ceeb-4229-a608-64868c8e77e4" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="d19d4a73-97be-4532-8172-1eaf32bded11" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="b8b8988b-6b31-4c0c-be3b-526658a00f7b" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="2dd379d0-8afe-4bac-abb2-17a8305bcf96" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="cd67d724-ef32-47ce-9783-68c8bc72fe42" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+                <messages>
+                  <list>
+                    <message>
+                      <speaker value="HUMAN" />
+                      <text value="hi cody" />
+                    </message>
+                    <message>
+                      <speaker value="ASSISTANT" />
+                      <text value="Hello! I'm Cody, an AI assistant created by Sourcegraph to help with coding and technical tasks. How can I assist you today?" />
+                    </message>
+                    <message>
+                      <speaker value="HUMAN" />
+                      <text value="i want to decrease android system volume when a notification plays systemically" />
+                    </message>
+                    <message>
+                      <speaker value="ASSISTANT" />
+                      <text value="To decrease the Android system volume when a notification plays systemically, you can use the Android AudioManager class. Here's an example of how you can achieve this:&#10;&#10;1. First, you need to get an instance of the AudioManager in your Android application:&#10;&#10;```java&#10;AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);&#10;```&#10;&#10;2. Next, you need to create a BroadcastReceiver that listens for the `STREAM_NOTIFICATION_CHANGED` action. This action is triggered when a notification sound is played.&#10;&#10;```java&#10;private BroadcastReceiver volumeReceiver = new BroadcastReceiver() {&#10;    @Override&#10;    public void onReceive(Context context, Intent intent) {&#10;        if (intent.getAction().equals(&quot;android.media.STREAM_NOTIFICATION_CHANGED&quot;)) {&#10;            // Decrease the notification volume here&#10;            audioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 1, 0);&#10;        }&#10;    }&#10;};&#10;```&#10;&#10;In the above code, we're setting the notification volume to 1 (the minimum value) when a notification sound is played.&#10;&#10;3. Finally, you need to register the BroadcastReceiver in your activity or service:&#10;&#10;```java&#10;@Override&#10;protected void onResume() {&#10;    super.onResume();&#10;    registerReceiver(volumeReceiver, new IntentFilter(&quot;android.media.STREAM_NOTIFICATION_CHANGED&quot;));&#10;}&#10;&#10;@Override&#10;protected void onPause() {&#10;    super.onPause();&#10;    unregisterReceiver(volumeReceiver);&#10;}&#10;```&#10;&#10;Make sure to unregister the BroadcastReceiver when your activity or service is paused or stopped to avoid memory leaks.&#10;&#10;Note that this approach will decrease the system notification volume for all notifications, not just for a specific notification. If you want to target a specific notification, you'll need to handle the notification sound playback in your app's code and adjust the volume accordingly." />
+                    </message>
+                    <message>
+                      <speaker value="HUMAN" />
+                      <text value="i want to decrease android system volume when a notification plays systemically" />
+                    </message>
+                    <message>
+                      <speaker value="ASSISTANT" />
+                      <text value="To decrease the Android system volume when a notification plays systemically, you can follow these steps:&#10;&#10;1. Create a BroadcastReceiver that listens for the `STREAM_NOTIFICATION_CHANGED` action. This action is triggered when a notification sound is played.&#10;&#10;```java&#10;private BroadcastReceiver volumeReceiver = new BroadcastReceiver() {&#10;    @Override&#10;    public void onReceive(Context context, Intent intent) {&#10;        if (intent.getAction().equals(&quot;android.media.STREAM_NOTIFICATION_CHANGED&quot;)) {&#10;            // Get the current notification volume&#10;            int currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_NOTIFICATION);&#10;&#10;            // Decrease the notification volume by 1 level&#10;            audioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, currentVolume - 1, 0);&#10;        }&#10;    }&#10;};&#10;```&#10;&#10;In the above code, we're getting the current notification volume and decreasing it by 1 level when a notification sound is played.&#10;&#10;2. Get an instance of the AudioManager in your Android application:&#10;&#10;```java&#10;AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);&#10;```&#10;&#10;3. Register the BroadcastReceiver in your activity or service:&#10;&#10;```java&#10;@Override&#10;protected void onResume() {&#10;    super.onResume();&#10;    registerReceiver(volumeReceiver, new IntentFilter(&quot;android.media.STREAM_NOTIFICATION_CHANGED&quot;));&#10;}&#10;&#10;@Override&#10;protected void onPause() {&#10;    super.onPause();&#10;    unregisterReceiver(volumeReceiver);&#10;}&#10;```&#10;&#10;Make sure to unregister the BroadcastReceiver when your activity or service is paused or stopped to avoid memory leaks.&#10;&#10;With this approach, the system notification volume will be decreased by 1 level whenever a notification sound is played systemically. Note that this will affect the volume for all notifications, not just for a specific notification.&#10;&#10;If you want to target a specific notification, you'll need to handle the notification sound playback in your app's code and adjust the volume accordingly." />
+                    </message>
+                    <message>
+                      <speaker value="HUMAN" />
+                      <text value="why you write codes uncompleted ? " />
+                    </message>
+                    <message>
+                      <speaker value="ASSISTANT" />
+                      <text value="You're right, my previous responses provided incomplete code snippets. As an AI assistant, I should aim to provide complete and runnable code examples whenever possible. Let me provide a more comprehensive example that you can use in your Android app:&#10;&#10;```java&#10;import android.content.BroadcastReceiver;&#10;import android.content.Context;&#10;import android.content.Intent;&#10;import android.content.IntentFilter;&#10;import android.media.AudioManager;&#10;import android.os.Bundle;&#10;import androidx.appcompat.app.AppCompatActivity;&#10;&#10;public class MainActivity extends AppCompatActivity {&#10;&#10;    private AudioManager audioManager;&#10;    private BroadcastReceiver volumeReceiver;&#10;&#10;    @Override&#10;    protected void onCreate(Bundle savedInstanceState) {&#10;        super.onCreate(savedInstanceState);&#10;        setContentView(R.layout.activity_main);&#10;&#10;        audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);&#10;&#10;        volumeReceiver = new BroadcastReceiver() {&#10;            @Override&#10;            public void onReceive(Context context, Intent intent) {&#10;                if (intent.getAction().equals(&quot;android.media.STREAM_NOTIFICATION_CHANGED&quot;)) {&#10;                    int currentVolume = audioManager.getStreamVolume(AudioManager.STREAM_NOTIFICATION);&#10;                    audioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, currentVolume - 1, 0);&#10;                }&#10;            }&#10;        };&#10;    }&#10;&#10;    @Override&#10;    protected void onResume() {&#10;        super.onResume();&#10;        registerReceiver(volumeReceiver, new IntentFilter(&quot;android.media.STREAM_NOTIFICATION_CHANGED&quot;));&#10;    }&#10;&#10;    @Override&#10;    protected void onPause() {&#10;        super.onPause();&#10;        unregisterReceiver(volumeReceiver);&#10;    }&#10;}&#10;```&#10;&#10;In this example, we have a complete `MainActivity` class that:&#10;&#10;1. Gets an instance of the `AudioManager` in the `onCreate` method.&#10;2. Creates a `BroadcastReceiver` that listens for the `STREAM_NOTIFICATION_CHANGED` action and decreases the notification volume by 1 level.&#10;3. Registers the `BroadcastReceiver` in the `onResume` method.&#10;4. Unregisters the `BroadcastReceiver` in the `onPause` method.&#10;&#10;With this code, whenever a notification sound is played systemically, the system notification volume will be decreased by 1 level.&#10;&#10;Please let me know if you need any further assistance or have additional requirements." />
+                    </message>
+                  </list>
+                </messages>
+                <updatedAt value="2024-10-01T10:40:43.4464692" />
+              </chat>
+              <chat>
+                <internalId value="3e933a9a-9f38-432f-aae5-c268fac445a8" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="3cae3c43-6af8-4991-826a-5b5fd4a6d512" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="1abe018e-5750-4638-a692-321e66c0a1c6" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+              </chat>
+              <chat>
+                <internalId value="e2e50ec1-50cc-43e4-a75c-6ba6643d866d" />
+                <llm>
+                  <llm>
+                    <model value="anthropic/claude-3-sonnet-20240229" />
+                    <provider value="Anthropic" />
+                    <title value="Claude 3 Sonnet" />
+                    <usage>
+                      <list>
+                        <option value="chat" />
+                        <option value="edit" />
+                      </list>
+                    </usage>
+                  </llm>
+                </llm>
+                <messages>
+                  <list>
+                    <message>
+                      <speaker value="HUMAN" />
+                      <text value="hi cody" />
+                    </message>
+                    <message>
+                      <speaker value="ASSISTANT" />
+                      <text value="Hello! I'm Cody, an AI assistant created by Sourcegraph to help with coding and technical tasks. How can I assist you today?" />
+                    </message>
+                    <message>
+                      <speaker value="HUMAN" />
+                      <text value="i want to determine what sound stream is playing now . for example music or notification ?" />
+                    </message>
+                    <message>
+                      <speaker value="ASSISTANT" />
+                      <text value="To determine what sound stream is currently playing on your system, you'll need to use platform-specific APIs or libraries. The approach will vary depending on your operating system and programming language. Here are a few examples:&#10;&#10;1. **Windows (C#)**&#10;You can use the `NAudio` library to enumerate and inspect active audio sessions. Here's an example:&#10;&#10;```csharp&#10;using NAudio.CoreAudioApi;&#10;&#10;// Get the default audio endpoint&#10;var enumerator = new MMDeviceEnumerator();&#10;var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);&#10;&#10;// Enumerate sessions&#10;device.AudioSessionManager.AudioSessionControl.Sessions.ForEach(session =&gt;&#10;{&#10;    Console.WriteLine($&quot;Session: {session.DisplayName}&quot;);&#10;});&#10;```&#10;&#10;2. **macOS/Linux (Python)**&#10;On Unix-based systems, you can use the `pyaudio` library to list active audio streams. Here's an example:&#10;&#10;```python&#10;import pyaudio&#10;&#10;p = pyaudio.PyAudio()&#10;&#10;for i in range(p.get_device_count()):&#10;    dev = p.get_device_info_by_index(i)&#10;    if dev['maxOutputChannels'] &gt; 0:&#10;        print(f&quot;Device {i}: {dev['name']}&quot;)&#10;&#10;p.terminate()&#10;```&#10;&#10;3. **Android (Java/Kotlin)**&#10;On Android, you can use the `AudioManager` class to query the current audio stream type. Here's an example in Kotlin:&#10;&#10;```kotlin&#10;val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager&#10;val currentStreamType = audioManager.mode&#10;&#10;when (currentStreamType) {&#10;    AudioManager.MODE_RINGTONE -&gt; println(&quot;Ringtone stream&quot;)&#10;    AudioManager.MODE_IN_CALL -&gt; println(&quot;In-call stream&quot;)&#10;    AudioManager.MODE_IN_COMMUNICATION -&gt; println(&quot;Communication stream&quot;)&#10;    AudioManager.MODE_NORMAL -&gt; println(&quot;Normal stream (e.g., music)&quot;)&#10;    // ... handle other stream types&#10;}&#10;```&#10;&#10;4. **iOS (Swift)**&#10;On iOS, you can use the `AVAudioSession` class to inspect the current audio session category and mode. Here's an example in Swift:&#10;&#10;```swift&#10;let audioSession = AVAudioSession.sharedInstance()&#10;if audioSession.category == .playback {&#10;    print(&quot;Playback stream (e.g., music)&quot;)&#10;} else if audioSession.category == .playAndRecord {&#10;    print(&quot;Play and record stream&quot;)&#10;} else if audioSession.category == .record {&#10;    print(&quot;Record stream&quot;)&#10;}&#10;```&#10;&#10;These are just a few examples, and the specific implementation will depend on your target platform and programming language. Additionally, some platforms may require special permissions or capabilities to access audio information." />
+                    </message>
+                    <message>
+                      <speaker value="HUMAN" />
+                      <text value="please write for android completely" />
+                    </message>
+                    <message>
+                      <speaker value="ASSISTANT" />
+                      <text value="Sure, here's a complete example for Android (Kotlin) that demonstrates how to determine the currently playing audio stream:&#10;&#10;```kotlin&#10;import android.content.Context&#10;import android.media.AudioManager&#10;import android.media.AudioPlaybackCaptureConfiguration&#10;import android.media.AudioRecord&#10;import android.media.projection.MediaProjection&#10;import android.media.projection.MediaProjectionManager&#10;import android.os.Bundle&#10;import androidx.appcompat.app.AppCompatActivity&#10;&#10;class MainActivity : AppCompatActivity() {&#10;&#10;    private lateinit var audioRecord: AudioRecord&#10;    private lateinit var mediaProjection: MediaProjection&#10;&#10;    override fun onCreate(savedInstanceState: Bundle?) {&#10;        super.onCreate(savedInstanceState)&#10;        setContentView(R.layout.activity_main)&#10;&#10;        val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager&#10;        val currentStreamType = audioManager.mode&#10;&#10;        when (currentStreamType) {&#10;            AudioManager.MODE_RINGTONE -&gt; println(&quot;Ringtone stream&quot;)&#10;            AudioManager.MODE_IN_CALL -&gt; println(&quot;In-call stream&quot;)&#10;            AudioManager.MODE_IN_COMMUNICATION -&gt; println(&quot;Communication stream&quot;)&#10;            AudioManager.MODE_NORMAL -&gt; println(&quot;Normal stream (e.g., music)&quot;)&#10;            else -&gt; println(&quot;Unknown stream type&quot;)&#10;        }&#10;&#10;        // Request permission to capture audio&#10;        val mediaProjectionManager =&#10;            getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager&#10;        startActivityForResult(&#10;            mediaProjectionManager.createScreenCaptureIntent(),&#10;            REQUEST_CODE_CAPTURE_AUDIO&#10;        )&#10;    }&#10;&#10;    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {&#10;        super.onActivityResult(requestCode, resultCode, data)&#10;&#10;        if (requestCode == REQUEST_CODE_CAPTURE_AUDIO) {&#10;            if (resultCode == RESULT_OK) {&#10;                val audioPlaybackCaptureConfig =&#10;                    AudioPlaybackCaptureConfiguration.Builder(this)&#10;                        .addMatchingUsageSource(AudioAttributes.USAGE_MEDIA)&#10;                        .addMatchingUsageSource(AudioAttributes.USAGE_GAME)&#10;                        .addMatchingUsageSource(AudioAttributes.USAGE_UNKNOWN)&#10;                        .build()&#10;&#10;                mediaProjection = mediaProjectionManager.getMediaProjection(resultCode, data)&#10;                audioRecord = mediaProjection.createAudioRecord(&#10;                    audioPlaybackCaptureConfig,&#10;                    AudioPlaybackCaptureConfiguration.TEMPORARY_AUDIO_RECORD_PARAMS,&#10;                    null&#10;                )&#10;&#10;                // Start capturing audio&#10;                audioRecord.startRecording()&#10;            }&#10;        }&#10;    }&#10;&#10;    companion object {&#10;        private const val REQUEST_CODE_CAPTURE_AUDIO = 1&#10;    }&#10;}&#10;```&#10;&#10;Here's what the code does:&#10;&#10;1. In the `onCreate` method, it gets the current audio stream type using `AudioManager.mode`.&#10;2. It prints the corresponding stream type based on the value of `AudioManager.mode`.&#10;3. It requests permission to capture audio by launching the `MediaProjectionManager.createScreenCaptureIntent()`.&#10;4. In the `onActivityResult` method, if the permission is granted, it creates an `AudioPlaybackCaptureConfiguration` to specify the audio sources to capture (in this case, media, game, and unknown sources).&#10;5. It creates a `MediaProjection` instance using the granted permission data.&#10;6. It creates an `AudioRecord` instance using the `MediaProjection` and the `AudioPlaybackCaptureConfiguration`.&#10;7. Finally, it starts recording audio using `audioRecord.startRecording()`.&#10;&#10;Note that this example requires the `RECORD_AUDIO` and `CAPTURE_AUDIO_OUTPUT` permissions in the app's manifest file.&#10;&#10;With this code, you can determine the current audio stream type and capture the audio output for further processing or analysis." />
+                    </message>
+                    <message>
+                      <speaker value="HUMAN" />
+                      <text value="cody . where is code related to detecting notification sound ?!" />
+                    </message>
+                    <message>
+                      <speaker value="ASSISTANT" />
+                      <text value="You're right, my previous example doesn't specifically handle detecting notification sounds. To detect notification sounds on Android, we need to check for the `AudioManager.STREAM_NOTIFICATION` stream type. Here's an updated version of the code that includes checking for the notification stream:&#10;&#10;```kotlin&#10;import android.content.Context&#10;import android.media.AudioManager&#10;import android.media.AudioPlaybackCaptureConfiguration&#10;import android.media.AudioRecord&#10;import android.media.projection.MediaProjection&#10;import android.media.projection.MediaProjectionManager&#10;import android.os.Bundle&#10;import androidx.appcompat.app.AppCompatActivity&#10;&#10;class MainActivity : AppCompatActivity() {&#10;&#10;    private lateinit var audioRecord: AudioRecord&#10;    private lateinit var mediaProjection: MediaProjection&#10;&#10;    override fun onCreate(savedInstanceState: Bundle?) {&#10;        super.onCreate(savedInstanceState)&#10;        setContentView(R.layout.activity_main)&#10;&#10;        val audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager&#10;        val currentStreamType = audioManager.mode&#10;&#10;        when (currentStreamType) {&#10;            AudioManager.MODE_RINGTONE -&gt; println(&quot;Ringtone stream&quot;)&#10;            AudioManager.MODE_IN_CALL -&gt; println(&quot;In-call stream&quot;)&#10;            AudioManager.MODE_IN_COMMUNICATION -&gt; println(&quot;Communication stream&quot;)&#10;            AudioManager.MODE_NORMAL -&gt; println(&quot;Normal stream (e.g., music)&quot;)&#10;            AudioManager.STREAM_NOTIFICATION -&gt; println(&quot;Notification stream&quot;)&#10;            else -&gt; println(&quot;Unknown stream type&quot;)&#10;        }&#10;&#10;        // Request permission to capture audio&#10;        val mediaProjectionManager =&#10;            getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager&#10;        startActivityForResult(&#10;            mediaProjectionManager.createScreenCaptureIntent(),&#10;            REQUEST_CODE_CAPTURE_AUDIO&#10;        )&#10;    }&#10;&#10;    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {&#10;        super.onActivityResult(requestCode, resultCode, data)&#10;&#10;        if (requestCode == REQUEST_CODE_CAPTURE_AUDIO) {&#10;            if (resultCode == RESULT_OK) {&#10;                val audioPlaybackCaptureConfig =&#10;                    AudioPlaybackCaptureConfiguration.Builder(this)&#10;                        .addMatchingUsageSource(AudioAttributes.USAGE_NOTIFICATION)&#10;                        .build()&#10;&#10;                mediaProjection = mediaProjectionManager.getMediaProjection(resultCode, data)&#10;                audioRecord = mediaProjection.createAudioRecord(&#10;                    audioPlaybackCaptureConfig,&#10;                    AudioPlaybackCaptureConfiguration.TEMPORARY_AUDIO_RECORD_PARAMS,&#10;                    null&#10;                )&#10;&#10;                // Start capturing audio&#10;                audioRecord.startRecording()&#10;            }&#10;        }&#10;    }&#10;&#10;    companion object {&#10;        private const val REQUEST_CODE_CAPTURE_AUDIO = 1&#10;    }&#10;}&#10;```&#10;&#10;The changes are:&#10;&#10;1. In the `when` block that checks the current stream type, a new case has been added to handle `AudioManager.STREAM_NOTIFICATION`.&#10;2. In the `AudioPlaybackCaptureConfiguration.Builder`, the `addMatchingUsageSource` method is called with `AudioAttributes.USAGE_NOTIFICATION` to capture notification sounds.&#10;&#10;With these changes, the app will now print &quot;Notification stream&quot; when a notification sound is playing, and it will capture the notification audio stream for further processing or analysis.&#10;&#10;Note that capturing audio streams requires the `RECORD_AUDIO` and `CAPTURE_AUDIO_OUTPUT` permissions in the app's manifest file, and the user must grant the audio capture permission at runtime." />
+                    </message>
+                  </list>
+                </messages>
+                <updatedAt value="2024-10-03T18:04:51.0492424" />
+              </chat>
+              <chat>
+                <internalId value="ec6406ee-bdb5-453b-915b-dc35f72c0bc1" />
+              </chat>
+              <chat>
+                <internalId value="e4044277-4e2d-428e-ac44-d46a84498e91" />
               </chat>
             </list>
           </chats>

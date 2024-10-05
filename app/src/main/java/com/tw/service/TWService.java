@@ -1427,8 +1427,8 @@ public class TWService extends Service {
 //								break;
 							}
 							case 0x78: { // Rayan_soundMix_state hamed
-								mAudioManager.setStreamVolume(AudioManager.STREAM_MUSIC, msg.arg1 == 1 ? 8 : 15, 0);
-								mAudioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, msg.arg1 == 1 ? 15 : 15, 0);
+//								mAudioManager.setStreamVolume(AudioManager.STREAM_MUSIC, msg.arg1 == 1 ? 8 : 15, 0);
+//								mAudioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, msg.arg1 == 1 ? 15 : 15, 0);
 								break;
 							}
 							case 0x79: { // Rayan_set_Navi_app hamed
@@ -1724,14 +1724,16 @@ public class TWService extends Service {
 //								mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
 //								mTW.write(0x9f1a, 1, 0, "cp /init.usb.configfs.rc /mnt/sdcard/init.usb.configfs.rc");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Launcher.apk /system/priv-app/Launcher2.apk");
-//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/BluetoothShahin-release-1.4.1.apk /system/priv-app/BluetoothShahin.apk");
-//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk2/Shahin-TW-service-1.2.apk /system/priv-app/Shahin-TW-service.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/BluetoothShahin-release-1.4.2.apk /system/priv-app/BluetoothShahin.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Shahin-TW-service-1.2.apk /system/priv-app/Shahin-TW-service.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/UartService-release-1.6.0.apk /system/priv-app/UartService.apk");
-//								mTW.write(0x9f1a, 1, 0, "cp mnt/sdcard/apk2/FileProvider-armeabi-v7a-release.apk /system/priv-app/FileProvider-armeabi-v7a-release.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp data/app/org.Faradid.Inav-9kEPcCkZHP3VBMXn_REi9g /mnt/sdcard/apk/test");
 //
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/FileProvider-armeabi-v7a-release.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Launcher2.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/BluetoothShahin.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/UartService.apk");
 //
 //								mTW.write(0x9f1a, 1, 0, "mount -o ro,remount /");
@@ -3868,12 +3870,14 @@ public class TWService extends Service {
 
 	private ActivityManager mActivityManager = null;
 	private AudioManager mAudioManager = null;
+
 	private OnAudioFocusChangeListener mAFChangeListener = null;
 	private int mAFChange = 0;
 
 	private int mMediaScanCount = 0;
 	private volatile Looper mServiceLooper;
 	private volatile ServiceHandler mServiceHandler;
+
 
 	private BroadcastReceiver mMediaReceiver = new BroadcastReceiver() {
 		@Override
@@ -5385,13 +5389,6 @@ public class TWService extends Service {
 //        });
 	}
 
-
-	BroadcastReceiver mBroadcast = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {
-			generateTextViews("mBroadcast : " + intent.getAction());
-		}
-	};
 
 
 	@Override
@@ -8920,41 +8917,12 @@ public class TWService extends Service {
 
 	}
 
+
 	private Handler handler = new Handler();
 	private Runnable runnable;
     private boolean beepIsAllowed = true ;
 	public void playBeep(){
 
-
-//		if(TWApp.keyBeepIsActive==1) {
-//			MediaPlayer mediaPlayer = MediaPlayer.create(this
-//					, R.raw.beep3);
-//
-//			mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-//				@Override
-//				public void onCompletion(MediaPlayer mediaPlayer) {
-//					mediaPlayer.release();
-//				}
-//			});
-//			mediaPlayer.start();
-//		}
-
-//		Toast.makeText(TWService.this, "TWApp.keyBeepIsActive : "+TWApp.keyBeepIsActive+" -  SystemProperties.getInt(\"persist.touch.beep\", 255) : "+SystemProperties.getInt("persist.touch.beep", 255), Toast.LENGTH_SHORT).show();
-
-
-//		mTW.write(0x0104, 0x00, 1);
-//		new Handler().postDelayed(new Runnable() {
-//			@Override
-//			public void run() {
-//				mAudioManager.playSoundEffect(AudioManager.FX_KEY_CLICK, 1f);
-//				new Handler().postDelayed(new Runnable() {
-//					@Override
-//					public void run() {
-//						mTW.write(0x0104, 0x00, 0);
-//					}
-//				},1);
-//			}
-//		},500);
 
 		if(beepIsAllowed && TWApp.keyBeepIsActive==1) {
 			beepIsAllowed = false ;
@@ -9000,34 +8968,6 @@ public class TWService extends Service {
 		},500);
 
 
-//		mTW.write(0x0104, 0x00, 0);
-
-//		mAudioManager.playSoundEffect(AudioManager.FLAG_PLAY_SOUND,1f);
-//		mAudioManager.playSoundEffect(AudioManager.FX_BACK ,1f);
-//		mAudioManager.playSoundEffect(AudioManager.FX_FOCUS_NAVIGATION_DOWN ,1f);
-//		mAudioManager.playSoundEffect(AudioManager.FX_FOCUS_NAVIGATION_LEFT ,1f);
-//		mAudioManager.playSoundEffect(AudioManager.FX_FOCUS_NAVIGATION_RIGHT,1f);
-//		mAudioManager.playSoundEffect(AudioManager.FX_FOCUS_NAVIGATION_UP  ,1f);
-//		mAudioManager.playSoundEffect(AudioManager.FX_KEYPRESS_DELETE ,1f);
-//		mAudioManager.playSoundEffect(AudioManager.FX_KEYPRESS_INVALID ,1f);
-
-
-//		SoundEffectPlayer2 sep = new SoundEffectPlayer2();
-//		Handler handler = new Handler();
-//
-//		// Use a new tread as this can take a while
-//		final Thread thread = new Thread(new Runnable() {
-//			public void run() {
-//				sep.genTone();
-//				handler.post(new Runnable() {
-//
-//					public void run() {
-//						sep.playSound();
-//					}
-//				});
-//			}
-//		});
-//		thread.start();
 	}
 
 }
