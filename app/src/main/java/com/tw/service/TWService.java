@@ -118,7 +118,7 @@ public class TWService extends Service {
 	private int mCall = 0;
 	private int mActivity = 0;
 	private int mLevel = 0, mMax = 0;
-	boolean hideVolume = true ;
+	boolean hideVolume = false ;
 	private int mSR = 0;
 	private boolean isSystemNavi = false;
 	private int mConfig = -1;
@@ -731,7 +731,8 @@ public class TWService extends Service {
 					case SHUTDOWN:
 						generateTextViews("SHUTDOWN and sleepSource " + sleepSource);
 						if(sleepSource > 0) {
-							if(sleepSource==0x01)sleepSource=0x00; //rayan_source
+//							if(sleepSource==0x01)sleepSource=0x00; //rayan_source
+							sleepSource=0x00;//rayan_source
 							mTW.write(0x0301, (1<<7) | (1<<6), sleepSource);
 						}
 						Log.i(TAG, "REQUEST_SHUTDOWN");
@@ -1388,10 +1389,9 @@ public class TWService extends Service {
 
 								break;
 							case 0x75://rayan_hide/unhide volume
-								Log.i("TWService---", "hideVolume :"+msg.arg1);
-//								mVolumePanel.postVolumeChanged(msg.arg1 , mMax);
-
-								hideVolume = (msg.arg1 == 1)?true:false ;
+//								Log.i("TWService---", "hideVolume :"+msg.arg1);
+//
+//								hideVolume = (msg.arg1 == 1)?true:false ;
 
 								break;
 							case 0x76://rayan_lockscreen
@@ -1723,17 +1723,20 @@ public class TWService extends Service {
 								//=====================hamed_copy bootanim====================
 //								mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
 //								mTW.write(0x9f1a, 1, 0, "cp /init.usb.configfs.rc /mnt/sdcard/init.usb.configfs.rc");
-//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Launcher.apk /system/priv-app/Launcher2.apk");
-//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/BluetoothShahin-release-1.4.2.apk /system/priv-app/BluetoothShahin.apk");
-//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Shahin-TW-service-1.2.apk /system/priv-app/Shahin-TW-service.apk");
-//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/UartService-release-1.6.0.apk /system/priv-app/UartService.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/BluetoothShahin-release-1.4.4.apk /system/priv-app/BluetoothShahin-release-1.4.4.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/FileProvider-armeabi-v7a-release.apk /system/priv-app/FileProvider-armeabi-v7a-release.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Launcher.apk /system/priv-app/Launcher.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Shahin-TW-service-1.5.apk /system/priv-app/Shahin-TW-service-1.5.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/UartService-release-1.6.1.apk /system/priv-app/UartService-release-1.6.1.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp mnt/sdcard/apk/BluetoothShahin-release-1.4.5.apk /system/priv-app/BluetoothShahin-release-1.4.5.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp mnt/sdcard/apk/app-armeabi-v7a-release.apk /system/priv-app/app-armeabi-v7a-release.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp data/app/org.Faradid.Inav-9kEPcCkZHP3VBMXn_REi9g /mnt/sdcard/apk/test");
 //
-//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/FileProvider-armeabi-v7a-release.apk");
-//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service.apk");
-//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service.apk");
-//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Launcher2.apk");
-//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/BluetoothShahin.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/BluetoothShahin-release-1.4.5.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/app-armeabi-v7a-release.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Launcher.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service-1.5.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/UartService-release-1.6.1.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/UartService.apk");
 //
 //								mTW.write(0x9f1a, 1, 0, "mount -o ro,remount /");
@@ -2401,7 +2404,7 @@ public class TWService extends Service {
 												continue;
 											}
 										}
-										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart"))
+										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") ||  packageName.equals("com.hooshafzar.fp"))
 											continue;
 										Log.d("hamedhamed", "killPackages1=" + packageName);
 										mActivityManager.forceStopPackage(packageName);
@@ -4825,7 +4828,7 @@ public class TWService extends Service {
 				{
 					continue;
 				}
-				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart"))
+				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") ||  packageName.equals("com.hooshafzar.fp"))
 					continue;
 				Log.d("hamedhamed", "killPackages2=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
@@ -5395,11 +5398,11 @@ public class TWService extends Service {
 	public void onCreate() {
 		super.onCreate();
 
-		new Handler().postDelayed(()->{
-			hideVolume = false;
-
-			generateTextViews("text on sleep");
-		},40000);
+//		new Handler().postDelayed(()->{
+//			hideVolume = false;
+//
+//			generateTextViews("text on sleep");
+//		},40000);
 
 		instance = new WeakReference<>(this);
 
@@ -7042,6 +7045,7 @@ public class TWService extends Service {
 						|| "com.dogen.usbcameradogen".equals(packageName)
 						|| "com.tw.caratinfo".equals(packageName)
 						|| "com.hooshafzar.uart".equals(packageName) //rayan
+						|| "com.hooshafzar.fp".equals(packageName) //rayan
 						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
 						|| "com.google.android.apps.maps".equals(packageName)//rayan
 						|| packageName.startsWith("com.iflytek.inputmethod")
@@ -7109,6 +7113,7 @@ public class TWService extends Service {
 						|| "com.dogen.usbcameradogen".equals(packageName)
 						|| "com.tw.caratinfo".equals(packageName)
 						|| "com.hooshafzar.uart".equals(packageName) //rayan
+						|| "com.hooshafzar.fp".equals(packageName) //rayan
 						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
 						|| "com.google.android.apps.maps".equals(packageName)//rayan
 						|| packageName.startsWith("com.iflytek.inputmethod")
@@ -7239,7 +7244,7 @@ public class TWService extends Service {
 					}
 				}
 				if(packageName.equals("cn.kuwo.kwmusiccar")) continue;
-				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart"))
+				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") ||  packageName.equals("com.hooshafzar.fp"))
 					continue;
 				if (packageName.equals("org.rajman.neshan.traffic.tehran.navigator") || packageName.equals("com.google.android.apps.maps") )
 					continue;
