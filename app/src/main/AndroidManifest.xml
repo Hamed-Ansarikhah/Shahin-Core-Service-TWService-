@@ -147,6 +147,15 @@
             </intent-filter>
         </receiver>
 
+       <receiver
+            android:name=".receivers.MediaStateReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.hooshafzar.ACTION_MEDIA_STATE" />
+            </intent-filter>
+        </receiver>
+
 
 
 

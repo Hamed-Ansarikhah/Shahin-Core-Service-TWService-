@@ -10,8 +10,8 @@ android {
         applicationId = "com.tw.service"
         minSdk = 29
 //        targetSdk = 34
-        versionCode = 5
-        versionName = "1.02"
+        versionCode = 6
+        versionName = "1.03"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

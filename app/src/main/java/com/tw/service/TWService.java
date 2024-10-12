@@ -1,32 +1,9 @@
 package com.tw.service;
 
-import java.io.BufferedWriter;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileFilter;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.InputStreamReader;
-import java.io.IOException;
-import java.lang.ref.WeakReference;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.List;
-import java.util.Locale;
-import java.util.HashMap;
-
-import android.content.res.AssetFileDescriptor;
-import android.media.MediaPlayer;
-import android.speech.RecognizerIntent;
-
 import android.app.ActivityManager;
-import android.app.ActivityManagerNative;
 import android.app.ActivityManager.RunningTaskInfo;
+import android.app.ActivityManagerNative;
+import android.app.ActivityTaskManager;
 import android.app.AlarmManager;
 import android.app.IActivityManager;
 import android.app.Instrumentation;
@@ -45,8 +22,8 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.PixelFormat;
-import android.hardware.usb.UsbManager;
 import android.hardware.usb.UsbDevice;
+import android.hardware.usb.UsbManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -56,25 +33,25 @@ import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiManager;
-import android.app.ActivityTaskManager;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.FileUtils;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.os.UserHandle;
 import android.os.IBinder;
-import android.os.Looper;
 import android.os.LocaleList;
+import android.os.Looper;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.PowerManager;
 import android.os.Process;
 import android.os.RemoteException;
+import android.os.StatFs;
 import android.os.SystemClock;
 import android.os.SystemProperties;
-import android.os.Environment;
-import android.os.StatFs;
+import android.os.UserHandle;
 import android.provider.Settings;
+import android.speech.RecognizerIntent;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.tw.john.InteractionController;
@@ -84,16 +61,35 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.View.OnLongClickListener;
 import android.view.View.OnClickListener;
+import android.view.View.OnLongClickListener;
 import android.view.WindowManager;
 import android.view.WindowManager.LayoutParams;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileFilter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.lang.ref.WeakReference;
+import java.lang.reflect.Method;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 public class TWService extends Service {
@@ -105,7 +101,7 @@ public class TWService extends Service {
 	public static final int REQUEST_DVD = 0xff02;
 	public static final int REQUEST_A2DP = 0xff08;
 
-	private static TWTW mTW = null;
+	public static TWTW mTW = null;
 
 	private int mRadarVoice = -1;
 	private int mparkingAssist = -1;
@@ -118,7 +114,7 @@ public class TWService extends Service {
 	private int mCall = 0;
 	private int mActivity = 0;
 	private int mLevel = 0, mMax = 0;
-	boolean hideVolume = false ;
+	public static WeakReference<TWService> instance;
 	private int mSR = 0;
 	private boolean isSystemNavi = false;
 	private int mConfig = -1;
@@ -219,13 +215,14 @@ public class TWService extends Service {
 	private Boolean isStartPengHuiapk2_1 = true;
 	private Boolean isStartPengHuiapk = true;
 	private Boolean isStartPengHuiapk3 = true;
-	public final String TW_OPEN_RECENTS= "com.android.systemui.recents.TWOPEN";
+	public final String TW_OPEN_RECENTS = "com.android.systemui.recents.TWOPEN";
 	private static final String EASYCONN_BROADCAST = "net.easyconn.a2dp.acquire";
 
 	private boolean isCfgFinished = false;
 	private boolean isPrestallFinished = false;
 
 	private int sleepSource = -1;
+	private int lastSleepSource = -1; //rayan
 	private int sleepMode = 0;
 	private String sleepPath = null;
 	private boolean bWifiOn = false;
@@ -268,14 +265,21 @@ public class TWService extends Service {
 
 	//=================rayan_bootanimation==================
 	private boolean SHOW_BOOT_ANIMATION = false;
-	private final long elapsedTimeToShowBootAnim = 20 ; //second
-
-
-	public static WeakReference<TWService> instance ;
+	final Runnable mScreenshotTimeout = new Runnable() {
+		@Override
+		public void run() {
+			synchronized (mScreenshotLock) {
+				if (mScreenshotConnection != null) {
+					unbindService(mScreenshotConnection);
+					mScreenshotConnection = null;
+				}
+			}
+		}
+	};
+	private final long elapsedTimeToShowBootAnim = 20; //second
 
 //	private long startTime = 0;
-
-	private boolean usbBroadcastIsAllowed = true ;
+	boolean hideVolume = false;
 
 
 	private void DvrConnect() {
@@ -333,10 +337,8 @@ public class TWService extends Service {
 			}
 		}
 	}
-
-	private void DvrGetProductInfo(int type, int link, int interval) {
-		DvrSendStr("<?xml version=\"1.0\" encoding=\"UTF-8\"?><message><head><version>1.1.1.1</version><id>1015</id></head><body><type>"+type+"</type><link>"+link+"</link><interval>"+interval+"</interval></body></message>");
-	}
+	private boolean usbBroadcastIsAllowed = true;
+	private boolean usbBroadcastIsAllowedAfterBoot = true;
 
 	private void unregisterDvrConnect() {
 		try {
@@ -376,14 +378,53 @@ public class TWService extends Service {
 			mTW.write(0x0204, blightMode, 10);
 		}
 	}
+	private final BroadcastReceiver mPackReceiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			try {
+				String action = intent.getAction();
+				if (Intent.ACTION_PACKAGE_ADDED.equals(action)) {
+					Uri packageUri = intent.getData();
+					if (packageUri == null) {
+						return;
+					}
 
-	private Handler mHandler = new Handler(Objects.requireNonNull(Looper.myLooper())) {
+					String packageName = packageUri.getSchemeSpecificPart();
+					if (packageName == null) {
+						Log.e(TAG, "No package name");
+						return;
+					}
+
+					Intent it = getPackageManager().getLaunchIntentForPackage(packageName);
+					if (it != null && it.getComponent() != null) {
+						ComponentName cn = it.getComponent();
+						if (!TextUtils.equals(packageName, "com.zjinnova.zlink")) {
+							return;
+						}
+						// Suding Carplay:  com.zjinnova.zlink/com.suding.speedplay.ui.MainActivity
+						// ZhiJian Carplay: com.zjinnova.zlink/com.zjinnova.android.zlink.features.main.MainActivity
+
+						Log.d(TAG, "ACTION_PACKAGE_ADDED:" + "ComponentName:" + cn);
+
+						if (cn.toString().startsWith("ComponentInfo{com.zjinnova.zlink/com.suding")) {
+							SystemProperties.set("persist.sys.tw.link", "0");
+						} else if (cn.toString().startsWith("ComponentInfo{com.zjinnova.zlink/com.zjinnova")) {
+							SystemProperties.set("persist.sys.tw.link", "2");
+						}
+					}
+
+				}
+			} catch (Exception e) {
+				Log.d(TAG, "mPackReceiver:" + e.getMessage());
+			}
+		}
+	};	private final Handler mHandler = new Handler(Objects.requireNonNull(Looper.myLooper())) {
 		@Override
 		public void handleMessage(Message msg) {
 			try {
-				Log.i("CHECKALLMESSAGES","msg.what = "+msg.what+" - "+"msg.arg1 = "+msg.arg1+" - "+"msg.arg2 = "+msg.arg2);
+				Log.i("CHECKALLMESSAGES", "msg.what = " + msg.what + " - " + "msg.arg1 = " + msg.arg1 + " - " + "msg.arg2 = " + msg.arg2);
 
-				switch(msg.what) {
+				switch (msg.what) {
 
 
 					case 0x0204: {
@@ -398,11 +439,9 @@ public class TWService extends Service {
 						} else if (blmode == 2) {
 							currentLightValue = nightValue;
 						}
-						if(nightModeold!=nightMode)
-						{
-							if(carplayConnected)
-							{
-								if(nightMode)
+						if (nightModeold != nightMode) {
+							if (carplayConnected) {
+								if (nightMode)
 									sendBroadcast(new Intent("com.zjinnova.zlink.action.OUT_DARK_START"));
 								else
 									sendBroadcast(new Intent("com.zjinnova.zlink.action.OUT_DARK_STOP"));
@@ -412,14 +451,13 @@ public class TWService extends Service {
 					}
 					break;
 					case 0x0102: {
-						if(blmode!=msg.arg2)
-						{
+						if (blmode != msg.arg2) {
 							blmode = msg.arg2;
 							//changeUiMode();
 						}
 						mTW.write(0x0204, 0xff);
 					}
-					case INITAUDIOMANAGER:{
+					case INITAUDIOMANAGER: {
 						initmAudioManager();
 						break;
 					}
@@ -427,12 +465,13 @@ public class TWService extends Service {
 						mTW.write(0x0202, 0x08, msg.arg1);
 						break;
 					case NET_MSG_TIMEOUT: {
-						if(bSleep) {
-							if(mSR != 0x02) {
+						if (bSleep) {
+							if (mSR != 0x02) {
 								Log.e(TAG, "BUGBUG");
 							}
 							mHandler.removeMessages(NET_MSG_DELAYED);
-							if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages(true);
+							if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
+								killPackages(true);
 							mTW.write(0x0202, 0x08, 0);
 							Log.i(TAG, "+SLEEP3");
 							net_arg1 = 0;
@@ -441,7 +480,7 @@ public class TWService extends Service {
 						break;
 					}
 					case UNMUTE_MUSIC:
-						Log.d(TAG,"UNMUTE_MUSIC");
+						Log.d(TAG, "UNMUTE_MUSIC");
 						muteMusic(false);
 						break;
 					case TA_EVENT:
@@ -449,7 +488,8 @@ public class TWService extends Service {
 						showTaTpSt(false);
 						break;
 					case RETURN_BRAKE: // rayan_brake
-						mBrake = !(msg.arg1 == 0);
+						//mBrake = !(msg.arg1 == 0);
+						mBrake = (msg.arg1 == 0);
 
 						sendBrakeBroadcast(msg.arg1);
 
@@ -470,13 +510,13 @@ public class TWService extends Service {
 							break;
 						}
 						String ta2 = Settings.System.getString(getContentResolver(), "SYSTEM_TA2");
-						if(ta2 != null && ta2.length() > 0) {
+						if (ta2 != null && ta2.length() > 0) {
 							Settings.System.putString(getContentResolver(), "SYSTEM_TA2", "");
 							ComponentName ta = ComponentName.unflattenFromString(ta2);
 							String packageName = null;
-							if(ta != null && (packageName = ta.getPackageName()) != null) {
+							if (ta != null && (packageName = ta.getPackageName()) != null) {
 								ComponentName cn = getTA();
-								if(cn == null || !packageName.equals(cn.getPackageName())) {
+								if (cn == null || !packageName.equals(cn.getPackageName())) {
 									Intent it = new Intent();
 									it.setComponent(ta);
 									it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -486,22 +526,22 @@ public class TWService extends Service {
 						}
 						break;
 					case START_FREEMEM:
-						if(mSR==0)
+						if (mSR == 0)
 							freeMem();
 						break;
 					case START_SENDER:
-						if(mSenderView == null){
-							mSenderView = new DotView("",1);
+						if (mSenderView == null) {
+							mSenderView = new DotView("", 1);
 						}
-						if(mSenderView != null){
+						if (mSenderView != null) {
 							mSenderView.show();
 						}
 						mHandler.removeMessages(START_SENDER);
 						mHandler.sendEmptyMessageDelayed(START_SENDER, 300);
 						break;
 					case START_PENGHUIAPK:
-						if(isStartPengHuiapk){
-							if ((mReverse == 0 || mPasswordPage == 0 || mLockScreen == 0 ) && (mMediaScanCount > 0)) {
+						if (isStartPengHuiapk) {
+							if ((mReverse == 0 || mPasswordPage == 0 || mLockScreen == 0) && (mMediaScanCount > 0)) {
 								ComponentName cn = getTA();
 								try {
 									Intent it = getPackageManager().getLaunchIntentForPackage("com.chs.mt.hh_dbs460_carplay");
@@ -528,7 +568,7 @@ public class TWService extends Service {
 						}
 						break;
 					case START_PENGHUIAPK2:
-						if(isStartPengHuiapk2){
+						if (isStartPengHuiapk2) {
 							if ((mReverse == 0 || mPasswordPage == 0 || mLockScreen == 0) && (mMediaScanCount > 0)) {
 								ComponentName cn = getTA();
 								try {
@@ -547,7 +587,7 @@ public class TWService extends Service {
 						}
 						break;
 					case START_PENGHUIAPK2_1:
-						if(isStartPengHuiapk2_1){
+						if (isStartPengHuiapk2_1) {
 							if ((mReverse == 0 || mPasswordPage == 0 || mLockScreen == 0) && (mMediaScanCount > 0)) {
 								ComponentName cn = getTA();
 								try {
@@ -566,7 +606,7 @@ public class TWService extends Service {
 						}
 						break;
 					case START_PENGHUIAPK3:
-						if(isStartPengHuiapk3){
+						if (isStartPengHuiapk3) {
 							if ((mReverse == 0 || mPasswordPage == 0 || mLockScreen == 0) && (mMediaScanCount > 0)) {
 								ComponentName cn = getTA();
 								try {
@@ -587,10 +627,10 @@ public class TWService extends Service {
 								mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK3, 1000);
 							}
 						}
-						startServiceAPK("com.tw.messagehelper","com.tw.messagehelper.MainService");
-						startServiceAPK("com.tw.dsphelper","com.tw.dsphelper.DspService");
-						startServiceAPK("com.tw.cphelper","com.tw.cphelper.DspService");
-						startServiceAPK("com.tw.overscan","com.tw.overscan.DifferentService");
+						startServiceAPK("com.tw.messagehelper", "com.tw.messagehelper.MainService");
+						startServiceAPK("com.tw.dsphelper", "com.tw.dsphelper.DspService");
+						startServiceAPK("com.tw.cphelper", "com.tw.cphelper.DspService");
+						startServiceAPK("com.tw.overscan", "com.tw.overscan.DifferentService");
 						break;
 					case HEARTBEAT:
 //						Log.i(TAG, "HEARTBEAT");
@@ -603,9 +643,9 @@ public class TWService extends Service {
 						mTW.write(0x0202, 0x01, 0x00);
 						break;
 					case REQUEST_RESET:
-						Log.d(TAG, "REQUEST_RESET isPrestallFinished=" + isPrestallFinished + " isCfgFinished="+isCfgFinished);
-						if(isPrestallFinished && isCfgFinished){
-							UIView uiView = new UIView(getString(R.string.warning_reset),20);
+						Log.d(TAG, "REQUEST_RESET isPrestallFinished=" + isPrestallFinished + " isCfgFinished=" + isCfgFinished);
+						if (isPrestallFinished && isCfgFinished) {
+							UIView uiView = new UIView(getString(R.string.warning_reset), 20);
 							uiView.lock(true);
 							uiView.show();
 							//((PowerManager)getSystemService(POWER_SERVICE)).reboot("Config finish, reboot");
@@ -617,94 +657,89 @@ public class TWService extends Service {
 						}
 						break;
 					case PREINSTALL_START:
-						if(mAppInstallingView == null){
-							mAppInstallingView = new UIView(getString(R.string.warning_preInstal),20);
+						if (mAppInstallingView == null) {
+							mAppInstallingView = new UIView(getString(R.string.warning_preInstal), 20);
 						}
-						if(mAppInstallingView != null){
+						if (mAppInstallingView != null) {
 							mAppInstallingView.show();
 							mAppInstallingView.lock(true);
 						}
 						break;
 					case PREINSTALL_COMPLETE:
-						if(mAppInstallingView != null){
+						if (mAppInstallingView != null) {
 							mAppInstallingView.hide();
 						}
 						break;
 					case SHOW360ERROR_START:
-						if(check360idAndVersion()==1)//9930 but boot not 9930
+						if (check360idAndVersion() == 1)//9930 but boot not 9930
 						{
-							UIView errorView = new UIView(getString(R.string.warning_360must9930),20);
+							UIView errorView = new UIView(getString(R.string.warning_360must9930), 20);
 							errorView.lock(true);
 							errorView.show();
-						}
-						else if(check360idAndVersion()==2)//2856 but boot not 2856
+						} else if (check360idAndVersion() == 2)//2856 but boot not 2856
 						{
-							UIView errorView = new UIView(getString(R.string.warning_360must2856),20);
+							UIView errorView = new UIView(getString(R.string.warning_360must2856), 20);
 							errorView.lock(true);
 							errorView.show();
-						}
-						else
-						{
-							UIView errorView = new UIView(getString(R.string.warning_360error),20);
+						} else {
+							UIView errorView = new UIView(getString(R.string.warning_360error), 20);
 							errorView.lock(true);
 							errorView.show();
 						}
 						break;
 					case CPUTOHOT_START:
-						if(mCputmpView != null){
+						if (mCputmpView != null) {
 							mCputmpView.hide();
 						}
-						if(mCpuhotView == null){
-							mCpuhotView = new UIView(getString(R.string.warning_cpuhot),20);
+						if (mCpuhotView == null) {
+							mCpuhotView = new UIView(getString(R.string.warning_cpuhot), 20);
 						}
-						if(mCpuhotView != null){
+						if (mCpuhotView != null) {
 							mCpuhotView.show();
 							mCpuhotView.lock(true);
 						}
 						killPackages(false);
 						break;
 					case CPUTOHOT_END:
-						if(mCputmpView != null){
+						if (mCputmpView != null) {
 							mCputmpView.hide();
 							mCputmpView = null;
 						}
-						if(mCpuhotView != null){
+						if (mCpuhotView != null) {
 							mCpuhotView.hide();
 							mCpuhotView = null;
 						}
 						break;
 					case CPUTEMP_SHOW:
-						if(mCputmpView==null){
-							mCputmpView = new UIView("CPU:"+getCpuTemp()+"℃",20);
+						if (mCputmpView == null) {
+							mCputmpView = new UIView("CPU:" + getCpuTemp() + "℃", 20);
 						}
-						if(mCputmpView != null){
-							mCputmpView.set("CPU:"+getCpuTemp()+"℃");
+						if (mCputmpView != null) {
+							mCputmpView.set("CPU:" + getCpuTemp() + "℃");
 							mCputmpView.show();
 						}
 						break;
 					case SHOWBOOTANIM_START:
-						Log.i("HAMEDHAMEDHAMED","SHOWBOOTANIM_START");
+						Log.i("HAMEDHAMEDHAMED", "SHOWBOOTANIM_START");
 						mHandler.removeMessages(SHOWBOOTANIM_START);
-						if(!startBootAnim)
-						{
+						if (!startBootAnim) {
 							startBootAnim = true;
 //							mHandler.sendEmptyMessageDelayed(SHOWBOOTANIM_END, 10000);
 							mHandler.sendEmptyMessageDelayed(SHOWBOOTANIM_END, 10000);
-							SystemProperties.set("service.bootanim.delay","1");
+							SystemProperties.set("service.bootanim.delay", "1");
 							Runtime.getRuntime().exec("/system/bin/bootanimation");
 						}
 						break;
 					case SHOWBOOTANIM_END:
-						if(startBootAnim)
-						{
+						if (startBootAnim) {
 							startBootAnim = false;
-							SystemProperties.set("service.bootanim.delay","0");
+							SystemProperties.set("service.bootanim.delay", "0");
 						}
 						break;
 					case GOTO_FORWARD:
 						mHandler.removeMessages(GOTO_FORWARD);
-						if ((Settings.System.getInt(getContentResolver(), "SYSTEM_FOWARD_SWITCH", 0)!=0)//reverse end goto forward
-								&& (TWTW.mTvdtype != 0)&& (TWTW.mTvdtype < 4)) {
+						if ((Settings.System.getInt(getContentResolver(), "SYSTEM_FOWARD_SWITCH", 0) != 0)//reverse end goto forward
+								&& (TWTW.mTvdtype != 0) && (TWTW.mTvdtype < 4)) {
 							Intent it = new Intent(TWService.this, LRReverseActivity.class);
 							it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 							startActivity(it);
@@ -718,34 +753,36 @@ public class TWService extends Service {
 					case 0x9f10:
 						generateTextViews("0x9f10 and msR " + mSR + " shutdownTime " + mShutdownTime + " msg.arg2 " + msg.arg2);
 						if (mSR != 0x01) break;//kaicer add for ACC ON not send 20211217
-						if(mShutdownTime < msg.arg2) {
+						if (mShutdownTime < msg.arg2) {
 							mShutdownTime = msg.arg2;
 							Log.i(TAG, "SHUTDOWN:" + mShutdownTime);
 							mHandler.removeMessages(SHUTDOWN);
 							mHandler.sendEmptyMessageDelayed(SHUTDOWN, mShutdownTime);
 						}
 
-						Log.i("HAMEDHAMEDHAMED","line 735===========> mShutdownTime "+mShutdownTime);
+						Log.i("HAMEDHAMEDHAMED", "line 735===========> mShutdownTime " + mShutdownTime);
 
 						break;
 					case SHUTDOWN:
 						generateTextViews("SHUTDOWN and sleepSource " + sleepSource);
-						if(sleepSource > 0) {
+						if (sleepSource > 0) {
 //							if(sleepSource==0x01)sleepSource=0x00; //rayan_source
-							sleepSource=0x00;//rayan_source
-							mTW.write(0x0301, (1<<7) | (1<<6), sleepSource);
+							lastSleepSource = sleepSource ;
+							Log.i("SHUTDOWN","lastSleepSource : "+lastSleepSource);
+							sleepSource = 0x00;//rayan_source
+							mTW.write(0x0301, (1 << 7) | (1 << 6), sleepSource);
 						}
 						Log.i(TAG, "REQUEST_SHUTDOWN");
 
-						Log.i("HAMEDHAMEDHAMED","line 746===========> mShutdownTime "+mShutdownTime);
+						Log.i("HAMEDHAMEDHAMED", "line 746===========> mShutdownTime " + mShutdownTime);
 
 						mShutdownTime = 0;
 						mTW.write(REQUEST_SHUTDOWN);
 						break;
 					case SLEEP_TIMEOUT:
 						generateTextViews("SLEEP_TIMEOUT and bSleep " + bSleep);
-						Log.i(TAG, "SLEEP_TIMEOUT:"+bSleep);
-						if(bSleep)
+						Log.i(TAG, "SLEEP_TIMEOUT:" + bSleep);
+						if (bSleep)
 							mTW.write(0x9f1a, 1, 0, "rwrite /sys/power/state mem");
 						break;
 					case END_RECORDER: {
@@ -753,16 +790,16 @@ public class TWService extends Service {
 							break;
 						}
 						ComponentName cn = getTA();
-						if((cn != null) && cn.getPackageName().equals("com.tw.recorder")) {
+						if ((cn != null) && cn.getPackageName().equals("com.tw.recorder")) {
 							Intent it = new Intent();
-							it.setComponent((ComponentName)msg.obj);
+							it.setComponent((ComponentName) msg.obj);
 							it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 							startActivity(it);
 						}
 						break;
 					}
 					case START_RECORDER:
-						if(isStartRecorder) {
+						if (isStartRecorder) {
 							if ((mReverse == 0 || mPasswordPage == 0 || mLockScreen == 0) && (mMediaScanCount > 0)) {
 								try {
 									ComponentName cn = getTA();
@@ -771,7 +808,7 @@ public class TWService extends Service {
 									it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 									it.putExtra("startRecording", true);
 									startActivity(it);
-									if((cn != null) && !cn.getPackageName().equals("com.tw.recorder")) {
+									if ((cn != null) && !cn.getPackageName().equals("com.tw.recorder")) {
 										mHandler.sendMessageDelayed(mHandler.obtainMessage(END_RECORDER, cn), 6000);
 									}
 								} catch (Exception e) {
@@ -783,7 +820,7 @@ public class TWService extends Service {
 						}
 						break;
 					case START_NAVI:
-						if(isStartNavi) {
+						if (isStartNavi) {
 							if ((mReverse == 0 || mPasswordPage == 0 || mLockScreen == 0) && (mMediaScanCount > 0)) {
 								ComponentName cn = getTA();
 								BufferedReader br = null;
@@ -798,12 +835,12 @@ public class TWService extends Service {
 								} catch (Exception e) {
 									isStartNavi = false;
 								} finally {
-									if(br != null) {
+									if (br != null) {
 										br.close();
 										br = null;
 									}
 								}
-								if(isStartRecorder) {
+								if (isStartRecorder) {
 									mHandler.removeMessages(START_RECORDER);
 									mHandler.sendEmptyMessageDelayed(START_RECORDER, isStartNavi ? 5000 : 0);
 								}
@@ -814,7 +851,7 @@ public class TWService extends Service {
 						}
 						break;
 					case 0x0112: {
-						if(mConfig != msg.arg1) {
+						if (mConfig != msg.arg1) {
 							mConfig = msg.arg1;
 							isGTBT = (mConfig & 0x06) == 0x06;
 							int config = -1;
@@ -823,18 +860,18 @@ public class TWService extends Service {
 								try {
 									byte b[] = new byte[4];
 									is.read(b);
-									config = (b[0] & 0xff) | ((b[1] & 0xff)<<8) | ((b[2] & 0xff)<<16) | ((b[3] & 0xff)<<24);
+									config = (b[0] & 0xff) | ((b[1] & 0xff) << 8) | ((b[2] & 0xff) << 16) | ((b[3] & 0xff) << 24);
 								} catch (Exception e) {
 								} finally {
-									if(is != null) {
+									if (is != null) {
 										is.close();
 									}
 								}
 							} catch (Exception e) {
 							}
-							if(config != mConfig) {
+							if (config != mConfig) {
 								int flag = config ^ mConfig;
-								if((config == -1) || ((mConfig & 0x80000000) == 0x80000000)) {
+								if ((config == -1) || ((mConfig & 0x80000000) == 0x80000000)) {
 									Log.d(TAG, "Clear CONFIG");
 									flag = -1;
 									mConfig &= ~0x80000000;
@@ -849,39 +886,39 @@ public class TWService extends Service {
 									toBC6(true);
 								}
 							}*/
-								if(SystemProperties.get("persist.import.completed").equals("1")){
+								if (SystemProperties.get("persist.import.completed").equals("1")) {
 									mHandler.sendEmptyMessageDelayed(REQUEST_RESET, 1000);
 									SystemProperties.set("persist.import.completed", "0");
 								}
-								if((flag & 0x08) == 0x08) toColor((mConfig & 0x08) == 0x08);
-								if((flag & 0x10) == 0x10) toDVD((mConfig & 0x10) != 0x10);
-								if((flag & 0x20) == 0x20) toRecorder((mConfig & 0x20) == 0x20);
-								if((flag & 0x40) == 0x40) toAir((mConfig & 0x40) == 0x40);
-								if((flag & 0x80) == 0x80) toiPod((mConfig & 0x80) != 0x80);
-								if((flag & 0x100) == 0x100) toTV((mConfig & 0x100) != 0x100);
-								if((flag & 0x200) == 0x200) toAUX((mConfig & 0x200) != 0x200);
-								if((flag & 0x400) == 0x400) toRadio((mConfig & 0x400) != 0x400);
-								if((flag & 0x800) == 0x800) toPlay((mConfig & 0x800) != 0x800);
-								if((mConfig & 0x1000) == 0x1000){
+								if ((flag & 0x08) == 0x08) toColor((mConfig & 0x08) == 0x08);
+								if ((flag & 0x10) == 0x10) toDVD((mConfig & 0x10) != 0x10);
+								if ((flag & 0x20) == 0x20) toRecorder((mConfig & 0x20) == 0x20);
+								if ((flag & 0x40) == 0x40) toAir((mConfig & 0x40) == 0x40);
+								if ((flag & 0x80) == 0x80) toiPod((mConfig & 0x80) != 0x80);
+								if ((flag & 0x100) == 0x100) toTV((mConfig & 0x100) != 0x100);
+								if ((flag & 0x200) == 0x200) toAUX((mConfig & 0x200) != 0x200);
+								if ((flag & 0x400) == 0x400) toRadio((mConfig & 0x400) != 0x400);
+								if ((flag & 0x800) == 0x800) toPlay((mConfig & 0x800) != 0x800);
+								if ((mConfig & 0x1000) == 0x1000) {
 									mTW.write(0x9f1a, 1, 0, "pm disable com.dofun.market");
-								}else{
+								} else {
 									mTW.write(0x9f1a, 1, 0, "pm enable com.dofun.market");
 								}
-								if((mConfig & 0x2000) == 0x2000){
+								if ((mConfig & 0x2000) == 0x2000) {
 									mTW.write(0x9f1a, 1, 0, "pm disable com.dofun.carassistant.car");
-								}else{
+								} else {
 									mTW.write(0x9f1a, 1, 0, "pm enable com.dofun.carassistant.car");
 								}
 								try {
 									FileOutputStream os = null;
 									try {
 										os = new FileOutputStream(CONFIG);
-										os.write(new byte[] {(byte)(mConfig & 0xff), (byte)((mConfig>>8) & 0xff), (byte)((mConfig>>16) & 0xff), (byte)((mConfig>>24) & 0xff)});
+										os.write(new byte[]{(byte) (mConfig & 0xff), (byte) ((mConfig >> 8) & 0xff), (byte) ((mConfig >> 16) & 0xff), (byte) ((mConfig >> 24) & 0xff)});
 										os.flush();
 									} catch (Exception e) {
 										new File(CONFIG).delete();
 									} finally {
-										if(os != null) {
+										if (os != null) {
 											os.close();
 											os = null;
 										}
@@ -901,27 +938,26 @@ public class TWService extends Service {
 						break;
 					}
 					case 0x010b: {
-						byte[] obj = (byte[])msg.obj;
+						byte[] obj = (byte[]) msg.obj;
 						int brake = obj[1];
-						if(brakeMode != brake) {
+						if (brakeMode != brake) {
 							brakeMode = brake;
 							speedMode();
 						}
 						break;
 					}
 					case 0x010a: {
-						if(msg.arg1 == 0) {
-							String[] n = ((String)msg.obj).split("-");
+						if (msg.arg1 == 0) {
+							String[] n = ((String) msg.obj).split("-");
 
 							String n3 = n[3];
 							dspCode = Integer.parseInt(n3.substring(3, 4), 16);
-							Log.d(TAG,"dspCode:"+dspCode);
-							if(dspCode == 4 || dspCode == 5 || dspCode == 6 || dspCode == 7)
-							{
+							Log.d(TAG, "dspCode:" + dspCode);
+							if (dspCode == 4 || dspCode == 5 || dspCode == 6 || dspCode == 7) {
 								mMusic = DV_MUSIC_IIS;
 							}
 
-							if(TWTW.mModel == -1) {
+							if (TWTW.mModel == -1) {
 								try {
 									String n2 = n[2];
 									TWTW.mModel = Integer.parseInt(n2.substring(0, 2), 16);
@@ -938,12 +974,12 @@ public class TWService extends Service {
 										}
 									} catch (Exception e) {
 									}
-									if((v & 0x01) == 0x01) {
+									if ((v & 0x01) == 0x01) {
 										mTW.write(0x0112, 0xff);
 									}
 								} catch (Exception e) {
 								}
-								if(TWTW.mModel == -1) {
+								if (TWTW.mModel == -1) {
 									TWTW.mModel = 0x00;
 								}
 							}
@@ -953,35 +989,35 @@ public class TWService extends Service {
 					}
 					case 0x0104: {
 
-						Log.i("HAMEDHAMEDHAMED===","0x0104");
-						byte[] obj = (byte[])msg.obj;
+						Log.i("HAMEDHAMEDHAMED===", "0x0104");
+						byte[] obj = (byte[]) msg.obj;
 						soudPriority = obj[3];
 						int speed = obj[4];
-						if(speedAudio != speed) {
+						if (speedAudio != speed) {
 							speedAudio = speed;
 							speedMode();
 						}
 						reverseMute = obj[2];
-						if(SystemProperties.getInt("persist.touch.beep", 255)!=obj[0])
-						{
-							SystemProperties.set("persist.touch.beep",String.valueOf(obj[0]));
-							Settings.System.putInt(getContentResolver(), "sound_effects_enabled", obj[0]==0?0:1);
+						if (SystemProperties.getInt("persist.touch.beep", 255) != obj[0]) {
+							SystemProperties.set("persist.touch.beep", String.valueOf(obj[0]));
+							Settings.System.putInt(getContentResolver(), "sound_effects_enabled", obj[0] == 0 ? 0 : 1);
 						}
 						break;
 					}
 					case 0x0106: {
-						byte[] obj = (byte[])msg.obj;
-						if(mVNavi != (obj[0] & 0xff)) {
+						byte[] obj = (byte[]) msg.obj;
+						if (mVNavi != (obj[0] & 0xff)) {
 							mVNavi = obj[0] & 0xff;
-							if(mVNavi < 1) mVNavi = 1;
-							if(!isSystemNavi) mAudioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, mVNavi, 0);//check hamed
+							if (mVNavi < 1) mVNavi = 1;
+							if (!isSystemNavi)
+								mAudioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, mVNavi, 0);//check hamed
 						}
 						mMusicNavi = obj[1] & 0xff;
-						if(mMusicNavi < 1) mMusicNavi = 1;
+						if (mMusicNavi < 1) mMusicNavi = 1;
 						break;
 					}
 					case 0x9f1b: {
-						if(!isSystemNavi) {
+						if (!isSystemNavi) {
 							isNavi = msg.arg1 == 0;
 							muteNavi();
 						}
@@ -994,34 +1030,31 @@ public class TWService extends Service {
 					}
 					case 0x9e11: {
 						int source = msg.arg2;
-						if((source & 0x80) == 0x80) {
-							if((source & 0x7f) != mSource) {
+						if ((source & 0x80) == 0x80) {
+							if ((source & 0x7f) != mSource) {
 								break;
 							}
 							source = 0;
-						}
-						else
-						{
-							if(source != 0) {
+						} else {
+							if (source != 0) {
 								requestAudioFocus();
 							}
 						}
-						mTW.write(0x0301, (1<<7) | (1<<6), source);
+						mTW.write(0x0301, (1 << 7) | (1 << 6), source);
 						break;
 					}
 					case 0x0301: {
-						Log.d(TAG,"0X0301:"+msg.arg1+" mSource:"+mSource);
-						if(mSource < 0) {
-							resume(msg.arg1,false);
+						Log.d(TAG, "0X0301:" + msg.arg1 + " mSource:" + mSource);
+						if (mSource < 0) {
+							resume(msg.arg1, false);
 							//kaicer add for penghui
-							if((oem==0x0023)&&(SystemProperties.getInt("persist.spdif.out", 1)==1))
-							{
-								if((msg.arg1==0x01)
-										||(msg.arg1==0x02)
-										||(msg.arg1==0x04)
-										||(msg.arg1==0x05)
-										||(msg.arg1==0x07)
-										||(((mConfig & 0x04) == 0x04)&&(msg.arg1==0x08))
+							if ((oem == 0x0023) && (SystemProperties.getInt("persist.spdif.out", 1) == 1)) {
+								if ((msg.arg1 == 0x01)
+										|| (msg.arg1 == 0x02)
+										|| (msg.arg1 == 0x04)
+										|| (msg.arg1 == 0x05)
+										|| (msg.arg1 == 0x07)
+										|| (((mConfig & 0x04) == 0x04) && (msg.arg1 == 0x08))
 								)
 									mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 0");
 								else
@@ -1030,12 +1063,11 @@ public class TWService extends Service {
 							if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 								break;
 							}
-						}else if(mSource != msg.arg1) {
-							switch(mSource) {
+						} else if (mSource != msg.arg1) {
+							switch (mSource) {
 								case 0x01:
 								case 0x0c:
-									if(dspCode==3)
-									{
+									if (dspCode == 3) {
 										mTW.write(0x9f1a, 1, 0, "tinymix 8 0");//fm in off
 										mTW.write(0x9f1a, 1, 0, "tinymix 12 0");
 									}
@@ -1053,21 +1085,20 @@ public class TWService extends Service {
 									mTW.write(0x9e09, 6);
 									break;
 							}
-							if(msg.arg1 != 0) {
+							if (msg.arg1 != 0) {
 								mbkSource = -1;
-								if(msg.arg1!=0x03) isMusicResume = false;
-								if(!carplayMirrorChangeSource)
+								if (msg.arg1 != 0x03) isMusicResume = false;
+								if (!carplayMirrorChangeSource)
 									requestAudioFocus();
 								carplayMirrorChangeSource = false;
 								//kaicer add for penghui
-								if((oem==0x0023)&&(SystemProperties.getInt("persist.spdif.out", 1)==1))
-								{
-									if((msg.arg1==0x01)
-											||(msg.arg1==0x02)
-											||(msg.arg1==0x04)
-											||(msg.arg1==0x05)
-											||(msg.arg1==0x07)
-											||(((mConfig & 0x04) == 0x04)&&(msg.arg1==0x08))
+								if ((oem == 0x0023) && (SystemProperties.getInt("persist.spdif.out", 1) == 1)) {
+									if ((msg.arg1 == 0x01)
+											|| (msg.arg1 == 0x02)
+											|| (msg.arg1 == 0x04)
+											|| (msg.arg1 == 0x05)
+											|| (msg.arg1 == 0x07)
+											|| (((mConfig & 0x04) == 0x04) && (msg.arg1 == 0x08))
 									)
 										mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 0");
 									else
@@ -1075,11 +1106,11 @@ public class TWService extends Service {
 								}
 							}
 						}
-						if(dspCode==3){
-							switch(msg.arg1) {
+						if (dspCode == 3) {
+							switch (msg.arg1) {
 								case 0x01:
 								case 0x0c:
-									if((mCall == 0)&&(!isMute)){
+									if ((mCall == 0) && (!isMute)) {
 										mTW.write(0x9f1a, 1, 0, "tinymix 8 1");//fm in on
 										mTW.write(0x9f1a, 1, 0, "tinymix 12 1");
 									}
@@ -1091,51 +1122,42 @@ public class TWService extends Service {
 						break;
 					}
 					case 0x0302: {//phone call state rayan
-						Log.d(TAG,"0x0302:"+msg.arg1+" mCall:"+mCall+" carplayPhoneCall:"+carplayPhoneCall);
+						Log.d(TAG, "0x0302:" + msg.arg1 + " mCall:" + mCall + " carplayPhoneCall:" + carplayPhoneCall);
 						//if(carplayPhoneCall&&(mCall==1)) break;
-						if(mCall!=msg.arg1)
-						{
+						if (mCall != msg.arg1) {
 							mCall = msg.arg1;
-							try{
-								sendBroadcast(new Intent(((mCall == 0) && (mReverse == 0 || mPasswordPage ==0 || mLockScreen==0))
+							try {
+								sendBroadcast(new Intent(((mCall == 0) && (mReverse == 0 || mPasswordPage == 0 || mLockScreen == 0))
 										? "com.unisound.intent.action.DO_UNMUTE" : "com.unisound.intent.action.DO_MUTE")
 										.putExtra("call", mCall)
 										.putExtra("reverse", mReverse));
 							} catch (Exception e) {
 							}
-							if(!isSpeechMute)
-							{
-								if(oem==0x0023)
-								{
-									if((mSource==0x01)
-											||(mSource==0x02)
-											||(mSource==0x04)
-											||(mSource==0x05)
-											||(mSource==0x07)
-											||(mbkSource>0))
-									{
-										if(mCall == 0)
-										{
-											mTW.write(0x0301, (1<<7) | (1<<6), mbkSource);
+							if (!isSpeechMute) {
+								if (oem == 0x0023) {
+									if ((mSource == 0x01)
+											|| (mSource == 0x02)
+											|| (mSource == 0x04)
+											|| (mSource == 0x05)
+											|| (mSource == 0x07)
+											|| (mbkSource > 0)) {
+										if (mCall == 0) {
+											mTW.write(0x0301, (1 << 7) | (1 << 6), mbkSource);
 											mbkSource = -1;
-										}
-										else
-										{
+										} else {
 											mbkSource = mSource;
-											mTW.write(0x0301, (1<<7) | (1<<6), 0);
+											mTW.write(0x0301, (1 << 7) | (1 << 6), 0);
 										}
 									}
-								}
-								else
-								{
+								} else {
 
 								}
 							}
 						}
 						//mCall = msg.arg1;
 						mHandler.removeMessages(UNMUTE_MUSIC);
-						if(mCall == 0) {
-							if(!isSpeechMute) {
+						if (mCall == 0) {
+							if (!isSpeechMute) {
 								mHandler.sendEmptyMessageDelayed(UNMUTE_MUSIC, 1500);
 							}
 						} else {
@@ -1148,32 +1170,27 @@ public class TWService extends Service {
 								.putExtra("reverse", mReverse));
 					} catch (Exception e) {
 					}*/
-						if(mCall != 0) {
+						if (mCall != 0) {
 							setBL("bl_lock");
-						} else if(mReverse == 0) {
+						} else if (mReverse == 0) {
 							setBL("bl_unlock");
 						}
 						break;
 					}
 					case 0x020c:
-						if(isTvd360())//360
+						if (isTvd360())//360
 						{
-							if(mLRReverse != msg.arg1) {
-								if(msg.arg1==0x01)
-								{
-									if(check360notRunning()&&(!isLd360))
+							if (mLRReverse != msg.arg1) {
+								if (msg.arg1 == 0x01) {
+									if (check360notRunning() && (!isLd360))
 										send360ViewMode("rightView");
-								}
-								else if(msg.arg1==0x02)
-								{
-									if(check360notRunning()&&(!isLd360))
+								} else if (msg.arg1 == 0x02) {
+									if (check360notRunning() && (!isLd360))
 										send360ViewMode("leftView");
 								}
 								mLRReverse = msg.arg1;
 							}
-						}
-						else
-						{/*
+						} else {/*
 						if(mLRReverse != msg.arg1) {
 							mLRReverse = msg.arg1;
 							if(mLRReverse != 0) {
@@ -1193,33 +1210,26 @@ public class TWService extends Service {
 						break;
 					case 0x020b:
 					case 0x9f1c: {
-						if(startBootAnim)
-						{
+						if (startBootAnim) {
 							startBootAnim = false;
 							mHandler.removeMessages(SHOWBOOTANIM_END);
-							SystemProperties.set("service.bootanim.delay","0");
+							SystemProperties.set("service.bootanim.delay", "0");
 						}
-						if(TWTW.mReverseUnused==1) break;
-						if(mReverse != msg.arg1) {
+						if (TWTW.mReverseUnused == 1) break;
+						if (mReverse != msg.arg1) {
 							checkGotoForward(msg.arg1);
 							mReverse = msg.arg1;
 							mHandler.removeMessages(REVERSE_CHECK);
 							changeSenderReverse(mReverse);//kaicer add for sender
-							if(mReverse != 0) {
-								if(mSource != -1) {
+							if (mReverse != 0) {
+								if (mSource != -1) {
 									String name = getRuningPackageName();
-									if("com.google.android.youtube".equals(name)){
-										isTopYoutube = true;
-									}else{
-										isTopYoutube = false;
-									}
-									if(isTvd360()) //360
+                                    isTopYoutube = "com.google.android.youtube".equals(name);
+									if (isTvd360()) //360
 									{
-										if(check360notRunning())
+										if (check360notRunning())
 											start360Activity(false);
-									}
-									else
-									{
+									} else {
 										Intent it = new Intent(TWService.this, ReverseActivity.class);
 										it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 										startActivity(it);
@@ -1229,28 +1239,26 @@ public class TWService extends Service {
 								}
 								mHandler.sendEmptyMessageDelayed(REVERSE_CHECK, 500);
 							} else {
-								if(mSource < 0) {
+								if (mSource < 0) {
 									mTW.write(0x0301, 0xff);
 								}
 							}
 							try {
-								if((oem==0x0023)&&(mReverse!=0))
-								{
+								if ((oem == 0x0023) && (mReverse != 0)) {
 
-								}
-								else
-									sendBroadcast(new Intent(((mCall == 0) && ((mReverse == 0)||(reverseMute==0)))
+								} else
+									sendBroadcast(new Intent(((mCall == 0) && ((mReverse == 0) || (reverseMute == 0)))
 											? "com.unisound.intent.action.DO_UNMUTE" : "com.unisound.intent.action.DO_MUTE")
 											.putExtra("call", mCall)
 											.putExtra("reverse", mReverse));
-							}catch (Exception e) {
+							} catch (Exception e) {
 							}
 							if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 								setBL("bl_lock");
 								mHandler.removeMessages(0x909);
-							} else if(mCall == 0) {
+							} else if (mCall == 0) {
 								setBL("bl_unlock");
-								if(isTopYoutube){
+								if (isTopYoutube) {
 									isTopYoutube = false;
 									mHandler.sendEmptyMessageDelayed(0x909, 2000);
 								}
@@ -1259,12 +1267,12 @@ public class TWService extends Service {
 						break;
 					}
 					case 0x909:
-						if(getRuningPackageName().equals("com.google.android.youtube"))//kaicer add 20220811
+						if (getRuningPackageName().equals("com.google.android.youtube"))//kaicer add 20220811
 							InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, 0);
 						break;
 					case 0x8201:
 					case 0x0201: {
-						switch(msg.arg2) {
+						switch (msg.arg2) {
 							case 0x01:
 								// vol_up
 								break;
@@ -1279,7 +1287,7 @@ public class TWService extends Service {
 								break;
 							case 0x05:
 								// cw
-								switch(mSource) {
+								switch (mSource) {
 									case 0x00:
 										InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_NEXT, 0);
 										break;
@@ -1312,7 +1320,7 @@ public class TWService extends Service {
 								break;
 							case 0x06:
 								// ccw
-								switch(mSource) {
+								switch (mSource) {
 									case 0x00:
 										InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS, 0);
 										break;
@@ -1348,7 +1356,7 @@ public class TWService extends Service {
 								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
-								if(msg.arg1 == 0x1) {
+								if (msg.arg1 == 0x1) {
 									mTW.write(REQUEST_DVD, 0x0c);
 								} else {
 									mTW.write(REQUEST_DVD, 0x90);
@@ -1437,7 +1445,7 @@ public class TWService extends Service {
 								break;
 							}
 							case 0x80: { // Rayan_sendVolume
-								sendVolumeLevelBroadcast(mVolumePanel.getmLevel(),false);
+								sendVolumeLevelBroadcast(mVolumePanel.getmLevel(), false);
 //								Log.i("volumepanelHAMED",mVolumePanel.getmLevel()+"");
 								break;
 							}
@@ -1710,7 +1718,7 @@ public class TWService extends Service {
 								break;
 							case 0x20: { //rayan_navi
 								playBeep();
-								if(mReverse != 0 || mPasswordPage !=0 || mLockScreen!=0) {
+								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
 
@@ -1726,7 +1734,7 @@ public class TWService extends Service {
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/BluetoothShahin-release-1.4.4.apk /system/priv-app/BluetoothShahin-release-1.4.4.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/FileProvider-armeabi-v7a-release.apk /system/priv-app/FileProvider-armeabi-v7a-release.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Launcher.apk /system/priv-app/Launcher.apk");
-//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Shahin-TW-service-1.5.apk /system/priv-app/Shahin-TW-service-1.5.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Shahin-TW-service-1.7.apk /system/priv-app/Shahin-TW-service-1.7.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/UartService-release-1.6.1.apk /system/priv-app/UartService-release-1.6.1.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp mnt/sdcard/apk/BluetoothShahin-release-1.4.5.apk /system/priv-app/BluetoothShahin-release-1.4.5.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp mnt/sdcard/apk/app-armeabi-v7a-release.apk /system/priv-app/app-armeabi-v7a-release.apk");
@@ -1735,7 +1743,7 @@ public class TWService extends Service {
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/BluetoothShahin-release-1.4.5.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/app-armeabi-v7a-release.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Launcher.apk");
-//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service-1.5.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service-1.7.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/UartService-release-1.6.1.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/UartService.apk");
 //
@@ -1802,7 +1810,6 @@ public class TWService extends Service {
 //								mTW.write(0x9f1a, 1, 0, "chmod 755 /system/priv-app/Shahin-TW-service.apk");
 
 
-
 								break;
 							}
 							case 0x21: {
@@ -1851,10 +1858,10 @@ public class TWService extends Service {
 								break;
 							}
 							case 0x23: {
-								if(mReverse != 0 || mPasswordPage !=0 || mLockScreen!=0) {
+								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
-								if((mActivity & 0x8f) == 0x04) {
+								if ((mActivity & 0x8f) == 0x04) {
 									break;
 								}
                                 /*Intent it = new Intent();
@@ -1881,7 +1888,7 @@ public class TWService extends Service {
 
 								playBeep();
 
-								if(mReverse != 0 || mPasswordPage !=0 || mLockScreen!=0) {
+								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
 
@@ -1905,36 +1912,36 @@ public class TWService extends Service {
 						mHandler.removeMessages(MM_ID);
 						mHandler.removeMessages(MODE_ID);
 						mHandler.sendEmptyMessageDelayed(MODE_ID, 2000);*/
-						break;
-					}
-					case 0x26: {
-						break;
-					}
-					case 0x27: {
+								break;
+							}
+							case 0x26: {
+								break;
+							}
+							case 0x27: {
                                 if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
-							break;
-						}
-						if((mActivity & 0x8f) == 0x05) {
-							break;
-						}
-						Intent it = new Intent();
-						it.setClassName("com.tw.tv", "com.tw.tv.TVActivity");
-						it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-						startActivity(it);
-						break;
-					}
+									break;
+								}
+								if ((mActivity & 0x8f) == 0x05) {
+									break;
+								}
+								Intent it = new Intent();
+								it.setClassName("com.tw.tv", "com.tw.tv.TVActivity");
+								it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+								startActivity(it);
+								break;
+							}
                             case 0x28: { // Rayan_AUX
 
-                                if(mReverse != 0 || mPasswordPage !=0 || mLockScreen!=0) {
+								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
                                     break;
                                 }
 
-                                if(msg.arg1==0x02){
+								if (msg.arg1 == 0x02) {
                                     sendAUXBroadcast(0);
-                                    Log.i("TWService---","AUX disconnected");
-                                }else if(msg.arg1==0x01){
+									Log.i("TWService---", "AUX disconnected");
+								} else if (msg.arg1 == 0x01) {
                                     sendAUXBroadcast(1);
-                                    Log.i("TWService---","AUX connected");
+									Log.i("TWService---", "AUX connected");
                                 }
 
                                 /*if (mReverse != 0) {
@@ -1953,7 +1960,7 @@ public class TWService extends Service {
 								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
-								if((mActivity & 0x8f) == 0x03) {
+								if ((mActivity & 0x8f) == 0x03) {
 									break;
 								}
 								BufferedReader br = null;
@@ -1967,14 +1974,14 @@ public class TWService extends Service {
 									startActivity(it);
 								} catch (Exception e) {
 									try {
-										Intent it = new Intent();
-										it.setClassName("com.tw.music", "com.tw.music.MusicActivity");
-										it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-										startActivity(it);
+//										Intent it = new Intent();
+//										it.setClassName("com.tw.music", "com.tw.music.MusicActivity");
+//										it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+//										startActivity(it);
 									} catch (Exception ex) {
 									}
 								} finally {
-									if(br != null) {
+									if (br != null) {
 										br.close();
 										br = null;
 									}
@@ -1983,8 +1990,8 @@ public class TWService extends Service {
 							}
 							case 0x2b:
 								// radar
-								if(isTvd360()) break;//360
-								if(msg.arg1 == 0x01) {
+								if (isTvd360()) break;//360
+								if (msg.arg1 == 0x01) {
 									mHandler.removeMessages(FRV_SHOW);
 									mFRadarView.hide();
 								} else {
@@ -1997,7 +2004,7 @@ public class TWService extends Service {
 								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
-								if((mActivity & 0x8f) == 0x09) {
+								if ((mActivity & 0x8f) == 0x09) {
 									break;
 								}
 								BufferedReader br = null;
@@ -2018,7 +2025,7 @@ public class TWService extends Service {
 									} catch (Exception ex) {
 									}
 								} finally {
-									if(br != null) {
+									if (br != null) {
 										br.close();
 										br = null;
 									}
@@ -2037,7 +2044,7 @@ public class TWService extends Service {
 							}
 							case 0x2e: { //rayan_media
 
-								if(mReverse != 0 || mPasswordPage !=0 || mLockScreen!=0) {
+								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
 
@@ -2063,7 +2070,7 @@ public class TWService extends Service {
 								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
-								if((mActivity & 0x8f) == 0x08) {
+								if ((mActivity & 0x8f) == 0x08) {
 									break;
 								}
 								Intent it = new Intent();
@@ -2088,7 +2095,7 @@ public class TWService extends Service {
 							case 0x37:
 							case 0x38:
 							case 0x39:
-								switch(mSource) {
+								switch (mSource) {
 									case 0x02:
 										mTW.write(REQUEST_DVD, msg.arg2 - 0x30);
 										break;
@@ -2144,7 +2151,7 @@ public class TWService extends Service {
                                 it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                 startActivity(it);*/
 
-								if(mReverse != 0 || mPasswordPage !=0 || mLockScreen!=0) {
+								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
 
@@ -2187,13 +2194,13 @@ public class TWService extends Service {
 								mTW.write(REQUEST_DVD, 0x0b);
 								break;
 							case 0x4c:
-								switch(mSource) {
+								switch (mSource) {
 									case 0x01: {//rayan_radio
 										playBeep();
 										if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 											break;
 										}
-										if((mActivity & 0x8f) == 0x01) {
+										if ((mActivity & 0x8f) == 0x01) {
 											break;
 										}
 										Intent it = new Intent();
@@ -2218,7 +2225,7 @@ public class TWService extends Service {
 								break;
 							case 0x50: //Rayan_link
 								playBeep();
-								if(mReverse != 0 || mPasswordPage !=0 || mLockScreen!=0) {
+								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
 								PackageManager pm = getPackageManager();
@@ -2228,10 +2235,10 @@ public class TWService extends Service {
 										intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 										intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
 										startActivity(intent);
-										sendStatusBarBroadcast(0,-1);
+										sendStatusBarBroadcast(0, -1);
 									}
 								} catch (Exception e) {
-									sendStatusBarBroadcast(1,-1);
+									sendStatusBarBroadcast(1, -1);
 									e.printStackTrace();
 								}
 								// help
@@ -2240,7 +2247,7 @@ public class TWService extends Service {
 								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
-								if((msg.arg1 & 0x0a) != 0x00) {
+								if ((msg.arg1 & 0x0a) != 0x00) {
 									InteractionController.sendKey(KeyEvent.KEYCODE_MENU, 0);
 								} else {
 									//sendBroadcast(new Intent("com.android.internal.policy.statusbar.CMD").putExtra("key", "recent_apps"));
@@ -2259,7 +2266,7 @@ public class TWService extends Service {
 								mActivityManager.getMemoryInfo(mi0);
 								BufferedReader br = null;
 								String packageName2 = null;
-								if(mSource==0x03)
+								if (mSource == 0x03)
 									mTW.write(0x9f00, 0x03, 0, null);
 								killRecentTasks(true);
 								try {
@@ -2267,7 +2274,7 @@ public class TWService extends Service {
 									packageName2 = br.readLine();
 								} catch (Exception e) {
 								} finally {
-									if(br != null) {
+									if (br != null) {
 										br.close();
 										br = null;
 									}
@@ -2280,23 +2287,23 @@ public class TWService extends Service {
 									pckCustomPip = brCustomPip.readLine();
 								} catch (Exception e) {
 								} finally {
-									if(brCustomPip != null) {
+									if (brCustomPip != null) {
 										brCustomPip.close();
 										brCustomPip = null;
 									}
 								}
 
 								List<ActivityManager.RunningAppProcessInfo> appInfos = mActivityManager.getRunningAppProcesses();
-								if(appInfos != null) {
-									for(ActivityManager.RunningAppProcessInfo appInfo : appInfos) {
-										if(appInfo.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE) {
+								if (appInfos != null) {
+									for (ActivityManager.RunningAppProcessInfo appInfo : appInfos) {
+										if (appInfo.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE) {
 											String[] pkgList = appInfo.pkgList;
-											if(pkgList != null) {
-												for(String pkg : pkgList) {
-													if("com.android.launcher".equals(pkg) || TextUtils.equals(pckCustomPip,pkg)) {
+											if (pkgList != null) {
+												for (String pkg : pkgList) {
+													if ("com.android.launcher".equals(pkg) || TextUtils.equals(pckCustomPip, pkg)) {
 														continue;
 													}
-													if(packageName2 == null || !packageName2.equals(pkg)) {
+													if (packageName2 == null || !packageName2.equals(pkg)) {
 														mActivityManager.killBackgroundProcesses(pkg);
 													}
 												}
@@ -2307,11 +2314,11 @@ public class TWService extends Service {
 								final String im = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
 								final String packageName3 = (im != null) ? ComponentName.unflattenFromString(im).getPackageName() : null;
 								final List<PackageInfo> pkgList = getPackageManager().getInstalledPackages(0);
-								if(pkgList != null) for(PackageInfo pkg : pkgList) {
+								if (pkgList != null) for (PackageInfo pkg : pkgList) {
 									try {
 										String packageName = pkg.packageName;
-										if((pkg.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
-											if("com.aispeech.aios".equals(packageName)
+										if ((pkg.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
+											if ("com.aispeech.aios".equals(packageName)
 													|| "com.dofun.aios.voice".equals(packageName)
 													|| "com.dofun.overseasvoice".equals(packageName)
 													|| "com.tw.ac".equals(packageName)
@@ -2348,16 +2355,16 @@ public class TWService extends Service {
 											}
 										} else {
 											//Log.d(TAG, "=killPackages=" + packageName);
-											if("android".equals(packageName)||"android.ext.services".equals(packageName)) {
+											if ("android".equals(packageName) || "android.ext.services".equals(packageName)) {
 												continue;
-											} else if(!lowMem && packageName.startsWith("com.google.android.")) {
-												if("com.google.android.webview".equals(packageName)
+											} else if (!lowMem && packageName.startsWith("com.google.android.")) {
+												if ("com.google.android.webview".equals(packageName)
 														|| "com.google.android.gsf".equals(packageName)
 														|| "com.google.android.gms".equals(packageName)) {
 													continue;
 												}
-											} else if(packageName.startsWith("com.android.")) {
-												if(!("com.android.smspush".equals(packageName)
+											} else if (packageName.startsWith("com.android.")) {
+												if (!("com.android.smspush".equals(packageName)
 														|| "com.android.email".equals(packageName)
 														|| "com.android.exchange".equals(packageName)
 														|| "com.android.mms".equals(packageName)
@@ -2366,8 +2373,8 @@ public class TWService extends Service {
 														|| "com.android.browser".equals(packageName))) {
 													continue;
 												}
-											} else if(packageName.startsWith("com.tw.")) {
-												if("com.tw.service".equals(packageName)
+											} else if (packageName.startsWith("com.tw.")) {
+												if ("com.tw.service".equals(packageName)
 														|| "com.tw.bt".equals(packageName)
 														|| "com.tw.color".equals(packageName)
 														|| "com.tw.dsphelper".equals(packageName)
@@ -2381,7 +2388,7 @@ public class TWService extends Service {
 													continue;
 												}
 											} else {
-												if("com.percherry.roundadas".equals(packageName)
+												if ("com.percherry.roundadas".equals(packageName)
 														|| "com.baony.tw360".equals(packageName)
 														|| "cn.cardoor.zt360".equals(packageName)
 														|| "com.megaview.avm".equals(packageName)
@@ -2404,7 +2411,7 @@ public class TWService extends Service {
 												continue;
 											}
 										}
-										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") ||  packageName.equals("com.hooshafzar.fp"))
+										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp"))
 											continue;
 										Log.d("hamedhamed", "killPackages1=" + packageName);
 										mActivityManager.forceStopPackage(packageName);
@@ -2476,7 +2483,7 @@ public class TWService extends Service {
 							}
 							case 0x59: { //rayan_settings
 
-								if(mReverse != 0 || mPasswordPage !=0 || mLockScreen!=0) {
+								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
 
@@ -2624,7 +2631,7 @@ public class TWService extends Service {
 							case 0x72: { //rayan_lockscreen dvr
 
 								playBeep();
-								if(mReverse != 0 || mPasswordPage !=0) {
+								if (mReverse != 0 || mPasswordPage != 0) {
 									break;
 								}
 
@@ -2688,32 +2695,32 @@ public class TWService extends Service {
 //								);
 
 
-						mLevel = msg.arg1 & 0x7fffffff ;
+						mLevel = msg.arg1 & 0x7fffffff;
 
 						boolean mute = (msg.arg1 & 0x80000000) == 0x80000000;
 						mMax = msg.arg2 & 0x7fffffff;
 						boolean hide = (msg.arg2 & 0x80000000) == 0x80000000;
 
 
-						if(!hide) {
-						if(!hideVolume) {
-							playBeep();
-							if (mute) {
-								postAirChanged(0x0501, 0, 0, null);
-								mVolumePanel.postVolumeChanged(0, mMax);
-								sendVolumeLevelBroadcast(0,true);//rayan_send volume
-							} else {
-								if (mSource == 0) {
+						if (!hide) {
+							if (!hideVolume) {
+								playBeep();
+								if (mute) {
 									postAirChanged(0x0501, 0, 0, null);
-									mVolumePanel.postVolumeChanged(mLevel | 0x80000000, mMax);
-									sendVolumeLevelBroadcast(mLevel,true);//rayan_send volume
+									mVolumePanel.postVolumeChanged(0, mMax);
+									sendVolumeLevelBroadcast(0, true);//rayan_send volume
 								} else {
-									postAirChanged(0x0501, 0, 0, null);
-									mVolumePanel.postVolumeChanged(mLevel, mMax);
-									sendVolumeLevelBroadcast(mLevel,true);//rayan_send volume
+									if (mSource == 0) {
+										postAirChanged(0x0501, 0, 0, null);
+										mVolumePanel.postVolumeChanged(mLevel | 0x80000000, mMax);
+										sendVolumeLevelBroadcast(mLevel, true);//rayan_send volume
+									} else {
+										postAirChanged(0x0501, 0, 0, null);
+										mVolumePanel.postVolumeChanged(mLevel, mMax);
+										sendVolumeLevelBroadcast(mLevel, true);//rayan_send volume
+									}
 								}
 							}
-						}
 						}
 
 						break;
@@ -2833,7 +2840,7 @@ public class TWService extends Service {
 										break;
 									case 0x22:
 									case 0x23:
-										if ((mReverse == 0 || mPasswordPage ==0  || mLockScreen == 0) || mFRadarView.getShow()) {
+										if ((mReverse == 0 || mPasswordPage == 0 || mLockScreen == 0) || mFRadarView.getShow()) {
 											switch (msg.arg1) {
 												case 0x22:
 													mFRadarView.setRRadar(obj[0], obj[1], obj[2], obj[3]);
@@ -2882,7 +2889,7 @@ public class TWService extends Service {
 									case 0x22:
 									case 0x23:
 										if (isTvd360()) break;//360
-										if ((mReverse == 0 || mPasswordPage == 0 ||mLockScreen == 0) || mFRadarView.getShow()) {
+										if ((mReverse == 0 || mPasswordPage == 0 || mLockScreen == 0) || mFRadarView.getShow()) {
 											switch (msg.arg1) {
 												case 0x22:
 													if (TWTW.mModel == 0x11 || TWTW.mModel == 0x16) {
@@ -3057,6 +3064,206 @@ public class TWService extends Service {
 			}
 		}
 	};
+	private final BroadcastReceiver mTimeReceiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			if (intent.getAction().equals(Intent.ACTION_TIME_TICK) || intent.getAction().equals(Intent.ACTION_TIME_CHANGED) || intent.getAction().equals(Intent.ACTION_TIMEZONE_CHANGED)) {
+				if (mTimeClick++ != 0) {
+					Log.e(TAG, "BUGBUG mTimeClick=" + mTimeClick);
+				}
+				Calendar c = Calendar.getInstance();
+				int h = c.get(Calendar.HOUR_OF_DAY);
+				int m = c.get(Calendar.MINUTE);
+				int s = c.get(Calendar.SECOND);
+				boolean is24Hour = DateFormat.is24HourFormat(context);
+				int y = c.get(Calendar.YEAR) - 2000;
+				int mon = c.get(Calendar.MONTH);
+				int d = c.get(Calendar.DAY_OF_MONTH);
+				mTW.write(0x0107, (is24Hour ? 0 : 1) | (h << 8) | (m << 16) | (s << 24), y | (mon << 8) | (d << 16));
+				//changeUiMode();
+			}
+		}
+	};
+
+	private int toV(int v, int m) {
+		return v < m ? v * 11 / m + 1 : 0;
+	}
+	private final Thread setNaviNameThread = new Thread() {
+
+        @Override
+        public void run() {
+            try {
+                BufferedWriter bw = null;
+                try {
+                    bw = new BufferedWriter(new FileWriter("/data/tw/navi_name"));
+                    bw.write(naviPackName);
+                    bw.write('\n');
+					bw.write(naviName);
+                    bw.write('\n');
+                    bw.flush();
+                } catch (Exception e) {
+                    new File("/data/tw/navi_name").delete();
+                } finally {
+					if (bw != null) {
+                        bw.close();
+                        bw = null;
+                    }
+                }
+                FileUtils.setPermissions("/data/tw/navi_name", 0666, -1, -1);
+            } catch (Exception e) {
+            }
+        }
+    };
+	private final String[] mCarServicepackage = {
+			"com.tw.ac",
+			"com.tw.carsettings",
+			"com.tw.fsync",
+			"com.tw.m3cd",
+			"com.tw.onstar",
+			"com.tw.originalcar",
+			"com.tw.rtpms",
+			"com.tw.canuart_track",
+			"com.tw.carapps",
+			"com.tw.car",
+			"com.tw.carinfoservice"
+	};
+	private final String[] mCarService = {
+			"com.tw.ac.AirService",
+			"com.tw.carsettings.CarSettingService",
+			"com.tw.fsync.FSyncService",
+			"com.tw.m3cd.M3CDService",
+			"com.tw.onstar.OnStarService",
+			"com.tw.originalcar.service.OriginalCarService",
+			"com.tw.rtpms.TPMSService",
+			"com.tw.canuart_track.Canuat_TrackService",
+			"com.tw.carapps.CarService",
+			"com.tw.car.CarService",
+			"com.tw.carinfoservice.CarService"
+	};
+	private final BroadcastReceiver mEasyconnReceiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			if (EASYCONN_BROADCAST.equals(intent.getAction())) {
+				String status = intent.getStringExtra("bluetoothName");
+				if (!TextUtils.isEmpty(status)) {
+					mTW.write(0x0301, (1 << 7) | (1 << 6), 0X08);
+				}
+			}
+		}
+	};
+
+	private void toRecorder(boolean is) {
+		if (!isCursorknob()) toMCU("com.tw.recorder_c502", is);
+	}
+	private boolean beepIsAllowed = true;
+
+	private static int checkAndroidVersion() {
+		StringBuilder sb = new StringBuilder();
+		String sdstate = Environment.getExternalStorageState();
+		if ((sdstate != null) && sdstate.equals(Environment.MEDIA_MOUNTED)) {
+			try {
+				FileInputStream input;
+				input = new FileInputStream("/sdcard/.VersionSettings");
+				BufferedReader br = new BufferedReader(new InputStreamReader(
+						input, StandardCharsets.UTF_8));
+				String line = null;
+				while (null != (line = br.readLine())) {
+					sb.append(line);
+				}
+				input.close();
+				br.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+
+		if (!TextUtils.isEmpty(sb.toString())) {
+
+			String[] strings = sb.toString().split("\\+");
+			for (int i = 0; i < strings.length; i++) {
+				String[] tempStrings = strings[i].split("\\=");
+				if (tempStrings.length == 2) {
+					mHashMap.put(tempStrings[0], tempStrings[1]);
+				} else if (tempStrings.length == 1) {
+					mHashMap.put(tempStrings[0], " ");
+				}
+			}
+			if (mHashMap.get("PLATFORMDISPLAYSETTINGS") != null)
+				return Integer.valueOf(mHashMap.get("PLATFORMDISPLAYSETTINGS"));
+			else
+				return 0;
+		} else {
+			return 0;
+		}
+	}
+
+	public static String getTopApplication(Context context) {
+		String packageName = "";
+		ActivityManager manager = ((ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE));
+        List<ActivityManager.RunningAppProcessInfo> pis = manager.getRunningAppProcesses();
+        ActivityManager.RunningAppProcessInfo topAppProcess = pis.get(0);
+		Log.i("getTopApplication", "getTopApplication :" + topAppProcess.processName);
+
+        if (topAppProcess != null && topAppProcess.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
+            packageName = topAppProcess.processName;
+			Log.i("getTopApplication", "packageName :" + packageName);
+        }
+        return packageName;
+
+	}
+
+	public static int getClientID() {
+		if (mTW != null) return mTW.write(0xfff1);
+		return 0;
+	}
+
+	public static String getSystemVersion() {
+		String systemVersion = "";
+		try {
+			String v1 = SystemProperties.get("ro.tw.version");
+			if (v1 != null && v1.length() > 0) {
+				systemVersion = v1;
+			}
+			BufferedReader br = null;
+			try {
+				br = new BufferedReader(new FileReader("/system/etc/version"));
+				String v2 = br.readLine();
+				if (v2 != null && v2.length() > 0) {
+					systemVersion = v2;
+				}
+			} catch (Exception e) {
+			} finally {
+				if (br != null) {
+					br.close();
+					br = null;
+				}
+			}
+		} catch (Exception e) {
+		}
+		if (TextUtils.isEmpty(systemVersion)) {
+			return systemVersion;
+		}
+		int index = systemVersion.lastIndexOf("_") + 1;
+		systemVersion = systemVersion.substring(index);
+		return systemVersion;
+	}
+
+	public static void powerOffDevice(Context context) {
+		PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+		if (powerManager != null) {
+			try {
+				powerManager.shutdown(true, null, false); // Pass null to initiate a reboot without specifying a reason
+			} catch (Exception e) {
+				Log.e(TAG, "Failed to power off device", e);
+			}
+		} else {
+			Log.e(TAG, "Failed to get PowerManager instance");
+		}
+	}
+
+	private void DvrGetProductInfo(int type, int link, int interval) {
+		DvrSendStr("<?xml version=\"1.0\" encoding=\"UTF-8\"?><message><head><version>1.1.1.1</version><id>1015</id></head><body><type>" + type + "</type><link>" + link + "</link><interval>" + interval + "</interval></body></message>");
+	}
 
 	//kaicer add 20190528
 	private boolean ShortCutKeyCheck(int keytype, int keycode) {
@@ -3065,148 +3272,16 @@ public class TWService extends Service {
 		int shortcutkey = Settings.System.getInt(getContentResolver(), "SYSTEM_SHORTCUT360", 0);
 		if (shortcutkey == 0) return false;
 
-		if(((shortcutkey==1)&&(keycode==0x25))//mode
-				||((shortcutkey==2)&&(keycode==0x18))//bt call
-				||((shortcutkey==3)&&(keycode==0x15))//prev
-				||((shortcutkey==4)&&(keycode==0x13))//next
-				||((shortcutkey==5)&&(keycode==0x14))//pp
-		)
-		{
-			return startChange360(1,keytype);
+		if (((shortcutkey == 1) && (keycode == 0x25))//mode
+				|| ((shortcutkey == 2) && (keycode == 0x18))//bt call
+				|| ((shortcutkey == 3) && (keycode == 0x15))//prev
+				|| ((shortcutkey == 4) && (keycode == 0x13))//next
+				|| ((shortcutkey == 5) && (keycode == 0x14))//pp
+		) {
+			return startChange360(1, keytype);
 		}
 
 		return false;
-	}
-
-	private int toV(int v, int m) {
-		return v < m ? v * 11 / m + 1 : 0;
-	}
-
-	private boolean isEffective(int[] arg1,int[]arg2,int arg1max,int arg2max){
-		boolean flag1 = false;
-		boolean flag2 = false;
-		if(arg1 != null) for(int arg : arg1){
-			if(arg > arg1max){
-				flag1 = false;
-			}else{
-				flag1 = true;
-				break;
-			}
-		}
-		if(arg2 != null) for(int arg : arg2){
-			if(arg > arg2max){
-				flag2 = false;
-			}else{
-				flag2 = true;
-				break;
-			}
-		}
-		return ((flag2|flag1) ? true : false);
-	}
-
-	private int toV11(int v) {
-		if(v == 0) {
-			return 1;
-		} else if(v > 0xa5) {
-			return 0;
-		} else {
-			return (v - 1) / 15 + 1;
-		}
-	}
-
-
-
-	private void toAir(boolean is) {
-		// toMCU("com.tw.ac_c8e8.apk", is);
-		if(is){
-			mTW.write(0x9f1a,1,0,"pm unhide com.tw.ac");
-		}else{
-			mTW.write(0x9f1a,1,0,"pm hide com.tw.ac");
-		}
-	}
-
-	private void toColor(boolean is) {
-		// toMCU("com.tw.color_8f2a", is);
-		if(is){
-			mTW.write(0x9f1a,1,0,"pm unhide com.tw.color");
-		}else{
-			mTW.write(0x9f1a,1,0,"pm hide com.tw.color");
-		}
-	}
-
-	private void toRecorder(boolean is) {
-		if (!isCursorknob()) toMCU("com.tw.recorder_c502", is);
-	}
-
-	private void toDVD(boolean is) {
-		// toMCU("com.tw.dvd_8f6e", is);
-		if(is){
-			mTW.write(0x9f1a,1,0,"pm unhide com.tw.dvd");
-		}else{
-			mTW.write(0x9f1a,1,0,"pm hide com.tw.dvd");
-		}
-	}
-
-	private void toiPod(boolean is) {
-		//toMCU("com.tw.ipod_e734", is);
-		if(is){
-			mTW.write(0x9f1a,1,0,"pm unhide com.tw.ipod");
-		}else{
-			mTW.write(0x9f1a,1,0,"pm hide com.tw.ipod");
-		}
-	}
-
-	private void toTV(boolean is) {
-		// toMCU("com.tw.tv_f39c", is);
-		Log.i("xiang","toTV("+is);
-		if(is){
-			mTW.write(0x9f1a,1,0,"pm unhide com.tw.tv");
-		}else{
-			mTW.write(0x9f1a,1,0,"pm hide com.tw.tv");
-		}
-	}
-
-	private void toAUX(boolean is) {
-		Log.i("xiang","toAUX("+is);
-		// toMCU("com.tw.auxin_bf95", is);
-		if(is){
-			mTW.write(0x9f1a,1,0,"pm unhide com.tw.auxin");
-		}else{
-			mTW.write(0x9f1a,1,0,"pm hide com.tw.auxin");
-		}
-	}
-
-	private void toRadio(boolean is) {
-		// toMCU("com.tw.radio_78cc", is);
-		if(is){
-			mTW.write(0x9f1a,1,0,"pm unhide com.tw.radio");
-		}else{
-			mTW.write(0x9f1a,1,0,"pm hide com.tw.radio");
-		}
-	}
-
-	private void toPlay(boolean is) {
-		if(is){
-			mTW.write(0x9f1a,1,0,"pm unhide com.android.vending");
-		}else{
-			mTW.write(0x9f1a,1,0,"pm hide com.android.vending");
-		}
-	}
-
-	private void toMCU(String ln, boolean is) {
-		if(is) {
-			tolnFile(ln);
-		} else {
-			tormFile(ln);
-		}
-	}
-
-	private void tolnFile(String ln) {
-		if(!(new File("/system/priv-app/" + ln + "/" + ln + ".apk")).canRead()) {
-			if((new File("/system/etc/apk/" + ln + ".apk")).canRead()) {
-				lnFile(ln);
-			}
-		}
 	}
 
 	private void lnFile(String ln) {
@@ -3220,15 +3295,185 @@ public class TWService extends Service {
 		mTW.write(0x9f1a, 3, 0, "mount -o ro,remount /");
 	}
 
+	private boolean isEffective(int[] arg1, int[] arg2, int arg1max, int arg2max) {
+		boolean flag1 = false;
+		boolean flag2 = false;
+		if (arg1 != null) for (int arg : arg1) {
+			if (arg > arg1max) {
+				flag1 = false;
+			} else {
+				flag1 = true;
+				break;
+			}
+		}
+		if (arg2 != null) for (int arg : arg2) {
+			if (arg > arg2max) {
+				flag2 = false;
+			} else {
+				flag2 = true;
+				break;
+			}
+		}
+		return (flag2 | flag1);
+	}
+
+	private int toV11(int v) {
+		if (v == 0) {
+			return 1;
+		} else if (v > 0xa5) {
+			return 0;
+		} else {
+			return (v - 1) / 15 + 1;
+		}
+	}
+
+	private void toAir(boolean is) {
+		// toMCU("com.tw.ac_c8e8.apk", is);
+		if (is) {
+			mTW.write(0x9f1a, 1, 0, "pm unhide com.tw.ac");
+		} else {
+			mTW.write(0x9f1a, 1, 0, "pm hide com.tw.ac");
+		}
+	}
+
+	private void toColor(boolean is) {
+		// toMCU("com.tw.color_8f2a", is);
+		if (is) {
+			mTW.write(0x9f1a, 1, 0, "pm unhide com.tw.color");
+		} else {
+			mTW.write(0x9f1a, 1, 0, "pm hide com.tw.color");
+		}
+	}
+
+	private void toDVD(boolean is) {
+		// toMCU("com.tw.dvd_8f6e", is);
+		if (is) {
+			mTW.write(0x9f1a, 1, 0, "pm unhide com.tw.dvd");
+		} else {
+			mTW.write(0x9f1a, 1, 0, "pm hide com.tw.dvd");
+		}
+	}
+
+	private void toiPod(boolean is) {
+		//toMCU("com.tw.ipod_e734", is);
+		if (is) {
+			mTW.write(0x9f1a, 1, 0, "pm unhide com.tw.ipod");
+		} else {
+			mTW.write(0x9f1a, 1, 0, "pm hide com.tw.ipod");
+		}
+	}
+
+	private void toTV(boolean is) {
+		// toMCU("com.tw.tv_f39c", is);
+		Log.i("xiang", "toTV(" + is);
+		if (is) {
+			mTW.write(0x9f1a, 1, 0, "pm unhide com.tw.tv");
+		} else {
+			mTW.write(0x9f1a, 1, 0, "pm hide com.tw.tv");
+		}
+	}
+
+	private void toAUX(boolean is) {
+		Log.i("xiang", "toAUX(" + is);
+		// toMCU("com.tw.auxin_bf95", is);
+		if (is) {
+			mTW.write(0x9f1a, 1, 0, "pm unhide com.tw.auxin");
+		} else {
+			mTW.write(0x9f1a, 1, 0, "pm hide com.tw.auxin");
+		}
+	}
+
+	private void toRadio(boolean is) {
+		// toMCU("com.tw.radio_78cc", is);
+		if (is) {
+			mTW.write(0x9f1a, 1, 0, "pm unhide com.tw.radio");
+		} else {
+			mTW.write(0x9f1a, 1, 0, "pm hide com.tw.radio");
+		}
+	}
+
+	public VolumePanel mVolumePanel;
+	//	private AirPanel mAirPanel;
+	private FRadarView mFRadarView;
+	private ButtonView mButtonView;
+	private DoorView mDoorView;
+	private TAView mTAVIEW;
+
+	private void toPlay(boolean is) {
+		if (is) {
+			mTW.write(0x9f1a, 1, 0, "pm unhide com.android.vending");
+		} else {
+			mTW.write(0x9f1a, 1, 0, "pm hide com.android.vending");
+		}
+	}
+
+	private void toMCU(String ln, boolean is) {
+		if (is) {
+			tolnFile(ln);
+		} else {
+			tormFile(ln);
+		}
+	}
+
+	private void tolnFile(String ln) {
+		if (!(new File("/system/priv-app/" + ln + "/" + ln + ".apk")).canRead()) {
+			if ((new File("/system/etc/apk/" + ln + ".apk")).canRead()) {
+				lnFile(ln);
+			}
+		}
+	}
+
+	@Override
+	public IBinder onBind(Intent arg0) {
+		return null;
+	}
+
+	private ActivityManager mActivityManager = null;
+	private AudioManager mAudioManager = null;
+
+	private OnAudioFocusChangeListener mAFChangeListener = null;
+	private int mAFChange = 0;
+
+	private int mMediaScanCount = 0;
+	private volatile Looper mServiceLooper;
+	private volatile ServiceHandler mServiceHandler;
+
+
+	private final BroadcastReceiver mMediaReceiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			Message msg = mServiceHandler.obtainMessage();
+			msg.obj = intent;
+			mServiceHandler.sendMessage(msg);
+		}
+	};
+
+	private void sendMedia(String action, String path) {
+		Intent it = new Intent(action);
+		it.setData(Uri.parse(path));
+		Message msg = mServiceHandler.obtainMessage();
+		msg.obj = it;
+		mServiceHandler.sendMessage(msg);
+	}
+
+	private static final String DISABLE_AUTO_UPDATE_FILE_NAME = "/t5q-e1a1-x";//如果存在,不执行自动升级
+	private static final String DISABLE_AUTO_IMPORT_FILE_NAME = "/t5q-e1a1-y";//如果存在,不执行自动导入
+	private static final String AUTO_REBOOT_BY_UPDATE_BOOT = "/t5q-e1a1-z";//如果存在,需要先删除这个文件再重启
+	private static final int AUTO_COPY_FILE = 1;
+	private static final int AUTO_UPDATE_SYSTEM = 2;
+	private static final int COPY_FILE_AND_UPDATE_SYSTEM = 3;
+	private static final int AUTO_IMPORT_CFG = 4;
+	private static final int AUTO_REBOOT_DELAY = 5;
+
 	private void tormFile(String ln) {
-		if((new File("/system/priv-app/" + ln + "/" + ln + ".apk")).canRead()) {
+		if ((new File("/system/priv-app/" + ln + "/" + ln + ".apk")).canRead()) {
 			rmFile(ln);
 		}
 	}
 
 	private void rmFile(String ln) {
 		mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
-		if((new File("/system/etc/apk/" + ln + ".apk")).exists()) {
+		if ((new File("/system/etc/apk/" + ln + ".apk")).exists()) {
 			mTW.write(0x9f1a, 1, 0, "rm -r /system/priv-app/" + ln);
 		} else {
 			mTW.write(0x9f1a, 1, 0, "mv /system/priv-app/" + ln + "/" + ln + ".apk /system/etc/apk/" + ln + ".apk");
@@ -3240,7 +3485,7 @@ public class TWService extends Service {
 	}
 
 	private void toBC6(boolean is) {
-		if(is) {
+		if (is) {
 			tolnBC6File();
 		} else {
 			tormBC6File();
@@ -3248,9 +3493,9 @@ public class TWService extends Service {
 	}
 
 	private void tolnBC6File() {
-		if(!(new File("/system/bin/gocsdk")).canRead()) {
+		if (!(new File("/system/bin/gocsdk")).canRead()) {
 			mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
-			if((mConfig & 0x04) == 0x00) {
+			if ((mConfig & 0x04) == 0x00) {
 				mTW.write(0x9f1a, 1, 0, "ln /system/etc/goc/gocsdk6 /system/bin/gocsdk");
 			} else {
 				mTW.write(0x9f1a, 1, 0, "ln /system/etc/goc/gocsdk8 /system/bin/gocsdk");
@@ -3261,24 +3506,51 @@ public class TWService extends Service {
 		}
 	}
 
+	private int mTimeClick = 0;
+	private UiModeManager mUiModeManager;
+
 	private void tormBC6File() {
-		if((new File("/system/bin/gocsdk")).canRead()) {
+		if ((new File("/system/bin/gocsdk")).canRead()) {
 			mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
 			mTW.write(0x9f1a, 1, 0, "rm /system/bin/gocsdk");
 			mTW.write(0x9f1a, 3, 0, "mount -o ro,remount /");
 		}
 	}
 
+	private static final String YZS_MUTE = "com.unisound.unicar.action.mute";
+	private static final String YZS_UNMUTE = "com.unisound.unicar.action.unmute";
+	private static final String YZS_PAUSE = "com.unisound.unicar.action.pause";
+	private static final String YZS_PLAY = "com.unisound.unicar.action.play";
+	private static final String YZS_CLOSE = "com.unisound.unicar.app.action.close";
+	private static final String YZS_ACTION = "com.unisound.unicar.broadcast.action";
+	private static final String YZS_GET_MUTE = "com.unisound.intent.action.GET_MUTE";
+	private static final String YZS_GET_POWER = "com.unisound.intent.action.GET_POWER";
+	private static final String YZS_DO_SLEEP = "com.unisound.intent.action.DO_SLEEP";
+	private static final String YZS_DO_WAKEUP = "com.unisound.intent.action.DO_WAKEUP";
+	private static final String YZS_DO_SHUTDOWN = "com.unisound.intent.action.DO_SHUTDOWN";
+	private static final String YZS_ACC_OFF = "com.unisound.intent.action.ACC_OFF";
+	private static final String YZS_ACC_ON = "com.unisound.intent.action.ACC_ON";
+	private static final String YZS_NET_MSG = "com.unisound.intent.action.NET_MSG";
+	private static final String YZS_NET_WK = "com.unisound.intent.action.NET_WK";
+	private static final String YZS_CHECK_BTSTATUS = "com.unisound.intent.action.CHECK_BTSTATUS";
+	private static final String YZS_USB_TETHER = "com.unisound.intent.action.USB_TETHER";
+	private static final String YZS_KILL_ALLROUND = "com.unisound.unicar.kill.allround";
+	private static final String YZS_ZJ_CARPLAY = "com.zjinnova.zlink";
+	private static final String YZS_SD_CARPLAY = "com.suding.speedplay";
+	private static final String YZS_UPDATE_ACTION = "com.unisound.unicar.update.action";
+
+	private boolean isSpeechMute = false;
+
 	private void setBL(String bl) {
-		PowerManager.WakeLock wl = ((PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, bl);
+		PowerManager.WakeLock wl = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK, bl);
 		wl.acquire();
 		wl.release();
 	}
 
 	private void sleep(int source, boolean poweroff) {
-		switch(source) {
+		switch (source) {
 			case 0x02:
-				if(mSR == 0) {
+				if (mSR == 0) {
 					mTW.write(REQUEST_DVD, 0x81);
 				}
 				mTW.write(REQUEST_DVD, 0x3d);
@@ -3296,19 +3568,16 @@ public class TWService extends Service {
 				mTW.write(0x9e09, 6);
 				break;
 		}
-		if(!poweroff)
+		if (!poweroff)
 			mTW.write(REQUEST_BT, 2, 0);
 		mTW.write(REQUEST_BT, 0);
 		generateTextViews("sleep method called source " + source + " power " + poweroff);
 
 //		startTime = System.currentTimeMillis();
 		sendBroadcast(new Intent(YZS_ACC_OFF));
-		SHOW_BOOT_ANIMATION = false ;
-		Log.i("HAMEDHAMEDHAMED","YZS_ACC_OFF");
-		Log.i("HAMEDHAMEDHAMED","Top app : "+getTopApplication(this));
-
-
-
+		SHOW_BOOT_ANIMATION = false;
+		Log.i("HAMEDHAMEDHAMED", "YZS_ACC_OFF");
+		Log.i("HAMEDHAMEDHAMED", "Top app : " + getTopApplication(this));
 
 
 //		showLogoService();
@@ -3317,10 +3586,10 @@ public class TWService extends Service {
 		isStartPengHuiapk = true;
 		isStartPengHuiapk2 = true;
 
-		mTW.write(0x9e00, 0x80|source);
+		mTW.write(0x9e00, 0x80 | source);
 		///*
-		if((getSystemVersion().equals("VGVU70")&&(mSR != 0)&&!poweroff)
-				||((mSR==0)&&poweroff)
+		if ((getSystemVersion().equals("VGVU70") && (mSR != 0) && !poweroff)
+				|| ((mSR == 0) && poweroff)
 		) {
 			try {
 				Intent it = new Intent(TWService.this, SRActivity.class);
@@ -3331,7 +3600,7 @@ public class TWService extends Service {
 		}//*/
 		/**********added by ph for carplay && AA ***************/
 		Intent intent = new Intent("com.zjinnova.zlink");
-		intent.putExtra("command","ACTION_EXIT");
+		intent.putExtra("command", "ACTION_EXIT");
 		sendBroadcast(intent);
 		Log.d(TAG, "Z-LINK ACTION_EXIT");
 
@@ -3339,7 +3608,7 @@ public class TWService extends Service {
 	}
 
 	private void resume(int source, boolean poweroff) {
-		if(mSR != 0) {
+		if (mSR != 0) {
 			return;
 		}
 
@@ -3348,21 +3617,19 @@ public class TWService extends Service {
 
 		/**********added by ph for carplay && AA ***************/
 		Intent intent = new Intent("com.zjinnova.zlink");
-		intent.putExtra("command","ACTION_ENTER");
+		intent.putExtra("command", "ACTION_ENTER");
 		sendBroadcast(intent);
 		Log.d(TAG, "Z-LINK ACTION_ENTER");
 		mTW.write(REQUEST_BT, 1);
 
 
-
 		sendBroadcast(new Intent(YZS_ACC_ON));
-		Log.i("HAMEDHAMEDHAMED","YZS_ACC_ON");
-
+		Log.i("HAMEDHAMEDHAMED", "YZS_ACC_ON");
 
 
 		//sendBroadcastAsUser(new Intent(YZS_ACC_ON), UserHandle.ALL);
 		try {
-			startServiceAPK("com.dofun.carsetting","com.dofun.carsetting.config.ConfigService");
+			startServiceAPK("com.dofun.carsetting", "com.dofun.carsetting.config.ConfigService");
 			delayedStartArcService();
 			/**txz service*/
 			Intent txzit = new Intent("com.txznet.smartadapter.service.TXZService");
@@ -3378,7 +3645,7 @@ public class TWService extends Service {
 			return;
 		}
 		oem = mTW.write(0xfff1);
-		if(oem == 0x0023){
+		if (oem == 0x0023) {
 //    		mHandler.removeMessages(START_PENGHUIAPK);
 //    		mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK, 500);
 //    		mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK, 800);
@@ -3398,22 +3665,22 @@ public class TWService extends Service {
 			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK2_1, 800);
 			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK2_1, 1300);
 			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK2_1, 8000);
-			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK2_1, 10*1000);
-			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK2_1, 30*1000);
+			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK2_1, 10 * 1000);
+			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK2_1, 30 * 1000);
 			mHandler.removeMessages(START_PENGHUIAPK3);
 			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK3, 500);
 			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK3, 800);
 			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK3, 1300);
 			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK3, 8000);
-			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK3, 10*1000);
-			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK3, 30*1000);
+			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK3, 10 * 1000);
+			mHandler.sendEmptyMessageDelayed(START_PENGHUIAPK3, 30 * 1000);
 		}
-		if(mStartTA == 3) {
+		if (mStartTA == 3) {
 			mHandler.sendEmptyMessageDelayed(START_TA, 1000);
-		} else if((isStart360&&(mSource>0))
-				||(!isTvd360())//not 360
-				||(isnotAutostart360())//360 not auto start
-		){
+		} else if ((isStart360 && (mSource > 0))
+				|| (!isTvd360())//not 360
+				|| (isnotAutostart360())//360 not auto start
+		) {
 
 
 //			runByPackage(packageName);
@@ -3463,31 +3730,29 @@ public class TWService extends Service {
 //					break;
 //			}
 
-			if(mStartTA == 2) {
+			if (mStartTA == 2) {
 				mHandler.sendEmptyMessageDelayed(START_TA, 3000);
 			}
-		}else if(isAutostart360())
-		{
-			switch(source) {
+		} else if (isAutostart360()) {
+			switch (source) {
 				case 0x01:
-					mTW.write(0x0301, (1<<7) | (1<<6), 0x01);
+					mTW.write(0x0301, (1 << 7) | (1 << 6), 0x01);
 					break;
 			}
 		}
 
-		if(source != 0) {
+		if (source != 0) {
 			requestAudioFocus();
 		}
-		if((!isTvd360())//not 360
-				||(isnotAutostart360())//360 not auto start
-		)
-		{
+		if ((!isTvd360())//not 360
+				|| (isnotAutostart360())//360 not auto start
+		) {
 			isStartRecorder = Settings.System.getInt(getContentResolver(), "SYSTEM_RECORDER", 0) == 1;
 			isStartNavi = Settings.System.getInt(getContentResolver(), "SYSTEM_NAVI2", 0) != 0;
-			if(isStartNavi) {
+			if (isStartNavi) {
 				mHandler.removeMessages(START_NAVI);
 				mHandler.sendEmptyMessageDelayed(START_NAVI, 5000);
-			} else if(isStartRecorder) {
+			} else if (isStartRecorder) {
 				mHandler.removeMessages(START_RECORDER);
 				mHandler.sendEmptyMessageDelayed(START_RECORDER, 5000);
 			}
@@ -3498,11 +3763,188 @@ public class TWService extends Service {
 			mHandler.sendEmptyMessageDelayed(START_QZSCONNECT2, 3000);
 		}
 
-	}
+	}	private final BroadcastReceiver mYzsReceiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			if (intent.getAction().equals(YZS_MUTE)) {
+				Log.d(TAG, "onReceive:YZS_MUTE");
+				transientMuteMusic(true);
+			} else if (intent.getAction().equals(YZS_UNMUTE)) {
+				Log.d(TAG, "onReceive:YZS_UNMUTE");
+				transientMuteMusic(false);
+			} else if (intent.getAction().equals(YZS_PAUSE)) {
+				AFChange(true);
+				InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE, 0);
+			} else if (intent.getAction().equals(YZS_PLAY)) {
+				AFChange(false);
+				InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PLAY, 0);
+			} else if (intent.getAction().equals(YZS_CLOSE)) {
+				killRecentTasks(intent.getStringExtra("packageName"), true);
+				//mActivityManager.forceStopPackage(intent.getStringExtra("packageName"));
+			} else if (intent.getAction().equals(YZS_ACTION)) {
+				try {
+					String type = intent.getStringExtra("type");
+					if (type.equals("fm")) {
+						if (mSource != 0x01) mTW.write(0x8201, 0x01, 0x21);
+						final int freq = (int) (Float.parseFloat(intent.getStringExtra("freq")) * 100.0F) & 0xffff;
+						mHandler.postDelayed(new Runnable() {
+							@Override
+							public void run() {
+								mTW.write(0x0402, 0x80, freq);
+							}
+						}, 1000);
+					} else if (type.equals("am")) {
+						if (mSource != 0x01) mTW.write(0x8201, 0x01, 0x21);
+						String freq = intent.getStringExtra("freq");
+						mTW.write(0x0402, 0x82, Integer.parseInt(freq) & 0xffff);
+					} else if (type.equals("volumeup")) {
+						mTW.write(0x0201, 0x01, 0x01);
+						mTW.write(0x0201, 0x01, 0x01);
+						mTW.write(0x0201, 0x01, 0x01);
+					} else if (type.equals("volumedown")) {
+						mTW.write(0x0201, 0x01, 0x02);
+						mTW.write(0x0201, 0x01, 0x02);
+						mTW.write(0x0201, 0x01, 0x02);
+					} else if (type.equals("next")) {
+						mTW.write(0x8201, 0x01, 0x13);
+					} else if (type.equals("pp")) {
+						mTW.write(0x8201, 0x01, 0x14);
+					} else if (type.equals("prev")) {
+						mTW.write(0x8201, 0x01, 0x15);
+					} else if (type.equals("ffwd")) {
+						mTW.write(0x8201, 0x01, 0x16);
+					} else if (type.equals("rew")) {
+						mTW.write(0x8201, 0x01, 0x17);
+					} else if (type.equals("home")) {
+						mTW.write(0x8201, 0x01, 0x10);
+					} else if (type.equals("back")) {
+						mTW.write(0x8201, 0x01, 0x12);
+					}
+				} catch (Exception e) {
+				}
+			} else if (intent.getAction().equals(YZS_GET_MUTE)) {
+				try {
+					sendBroadcast(new Intent(((mCall == 0) && ((mReverse == 0) || (reverseMute == 0)))
+							? "com.unisound.intent.action.DO_UNMUTE" : "com.unisound.intent.action.DO_MUTE")
+							.putExtra("call", mCall)
+							.putExtra("reverse", mReverse));
+				} catch (Exception e) {
+				}
+			} else if (intent.getAction().equals(YZS_GET_POWER)) {
+				sendBroadcast(new Intent((mSR == 0x02) ? YZS_DO_SLEEP : YZS_DO_WAKEUP));
+				sendBroadcast(new Intent((mSR == 0x00) ? YZS_ACC_ON : YZS_ACC_OFF));
+				if ((mSR == 0x02)) {
+//					sendBootAnimBlankPageBroadcast();
+				}
+                generateTextViews("YZS_GET_POWER ");
+				if (mSR != 0x00)
+					setBL("bl_off");
+			} else if (intent.getAction().equals(YZS_NET_MSG)) {
+				try {
+					int arg1 = intent.getIntExtra("arg1", 0);
+					if (arg1 > 0 && net_arg1 == arg1) {
+						mHandler.removeMessages(NET_MSG_TIMEOUT);
+						mHandler.sendEmptyMessage(NET_MSG_TIMEOUT);
+						net_arg1 = 0;
+					}
+				} catch (Exception e) {
+				}
+			} else if (intent.getAction().equals(YZS_KILL_ALLROUND)) {
+				kill360();
+
+				if (!getNaviName(""))
+					mActivityManager.forceStopPackage(naviPackName);
+			} else if (intent.getAction().equals(YZS_ZJ_CARPLAY) || intent.getAction().equals(YZS_SD_CARPLAY)) {
+				String status = intent.getStringExtra("status");
+				String phoneMode = intent.getStringExtra("phoneMode");
+				String phoneType = intent.getStringExtra("phoneType");
+				if (mTW == null) return;
+				if (status == null) return;
+				Log.d(TAG, "status:" + status + " phoneMode:" + phoneMode + " phoneType:" + phoneType);
+				if (status.equals("PHONE_CALL_ON")) {
+					if (((phoneMode != null) && phoneMode.equals("ios_carplay"))
+							|| ((phoneType != null) && phoneType.equals("ios_carplay"))
+							|| ((phoneMode != null) && phoneMode.equals("carplay_wired"))
+							|| ((phoneMode != null) && phoneMode.equals("carplay_wireless"))
+							|| ((phoneMode != null) && phoneMode.equals("auto_wired"))
+							|| ((phoneMode != null) && phoneMode.equals("auto_wireless"))
+					) {
+						carplayPhoneCall = true;
+						mHandler.removeMessages(UNMUTE_MUSIC);
+						mHandler.postDelayed(new Runnable() {
+							@Override
+							public void run() {
+								if (carplayPhoneCall) {
+									if (isGTBT) {
+										muteSpeech(true);
+									} else {
+										mTW.write(0x0302, 1);
+									}
+								}
+							}
+						}, 1000);
+						//mTW.write(0x0302, 1);
+					}
+				} else if (status.equals("PHONE_CALL_OFF")) {
+					if (((phoneMode != null) && phoneMode.equals("ios_carplay"))
+							|| ((phoneType != null) && phoneType.equals("ios_carplay"))
+							|| ((phoneMode != null) && phoneMode.equals("carplay_wired"))
+							|| ((phoneMode != null) && phoneMode.equals("carplay_wireless"))
+							|| ((phoneMode != null) && phoneMode.equals("auto_wired"))
+							|| ((phoneMode != null) && phoneMode.equals("auto_wireless"))
+					) {
+						carplayPhoneCall = false;
+						if (isGTBT) {
+							muteSpeech(false);
+						} else {
+							mTW.write(0x0302, 0);
+						}
+					}
+				} else if (carplayConnected && carplayMirrorConnected && status.equals("MAIN_PAGE_SHOW")) {
+					if (mSource != 0x08) {
+						mActivity = 0x08;
+						carplayMirrorChangeSource = true;
+						mTW.write(0x0301, (1 << 7) | (1 << 6), 0x08);
+					}
+				} else if (status.equals("CONNECTED")) {
+					carplayConnected = true;
+					if (((phoneMode != null) && phoneMode.equals("android_mirror_wired"))
+							|| ((phoneMode != null) && phoneMode.equals("android_mirror_wireless"))
+							|| ((phoneMode != null) && phoneMode.equals("airplay_wired"))
+					) {
+						carplayMirrorConnected = true;
+						if (mSource != 0x08) {
+							mActivity = 0x08;
+							carplayMirrorChangeSource = true;
+							mTW.write(0x0301, (1 << 7) | (1 << 6), 0x08);
+						}
+					}
+				} else if (status.equals("DISCONNECT")) {
+					if (carplayPhoneCall) {
+						carplayPhoneCall = false;
+						mTW.write(0x0302, 0);
+					}
+					carplayConnected = false;
+					carplayMirrorConnected = false;
+				} else if (status.equals("ALT_AUDIO_START")) {
+					muteSpeech(true);
+				} else if (status.equals("ALT_AUDIO_STOP")) {
+					muteSpeech(false);
+				}
+			} else if (intent.getAction().equals(YZS_UPDATE_ACTION)) {
+				String apkpath = intent.getStringExtra("apk");
+				if ((apkpath != null) && (mTW != null)) {
+					mTW.write(0x9f1a, 1, 0, "/system/bin/pm install " + apkpath);
+				}
+			}
+		}
+	};
+
+	boolean Disconnected_due_to_carplay_connection = false;
 
 	private void runByPackage(String pkg) {
 		Intent intent0 = new Intent();
-		if (mReverse == 0 && mPasswordPage == 0 ) {
+		if (mReverse == 0 && mPasswordPage == 0) {
 
 //			if (intent0 != null) {
 //				intent0.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -3532,899 +3974,58 @@ public class TWService extends Service {
 		}
 	}
 
-	public VolumePanel mVolumePanel;
-	//	private AirPanel mAirPanel;
-	private FRadarView mFRadarView;
-	private ButtonView mButtonView;
-	private DoorView mDoorView;
-	private TAView mTAVIEW;
-
-	private class FRadarView {
-		private WindowManager mWindowManager;
-		private LayoutParams mLayoutParams;
-		private View mView;
-		private RadarView mRV;
-		private boolean isShow = false;
-		private boolean isManualClose = false;
-
-		public FRadarView() {
-			mView = ((LayoutInflater)getSystemService(LAYOUT_INFLATER_SERVICE)).inflate(R.layout.radar, null);
-			mRV = (RadarView)mView.findViewById(R.id.radar_rv);
-			((ImageView)mView.findViewById(R.id.radar_back)).setOnClickListener(new OnClickListener() {
-				@Override
-				public void onClick(View v) {
-					if(TWTW.mModel == 0x10 || TWTW.mModel == 0x12 || TWTW.mModel == 0x13) {
-						mTW.ssWrite(0xc6, 0x01, 0x00);
-					} else {
-						mTW.write(0x0507, 0x00);
-					}
-					isManualClose = true;
-					hide();
-				}
-			});
-			((ImageView)mView.findViewById(R.id.radar_voice)).setOnClickListener(new OnClickListener() {
-				@Override
-				public void onClick(View v) {
-					if(TWTW.mModel == 0x10 || TWTW.mModel == 0x12 || TWTW.mModel == 0x13) {
-						mTW.ssWrite(0xc6, 0x00, (mRadarVoice == 1) ? 0x00 : 0x01);
-					} else if(TWTW.mModel == 0x11 || TWTW.mModel == 0x16) {
-						mTW.ssWrite(0xc6, 0xab, (mRadarVoice == 1) ? 0x00 : 0x01);
-					}
-				}
-			});
-			mRV.setR(-15, 10, 2);
-			mRV.setPercent(70);
-			mRV.setAngle(240, -30);
-
-			mWindowManager = (WindowManager)getSystemService(WINDOW_SERVICE);
-			mLayoutParams = new LayoutParams(668, 400, 0, 0,
-					LayoutParams.TYPE_PHONE,
-					LayoutParams.FLAG_NOT_TOUCH_MODAL,
-					PixelFormat.RGBA_8888);
-		}
-
-		public void setVoice(int level) {
-			((ImageView)mView.findViewById(R.id.radar_voice)).getDrawable().setLevel(level);
-		}
-
-		public void setVoiceVisibility(int visibility) {
-			mView.findViewById(R.id.radar_voice).setVisibility(visibility);
-		}
-
-		public void setFRadar(int l, int cl, int cr, int r) {
-			mRV.setFRadar(l, cl, cr, r);
-			mRV.invalidate();
-		}
-
-		public void setRRadar(int l, int cl, int cr, int r) {
-			mRV.setRRadar(l, cl, cr, r);
-			mRV.invalidate();
-		}
-
-		public void show() {
-			boolean isFRadar = Settings.System.getInt(getContentResolver(), "SYSTEM_FRADAR", 0) != 0
-					|| Settings.System.getInt(getContentResolver(), "SYSTEM_FRONT_FRADAR", 0) != 0;
-			if(!isFRadar && !isShow && !isManualClose) {
-				isShow = true;
-				mWindowManager.addView(mView, mLayoutParams);
-			}
-		}
-
-		public void hide() {
-			if(isShow) {
-				mWindowManager.removeView(mView);
-				isShow = false;
-			}
-		}
-
-		public boolean getShow() {
-			return isShow;
-		}
-
-		public void setRefresh() {
-			isManualClose = false;
-		}
-	}
-
-	private class ButtonView {
-		private WindowManager mWindowManager;
-		private LayoutParams mLayoutParams;
-		private View mView;
-		private boolean isShow = false;
-
-		public ButtonView() {
-			mView = ((LayoutInflater)getSystemService(LAYOUT_INFLATER_SERVICE)).inflate(R.layout.button, null);
-			((ImageView)mView.findViewById(R.id.button_home)).setOnClickListener(new OnClickListener() {
-				@Override
-				public void onClick(View v) {
-					hide();
-					mTW.write(0x8201, 0x01, 0x10);
-				}
-			});
-			((ImageView)mView.findViewById(R.id.button_menu)).setOnClickListener(new OnClickListener() {
-				@Override
-				public void onClick(View v) {
-					hide();
-					mTW.write(0x8201, 0x01, 0x51);
-				}
-			});
-			((ImageView)mView.findViewById(R.id.button_menu)).setOnLongClickListener(new OnLongClickListener() {
-				@Override
-				public boolean onLongClick(View v) {
-					hide();
-					mTW.write(0x8201, 0x02, 0x51);
-					return true;
-				}
-			});
-			((ImageView)mView.findViewById(R.id.button_back)).setOnClickListener(new OnClickListener() {
-				@Override
-				public void onClick(View v) {
-					mTW.write(0x8201, 0x01, 0x12);
-					mHandler.removeMessages(BV_HIDE);
-					mHandler.sendEmptyMessageDelayed(BV_HIDE, 3000);
-				}
-			});
-			mWindowManager = (WindowManager)getSystemService(WINDOW_SERVICE);
-			mLayoutParams = new LayoutParams(142, 360, 0, 15,
-					LayoutParams.TYPE_PHONE,
-					LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE,
-					PixelFormat.RGBA_8888);
-			mLayoutParams.gravity = Gravity.LEFT | Gravity.TOP;
-		}
-
-		public void show() {
-			if(!isShow) {
-				isShow = true;
-				mWindowManager.addView(mView, mLayoutParams);
-			}
-		}
-
-		public void hide() {
-			if(isShow) {
-				mWindowManager.removeView(mView);
-				isShow = false;
-			}
-		}
-	}
-
-	private class DoorView {
-		private WindowManager mWindowManager;
-		private LayoutParams mLayoutParams;
-		private View mView;
-		private boolean isShow = false;
-		private int mDoor = 0;
-		private boolean cF = false, cB = false, cL = false, cR = false;
-
-		public DoorView() {
-			mView = ((LayoutInflater)getSystemService(LAYOUT_INFLATER_SERVICE)).inflate(R.layout.door, null);
-			mView.setOnClickListener(new OnClickListener() {
-				@Override
-				public void onClick(View v) {
-					hide();
-				}
-			});
-			mWindowManager = (WindowManager)getSystemService(WINDOW_SERVICE);
-			mLayoutParams = new LayoutParams(316, 316, 0, 0,
-					LayoutParams.TYPE_PHONE,
-					LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE,
-					PixelFormat.RGBA_8888);
-		}
-
-		private void showDoor() {
-			if(Settings.System.getInt(getApplicationContext().getContentResolver(), "LEFT_RIGHT_SEAT", 0)==0){
-				if((mDoor & 0x01) == 0x01) {
-					mView.findViewById(R.id.door_fl).setVisibility(View.VISIBLE);
-				} else {
-					mView.findViewById(R.id.door_fl).setVisibility(View.GONE);
-				}
-				if((mDoor & 0x02) == 0x02) {
-					mView.findViewById(R.id.door_fr).setVisibility(View.VISIBLE);
-				} else {
-					mView.findViewById(R.id.door_fr).setVisibility(View.GONE);
-				}
-			}else{
-				if((mDoor & 0x01) == 0x01) {
-					mView.findViewById(R.id.door_fr).setVisibility(View.VISIBLE);
-				} else {
-					mView.findViewById(R.id.door_fr).setVisibility(View.GONE);
-				}
-				if((mDoor & 0x02) == 0x02) {
-					mView.findViewById(R.id.door_fl).setVisibility(View.VISIBLE);
-				} else {
-					mView.findViewById(R.id.door_fl).setVisibility(View.GONE);
-				}
-			}
-			if((mDoor & 0x04) == 0x04) {
-				mView.findViewById(R.id.door_bl).setVisibility(View.VISIBLE);
-			} else {
-				mView.findViewById(R.id.door_bl).setVisibility(View.GONE);
-			}
-			if((mDoor & 0x08) == 0x08) {
-				mView.findViewById(R.id.door_br).setVisibility(View.VISIBLE);
-			} else {
-				mView.findViewById(R.id.door_br).setVisibility(View.GONE);
-			}
-			((ImageView)mView.findViewById(R.id.door_b)).getDrawable().setLevel((mDoor>>4) & 0x03);
-			show();
-		}
-
-		private void setDoor(boolean fl, boolean fr, boolean bl, boolean br, boolean b, boolean f) {
-			int config = Settings.System.getInt(getContentResolver(), "SYSTEM_DOOR", 0);
-			if((config & 0x01) == 0x01) cF = true;
-			if((config & 0x02) == 0x02) cB = true;
-			if((config & 0x04) == 0x04) cL = true;
-			if((config & 0x08) == 0x08) cR = true;
-			if(cF) {
-				boolean t = fl;
-				fl = fr;
-				fr = t;
-			}
-			if(cB) {
-				boolean t = bl;
-				bl = br;
-				br = t;
-			}
-			if(cL) {
-				boolean t = fl;
-				fl = bl;
-				bl = t;
-			}
-			if(cR) {
-				boolean t = fr;
-				fr = br;
-				br = t;
-			}
-			int door = 0;
-			if(fl) door |= 0x01;
-			if(fr) door |= 0x02;
-			if(bl) door |= 0x04;
-			if(br) door |= 0x08;
-			if(b) door |= 0x10;
-			if(f) door |= 0x20;
-			if(mDoor != door) {
-				mDoor = door;
-				if(door == 0) {
-					if(TWTW.mCType == 1) {
-						hide();
-					} else if(TWTW.mCType == 2) {
-						mHandler.removeMessages(DOOR_HIDE);
-						mHandler.sendEmptyMessageDelayed(DOOR_HIDE, 1000);
-					} else {
-						hide();
-					}
-				} else {
-					if(TWTW.mCType == 1) {
-						showDoor();
-					} else if(TWTW.mCType == 2) {
-						mHandler.removeMessages(DOOR_HIDE);
-						showDoor();
-					} else {
-						showDoor();
-					}
-				}
-			}
-		}
-
-		public void setDoor1(int door) {
-			boolean fl = false, fr = false, bl = false, br = false, b = false, f = false;
-			if((door & 0x80) == 0x80) fl = true;
-			if((door & 0x40) == 0x40) fr = true;
-			if((door & 0x20) == 0x20) bl = true;
-			if((door & 0x10) == 0x10) br = true;
-			if((door & 0x08) == 0x08) b = true;
-			if((door & 0x04) == 0x04) f = true;
-			setDoor(fl, fr, bl, br, b, f);
-		}
-
-		public void setDoor2(int door) {
-			boolean fl = false, fr = false, bl = false, br = false, b = false, f = false;
-			if((door & 0x80) == 0x80) fr = true;
-			if((door & 0x40) == 0x40) fl = true;
-			if((door & 0x20) == 0x20) br = true;
-			if((door & 0x10) == 0x10) bl = true;
-			if((door & 0x08) == 0x08) b = true;
-			if((door & 0x04) == 0x04) f = true;
-			setDoor(fl, fr, bl, br, b, f);
-		}
-
-		public void setDoor3(int door) {
-			boolean fl = false, fr = false, bl = false, br = false, b = false, f = false;
-			if((door & 0x01) == 0x01) fl = true;
-			if((door & 0x02) == 0x02) fr = true;
-			if((door & 0x04) == 0x04) bl = true;
-			if((door & 0x08) == 0x08) br = true;
-			if((door & 0x10) == 0x10) b = true;
-			if((door & 0x20) == 0x20) f = true;
-			setDoor(fl, fr, bl, br, b, f);
-		}
-
-		public void setDoor4(int door) {
-			boolean fl = false, fr = false, bl = false, br = false, b = false, f = false;
-			if((door & 0x80) == 0x80) fr = true;
-			if((door & 0x40) == 0x40) fl = true;
-			if((door & 0x20) == 0x20) br = true;
-			if((door & 0x10) == 0x10) bl = true;
-			if((door & 0x08) == 0x08) b = true;
-			if(!fl && ((door & 0x01) == 0x01)) fl = true;
-			if(!fr && !br && !bl && ((door & 0x02) == 0x02)) fr = true;
-			setDoor(fl, fr, bl, br, b, f);
-		}
-
-		private void show() {
-			isDoor = Settings.System.getInt(getContentResolver(), "SYSTEM_DOOR2", 0) == 0;
-			if(isDoor && !isShow && !isZt360) {
-				isShow = true;
-				mWindowManager.addView(mView, mLayoutParams);
-			}
-		}
-
-		private void hide() {
-			if(isShow) {
-				mWindowManager.removeView(mView);
-				isShow = false;
-			}
-		}
-	}
-
-	@Override
-	public IBinder onBind(Intent arg0) {
-		return null;
-	}
-
-	private ActivityManager mActivityManager = null;
-	private AudioManager mAudioManager = null;
-
-	private OnAudioFocusChangeListener mAFChangeListener = null;
-	private int mAFChange = 0;
-
-	private int mMediaScanCount = 0;
-	private volatile Looper mServiceLooper;
-	private volatile ServiceHandler mServiceHandler;
-
-
-	private BroadcastReceiver mMediaReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {
-			Message msg = mServiceHandler.obtainMessage();
-			msg.obj = intent;
-			mServiceHandler.sendMessage(msg);
-		}
-	};
-
-	private void sendMedia(String action, String path) {
-		Intent it = new Intent(action);
-		it.setData(Uri.parse(path));
-		Message msg = mServiceHandler.obtainMessage();
-		msg.obj = it;
-		mServiceHandler.sendMessage(msg);
-	}
-	private static final String DISABLE_AUTO_UPDATE_FILE_NAME = "/t5q-e1a1-x";//如果存在,不执行自动升级
-	private static final String DISABLE_AUTO_IMPORT_FILE_NAME = "/t5q-e1a1-y";//如果存在,不执行自动导入
-	private static final String AUTO_REBOOT_BY_UPDATE_BOOT = "/t5q-e1a1-z";//如果存在,需要先删除这个文件再重启
-	private static final int AUTO_COPY_FILE = 1;
-	private static final int AUTO_UPDATE_SYSTEM = 2;
-	private static final int COPY_FILE_AND_UPDATE_SYSTEM = 3;
-	private static final int AUTO_IMPORT_CFG = 4;
-	private static final int AUTO_REBOOT_DELAY = 5;
-	private final class ServiceHandler extends Handler {
-		public ServiceHandler(Looper looper) {
-			super(looper);
-		}
-
-		@Override
-		public void handleMessage(Message msg) {
-
-			Log.i("CHECKALLMESSAGES","msg.what = "+msg.what+" - "+"msg.arg1 = "+msg.arg1+" - "+"msg.arg2 = "+msg.arg2);
-
-			Intent intent = (Intent)msg.obj;
-			if (intent.getAction().equals(Intent.ACTION_MEDIA_UNMOUNTED)) {
-				String path = intent.getData().getPath();
-				if(path.equals("/mnt/sdcard")) {
-					mTW.write(0x9e1f, 3, 0);
-				} else if(path.startsWith("/storage/extsd")) {
-					mTW.write(0x9e1f, 1, 0, path.substring(9));
-				} else if(path.startsWith("/storage/usb")) {
-					mTW.write(0x9e1f, 2, 0, path.substring(9));
-				}
-			} else if (intent.getAction().equals(Intent.ACTION_MEDIA_MOUNTED)) {
-				String path = intent.getData().getPath();
-				if(msg.what < 0 || new File(path).canRead()) {
-					if(path.equals("/mnt/sdcard")) {
-						path += "/iNand";
-						new File(path).mkdir();
-					} else if(path.startsWith("/storage/usb") || path.startsWith("/storage/extsd")) {
-						Log.e(TAG,"ACTION_MEDIA_MOUNTED:" + path);
-						//carplay update
-						File sdCarplaySvcFile = new File(path + "/CPbox/sdCarplaySvc");
-						if(sdCarplaySvcFile.exists()){
-							mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
-							mTW.write(0x9f1a, 3, 0, "cp "+ path + "/CPbox/sdCarplaySvc /system/bin/");
-							mTW.write(0x9f1a, 1, 0, "chown root.root /system/bin/sdCarplaySvc");
-							mTW.write(0x9f1a, 3, 0, "chmod 755 "+ "/system/bin/sdCarplaySvc");
-							mTW.write(0x9f1a, 3, 0, "sync");
-							mTW.write(0x9f1a, 3, 0, "cp " + path + "/CPbox/sdCarplaySvc  "+ path + "/CPbox/sdCarplaySvc_updatecomplete");
-							try {
-								Intent it = buildFactorySettingIntent(AUTO_REBOOT_DELAY, path);
-								startActivity(it);
-							} catch (Exception e) {
-								Log.e(TAG,"ACTION_MEDIA_MOUNTED:" + e.getMessage());
-							}
-						}else{
-							try {
-								File disableAutoUpdateFile = new File(path + DISABLE_AUTO_UPDATE_FILE_NAME);
-								File disableAutoImportFile = new File(path + DISABLE_AUTO_IMPORT_FILE_NAME);
-								File autoRebootByUpdateBoot = new File(path + AUTO_REBOOT_BY_UPDATE_BOOT);
-
-								Log.d(TAG, "path:disableAutoUpdateFile:"+disableAutoUpdateFile.getAbsolutePath()+" exists:"+disableAutoUpdateFile.exists());
-								Log.d(TAG, "path:disableAutoImportFile:"+disableAutoImportFile.getAbsolutePath()+" exists:"+disableAutoImportFile.exists());
-								Log.d(TAG, "path:autoRebootByUpdateBoot:"+autoRebootByUpdateBoot.getAbsolutePath()+" exists:"+autoRebootByUpdateBoot.exists());
-
-								String deviceCid = getDeviceCid();
-								String saveCid = getCidFromFilePath(path + "/deviceid");
-
-								Log.d(TAG, "ACTION_MEDIA_MOUNTED:" + "deviceCid:" + deviceCid + " saveCid:"+saveCid);
-
-								if(new File(path + "/deviceid").exists() && !TextUtils.equals(deviceCid, saveCid)){
-									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoUpdateFile.getAbsolutePath());
-									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoImportFile.getAbsolutePath());
-									mTW.write(0x9f1a, 3, 0, "rm " + autoRebootByUpdateBoot.getAbsolutePath());
-									mTW.write(0x9f1a, 3, 0, "rm " + path + "/deviceid");
-								}
-
-								if(disableAutoUpdateFile.exists() && disableAutoImportFile.exists()){//既不执行自动升级也不执行自动导入,删除
-									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoUpdateFile.getAbsolutePath());
-									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoImportFile.getAbsolutePath());
-								}else if(!disableAutoUpdateFile.exists() && disableAutoImportFile.exists()){//仅有禁止自动导入文件(表示自动导入完成，并且不执行自动升级)
-									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoImportFile.getAbsolutePath());
-								}else if(disableAutoUpdateFile.exists() && !disableAutoImportFile.exists()){//仅有禁止自动升级文件(表示自动升级完成,需要执行自动导入)
-									//先判断有没有升级过boot，如果有升级过boot,则需要先重启一下,目的是为了解决升级boot需要重启两次屏才能正常显示的问题
-									if(autoRebootByUpdateBoot.exists()){
-										mTW.write(0x9f1a, 3, 0, "rm " + autoRebootByUpdateBoot.getAbsolutePath());
-										mTW.write(0x9f1a, 3, 0, "sync");
-										//跳转到CarSetting,CarSetting执行自动重启的功能
-										try {
-											Intent it = buildFactorySettingIntent(AUTO_REBOOT_DELAY, path);
-											startActivity(it);
-										} catch (Exception e) {
-											Log.e(TAG,"ACTION_MEDIA_MOUNTED:" + e.getMessage());
-										}
-									}else{
-										File cfg = new File(path + "/t5q.cfg");
-										if(cfg.exists() && cfg.isFile() && cfg.canRead()) {//如果U盘存在导入文件，则执行自动导入
-											copyFiles = true;
-											try {
-												Intent it = buildFactorySettingIntent(AUTO_IMPORT_CFG, path);
-												startActivity(it);
-											} catch (Exception e) {
-												Intent it = buildFactorySettingIntent(-1, null);
-//											startActivityAsUser(it, UserHandle.CURRENT);
-											}
-										}else{//如果U盘不存在导入文件,则删除禁止自动升级的标志文件
-											mTW.write(0x9f1a, 3, 0, "rm " + disableAutoUpdateFile.getAbsolutePath());
-										}
-									}
-								}else{
-									//1.先判断有没有自动复制的文件夹(xxx-e1a1)，有就打开CarSetting,CarSetting会在自动复制完成后看有没有xxx-e1a1-0文件,有就执行自动升级
-									//2.如果没有自动复制的文件夹(xxx-e1a1),就执行自动导入
-									File cp = new File(path + "/t5q-e1a1");
-									Log.d(TAG, "path:cpDirPath:"+cp.getAbsolutePath()+" exists:"+cp.exists());
-									if(cp.exists() && cp.isDirectory() && cp.canRead()) {//自动升级(ts10-e1a1文件夹用于自动复制,如果ts10-e1a1-0存在，会在自动复制完成后执行自动升级)
-										copyFiles = true;
-										try {
-											Intent it = buildFactorySettingIntent(COPY_FILE_AND_UPDATE_SYSTEM, path);
-											startActivity(it);
-										} catch (Exception e) {
-											Intent it = buildFactorySettingIntent(COPY_FILE_AND_UPDATE_SYSTEM, path);
-//										startActivityAsUser(it, UserHandle.CURRENT);
-										}
-									}else{//自动导入
-										File cfg = new File(path + "/t5q.cfg");
-										Log.d(TAG, "path:cfg file path:"+cfg.getAbsolutePath()+" exists:"+cfg.exists());
-
-										if(cfg.exists() && cfg.isFile() && cfg.canRead()) {
-											copyFiles = true;
-											try {
-												Intent it = buildFactorySettingIntent(AUTO_IMPORT_CFG, path);
-												startActivity(it);
-											} catch (Exception e) {
-												Intent it = buildFactorySettingIntent(-1, null);
-//											startActivityAsUser(it, UserHandle.CURRENT);
-											}
-										}
-									}
-								}
-							} catch (Exception e) {
-							}
-						}
-					}
-				}
-				new MediaScan().scanMedia(path);
-				mMediaScanCount++;
-				if(path.startsWith("/mnt/sdcard")) {
-					mTW.write(0x9e1f, 3, 1);
-				} else if(path.startsWith("/storage/extsd")) {
-					mTW.write(0x9e1f, 1, 1, path.substring(9));
-				} else if(path.startsWith("/storage/usb")) {
-					mTW.write(0x9e1f, 2, 1, path.substring(9));
-				}
-				startResumeMusic(path,2000);
-				if(mActivity == 0) {
-					switch(mSource) {
-						case 0x03: {
-
-							if((!isTvd360())//not 360
-									||(isnotAutostart360())//360 not auto start
-							)
-							{
-								mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x29), 2000);
-								if(isStartNavi) {
-									mHandler.removeMessages(START_NAVI);
-									mHandler.sendEmptyMessageDelayed(START_NAVI, 5000);
-								} else if(isStartRecorder) {
-									mHandler.removeMessages(START_RECORDER);
-									mHandler.sendEmptyMessageDelayed(START_RECORDER, 5000);
-								}
-							}
-							break;
-						}
-						case 0x09: {
-							if((!isTvd360())//not 360
-									||(isnotAutostart360())//360 not auto start
-							)
-							{
-								mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x2c), 2000);
-								if(isStartNavi) {
-									mHandler.removeMessages(START_NAVI);
-									mHandler.sendEmptyMessageDelayed(START_NAVI, 5000);
-								} else if(isStartRecorder) {
-									mHandler.removeMessages(START_RECORDER);
-									mHandler.sendEmptyMessageDelayed(START_RECORDER, 5000);
-								}
-							}
-							break;
-						}
-					}
-				}
-			}
-		}
-	}
-
-	private BroadcastReceiver mPackReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {
-			try {
-				String action = intent.getAction();
-				if (Intent.ACTION_PACKAGE_ADDED.equals(action)) {
-					Uri packageUri = intent.getData();
-					if (packageUri == null) {
-						return;
-					}
-
-					String packageName = packageUri.getSchemeSpecificPart();
-					if (packageName == null) {
-						Log.e(TAG, "No package name");
-						return;
-					}
-
-					Intent it = getPackageManager().getLaunchIntentForPackage(packageName);
-					if(it != null && it.getComponent() != null){
-						ComponentName cn =  it.getComponent();
-						if(!TextUtils.equals(packageName,"com.zjinnova.zlink")){
-							return;
-						}
-						// Suding Carplay:  com.zjinnova.zlink/com.suding.speedplay.ui.MainActivity
-						// ZhiJian Carplay: com.zjinnova.zlink/com.zjinnova.android.zlink.features.main.MainActivity
-
-						Log.d(TAG, "ACTION_PACKAGE_ADDED:" + "ComponentName:"+cn);
-
-						if(cn.toString().startsWith("ComponentInfo{com.zjinnova.zlink/com.suding")){
-							SystemProperties.set("persist.sys.tw.link", "0");
-						}else if(cn.toString().startsWith("ComponentInfo{com.zjinnova.zlink/com.zjinnova")){
-							SystemProperties.set("persist.sys.tw.link", "2");
-						}
-					}
-
-				}
-			} catch (Exception e) {
-				Log.d(TAG, "mPackReceiver:" + e.getMessage());
-			}
-		}
-	};
-
 	//kaicer add 20200425
-	private void changeUiMode()
-	{
-		if(getClientID()==0x0023) return;//penghui night mode
+	private void changeUiMode() {
+		if (getClientID() == 0x0023) return;//penghui night mode
 
-		if(blmode==0)//auto
+		if (blmode == 0)//auto
 		{
-			if(nightMode)
-			{
-				if(mUiModeManager.getNightMode()!=UiModeManager.MODE_NIGHT_YES)
+			if (nightMode) {
+				if (mUiModeManager.getNightMode() != UiModeManager.MODE_NIGHT_YES)
 					mUiModeManager.setNightMode(UiModeManager.MODE_NIGHT_YES);
-			}
-			else
-			{
-				if(mUiModeManager.getNightMode()!=UiModeManager.MODE_NIGHT_NO)
+			} else {
+				if (mUiModeManager.getNightMode() != UiModeManager.MODE_NIGHT_NO)
 					mUiModeManager.setNightMode(UiModeManager.MODE_NIGHT_NO);
 			}
-		}
-		else if(blmode==1)//day
+		} else if (blmode == 1)//day
 		{
-			if(mUiModeManager.getNightMode()!=UiModeManager.MODE_NIGHT_NO)
+			if (mUiModeManager.getNightMode() != UiModeManager.MODE_NIGHT_NO)
 				mUiModeManager.setNightMode(UiModeManager.MODE_NIGHT_NO);
-		}
-		else if(blmode==2)//night
+		} else if (blmode == 2)//night
 		{
-			if(mUiModeManager.getNightMode()!=UiModeManager.MODE_NIGHT_YES)
+			if (mUiModeManager.getNightMode() != UiModeManager.MODE_NIGHT_YES)
 				mUiModeManager.setNightMode(UiModeManager.MODE_NIGHT_YES);
 		}
 	}
 
-	private void changeUiMode(int mode)
-	{
-		if(mUiModeManager.getNightMode()!=mode)
+	private void bFile2(byte[] buffer, int byteOffset, int byteCount) {
+		bFile("/sys/class/tw/gtp/touch", buffer, byteOffset, byteCount);
+	}
+
+	private void changeUiMode(int mode) {
+		if (mUiModeManager.getNightMode() != mode)
 			mUiModeManager.setNightMode(mode);
 	}
 
-	private int mTimeClick = 0;
-	private UiModeManager mUiModeManager;
-	private BroadcastReceiver mTimeReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {
-			if(intent.getAction().equals(Intent.ACTION_TIME_TICK) || intent.getAction().equals(Intent.ACTION_TIME_CHANGED) || intent.getAction().equals(Intent.ACTION_TIMEZONE_CHANGED)) {
-				if(mTimeClick++ != 0) {
-					Log.e(TAG, "BUGBUG mTimeClick=" + mTimeClick);
-				}
-				Calendar c = Calendar.getInstance();
-				int h = c.get(Calendar.HOUR_OF_DAY);
-				int m = c.get(Calendar.MINUTE);
-				int s = c.get(Calendar.SECOND);
-				boolean is24Hour = DateFormat.is24HourFormat(context);
-				int y = c.get(Calendar.YEAR) - 2000;
-				int mon = c.get(Calendar.MONTH);
-				int d = c.get(Calendar.DAY_OF_MONTH);
-				mTW.write(0x0107, (is24Hour ? 0 : 1) | (h<<8) | (m<<16) | (s<<24), y | (mon<<8) | (d<<16));
-				//changeUiMode();
-			}
-		}
-	};
-
-	private static final String YZS_MUTE = "com.unisound.unicar.action.mute";
-	private static final String YZS_UNMUTE = "com.unisound.unicar.action.unmute";
-	private static final String YZS_PAUSE = "com.unisound.unicar.action.pause";
-	private static final String YZS_PLAY = "com.unisound.unicar.action.play";
-	private static final String YZS_CLOSE = "com.unisound.unicar.app.action.close";
-	private static final String YZS_ACTION = "com.unisound.unicar.broadcast.action";
-	private static final String YZS_GET_MUTE = "com.unisound.intent.action.GET_MUTE";
-	private static final String YZS_GET_POWER = "com.unisound.intent.action.GET_POWER";
-	private static final String YZS_DO_SLEEP = "com.unisound.intent.action.DO_SLEEP";
-	private static final String YZS_DO_WAKEUP = "com.unisound.intent.action.DO_WAKEUP";
-	private static final String YZS_DO_SHUTDOWN = "com.unisound.intent.action.DO_SHUTDOWN";
-	private static final String YZS_ACC_OFF = "com.unisound.intent.action.ACC_OFF";
-	private static final String YZS_ACC_ON = "com.unisound.intent.action.ACC_ON";
-	private static final String YZS_NET_MSG = "com.unisound.intent.action.NET_MSG";
-	private static final String YZS_NET_WK = "com.unisound.intent.action.NET_WK";
-	private static final String YZS_CHECK_BTSTATUS = "com.unisound.intent.action.CHECK_BTSTATUS";
-	private static final String YZS_USB_TETHER = "com.unisound.intent.action.USB_TETHER";
-	private static final String YZS_KILL_ALLROUND = "com.unisound.unicar.kill.allround";
-	private static final String YZS_ZJ_CARPLAY = "com.zjinnova.zlink";
-	private static final String YZS_SD_CARPLAY = "com.suding.speedplay";
-	private static final String YZS_UPDATE_ACTION = "com.unisound.unicar.update.action";
-
-	private boolean isSpeechMute = false;
 	private void muteSpeech(boolean is) {
 		isSpeechMute = is;
 		mHandler.removeMessages(UNMUTE_MUSIC);
 		mTW.write(0x0308, is ? 0x01 : 0x00);
-		if(is) {
+		if (is) {
 			muteMusic(true);
-		} else if(mCall == 0) {
+		} else if (mCall == 0) {
 			muteMusic(false);
 		}
 	}
 
 	private void muteSpeech2(boolean is) {//only mute STREAM_MUSIC
 		mTW.write(0x0308, is ? 0x01 : 0x00);
-		if(is) {
+		if (is) {
 			mAudioManager.setStreamMute(AudioManager.STREAM_MUSIC, true);
-		} else if(mCall == 0) {
+		} else if (mCall == 0) {
 			mAudioManager.setStreamMute(AudioManager.STREAM_MUSIC, false);
 		}
 	}
-
-	private BroadcastReceiver mYzsReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {
-			if(intent.getAction().equals(YZS_MUTE)) {
-				Log.d(TAG,"onReceive:YZS_MUTE");
-				transientMuteMusic(true);
-			} else if(intent.getAction().equals(YZS_UNMUTE)) {
-				Log.d(TAG,"onReceive:YZS_UNMUTE");
-				transientMuteMusic(false);
-			} else if(intent.getAction().equals(YZS_PAUSE)) {
-				AFChange(true);
-				InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE, 0);
-			} else if(intent.getAction().equals(YZS_PLAY)) {
-				AFChange(false);
-				InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PLAY, 0);
-			}else if(intent.getAction().equals(YZS_CLOSE)) {
-				killRecentTasks(intent.getStringExtra("packageName"),true);
-				//mActivityManager.forceStopPackage(intent.getStringExtra("packageName"));
-			} else if(intent.getAction().equals(YZS_ACTION)) {
-				try {
-					String type = intent.getStringExtra("type");
-					if(type.equals("fm")) {
-						if(mSource != 0x01) mTW.write(0x8201, 0x01, 0x21);
-						final int freq = (int)(Float.parseFloat(intent.getStringExtra("freq")) * 100.0F) & 0xffff;
-						mHandler.postDelayed(new Runnable() {
-							@Override
-							public void run() {
-								mTW.write(0x0402, 0x80, freq);
-							}
-						}, 1000);
-					} else if(type.equals("am")) {
-						if(mSource != 0x01) mTW.write(0x8201, 0x01, 0x21);
-						String freq = intent.getStringExtra("freq");
-						mTW.write(0x0402, 0x82, Integer.parseInt(freq) & 0xffff);
-					} else if(type.equals("volumeup")) {
-						mTW.write(0x0201, 0x01, 0x01);
-						mTW.write(0x0201, 0x01, 0x01);
-						mTW.write(0x0201, 0x01, 0x01);
-					} else if(type.equals("volumedown")) {
-						mTW.write(0x0201, 0x01, 0x02);
-						mTW.write(0x0201, 0x01, 0x02);
-						mTW.write(0x0201, 0x01, 0x02);
-					} else if(type.equals("next")) {
-						mTW.write(0x8201, 0x01, 0x13);
-					} else if(type.equals("pp")) {
-						mTW.write(0x8201, 0x01, 0x14);
-					} else if(type.equals("prev")) {
-						mTW.write(0x8201, 0x01, 0x15);
-					} else if(type.equals("ffwd")) {
-						mTW.write(0x8201, 0x01, 0x16);
-					} else if(type.equals("rew")) {
-						mTW.write(0x8201, 0x01, 0x17);
-					} else if(type.equals("home")) {
-						mTW.write(0x8201, 0x01, 0x10);
-					} else if(type.equals("back")) {
-						mTW.write(0x8201, 0x01, 0x12);
-					}
-				} catch (Exception e) {
-				}
-			} else if(intent.getAction().equals(YZS_GET_MUTE)) {
-				try{  sendBroadcast(new Intent(((mCall == 0) && ((mReverse == 0)||(reverseMute==0)))
-						? "com.unisound.intent.action.DO_UNMUTE" : "com.unisound.intent.action.DO_MUTE")
-						.putExtra("call", mCall)
-						.putExtra("reverse", mReverse));}catch (Exception e) {
-				}
-			} else if(intent.getAction().equals(YZS_GET_POWER)) {
-				sendBroadcast(new Intent((mSR == 0x02) ? YZS_DO_SLEEP : YZS_DO_WAKEUP));
-				sendBroadcast(new Intent((mSR == 0x00) ? YZS_ACC_ON : YZS_ACC_OFF));
-				if((mSR == 0x02)){
-//					sendBootAnimBlankPageBroadcast();
-				};
-				generateTextViews("YZS_GET_POWER ");
-				if (mSR != 0x00)
-					setBL("bl_off");
-			} else if(intent.getAction().equals(YZS_NET_MSG)) {
-				try {
-					int arg1 = intent.getIntExtra("arg1", 0);
-					if(arg1 > 0 && net_arg1 == arg1) {
-						mHandler.removeMessages(NET_MSG_TIMEOUT);
-						mHandler.sendEmptyMessage(NET_MSG_TIMEOUT);
-						net_arg1 = 0;
-					}
-				} catch (Exception e) {
-				}
-			} else if(intent.getAction().equals(YZS_KILL_ALLROUND)) {
-				kill360();
-
-				if(!getNaviName(""))
-					mActivityManager.forceStopPackage(naviPackName);
-			} else if(intent.getAction().equals(YZS_ZJ_CARPLAY)||intent.getAction().equals(YZS_SD_CARPLAY)) {
-				String status = intent.getStringExtra("status");
-				String phoneMode = intent.getStringExtra("phoneMode");
-				String phoneType = intent.getStringExtra("phoneType");
-				if(mTW==null) return;
-				if(status==null) return;
-				Log.d(TAG,"status:"+status+" phoneMode:"+phoneMode+" phoneType:"+phoneType);
-				if(status.equals("PHONE_CALL_ON"))
-				{
-					if(((phoneMode!=null)&&phoneMode.equals("ios_carplay"))
-							||((phoneType!=null)&&phoneType.equals("ios_carplay"))
-							||((phoneMode!=null)&&phoneMode.equals("carplay_wired"))
-							||((phoneMode!=null)&&phoneMode.equals("carplay_wireless"))
-							||((phoneMode!=null)&&phoneMode.equals("auto_wired"))
-							||((phoneMode!=null)&&phoneMode.equals("auto_wireless"))
-					)
-					{
-						carplayPhoneCall = true;
-						mHandler.removeMessages(UNMUTE_MUSIC);
-						mHandler.postDelayed(new Runnable() {
-							@Override
-							public void run() {
-								if(carplayPhoneCall){
-									if (isGTBT) {
-										muteSpeech(true);
-									} else {
-										mTW.write(0x0302, 1);
-									}
-								}
-							}
-						}, 1000);
-						//mTW.write(0x0302, 1);
-					}
-				}
-				else if(status.equals("PHONE_CALL_OFF"))
-				{
-					if(((phoneMode!=null)&&phoneMode.equals("ios_carplay"))
-							||((phoneType!=null)&&phoneType.equals("ios_carplay"))
-							||((phoneMode!=null)&&phoneMode.equals("carplay_wired"))
-							||((phoneMode!=null)&&phoneMode.equals("carplay_wireless"))
-							||((phoneMode!=null)&&phoneMode.equals("auto_wired"))
-							||((phoneMode!=null)&&phoneMode.equals("auto_wireless"))
-					)
-					{
-						carplayPhoneCall = false;
-						if (isGTBT) {
-							muteSpeech(false);
-						} else {
-							mTW.write(0x0302, 0);
-						}
-					}
-				}
-				else if(carplayConnected&&carplayMirrorConnected&&status.equals("MAIN_PAGE_SHOW"))
-				{
-					if(mSource!=0x08)
-					{
-						mActivity = 0x08;
-						carplayMirrorChangeSource = true;
-						mTW.write(0x0301, (1<<7) | (1<<6), 0x08);
-					}
-				}
-				else if(status.equals("CONNECTED"))
-				{
-					carplayConnected = true;
-					if(((phoneMode!=null)&&phoneMode.equals("android_mirror_wired"))
-							||((phoneMode!=null)&&phoneMode.equals("android_mirror_wireless"))
-							||((phoneMode!=null)&&phoneMode.equals("airplay_wired"))
-					)
-					{
-						carplayMirrorConnected = true;
-						if(mSource!=0x08)
-						{
-							mActivity = 0x08;
-							carplayMirrorChangeSource = true;
-							mTW.write(0x0301, (1<<7) | (1<<6), 0x08);
-						}
-					}
-				}
-				else if(status.equals("DISCONNECT"))
-				{
-					if(carplayPhoneCall)
-					{
-						carplayPhoneCall = false;
-						mTW.write(0x0302, 0);
-					}
-					carplayConnected = false;
-					carplayMirrorConnected = false;
-				}else if(status.equals("ALT_AUDIO_START")){
-					muteSpeech(true);
-				}else if(status.equals("ALT_AUDIO_STOP")){
-					muteSpeech(false);
-				}
-			} else if(intent.getAction().equals(YZS_UPDATE_ACTION)){
-				String apkpath = intent.getStringExtra("apk");
-				if((apkpath!=null)&&(mTW!=null))
-				{
-					mTW.write(0x9f1a, 1, 0, "/system/bin/pm install "+apkpath);
-				}
-			}
-		}
-	};
-
-	boolean Disconnected_due_to_carplay_connection = false;
 
 	private void bFile(String path, int level) {
 		try {
@@ -4433,7 +4034,7 @@ public class TWService extends Service {
 				os.write(String.format(Locale.US, "%d", level).getBytes());
 			} catch (Exception e) {
 			} finally {
-				if(os != null) {
+				if (os != null) {
 					os.close();
 				}
 			}
@@ -4448,7 +4049,7 @@ public class TWService extends Service {
 				os.write(buffer, byteOffset, byteCount);
 			} catch (Exception e) {
 			} finally {
-				if(os != null) {
+				if (os != null) {
 					os.close();
 				}
 			}
@@ -4456,20 +4057,16 @@ public class TWService extends Service {
 		}
 	}
 
-	private void bFile2(byte[] buffer, int byteOffset, int byteCount) {
-		bFile("/sys/class/tw/gtp/touch", buffer, byteOffset, byteCount);
-	}
-
 	private boolean readTouch(String path, int skip, byte[] b) {
 		try {
 			FileInputStream is = new FileInputStream(path);
 			try {
-				if(skip != 0) is.skip(skip);
+				if (skip != 0) is.skip(skip);
 				is.read(b);
 				return true;
 			} catch (Exception e) {
 			} finally {
-				if(is != null) {
+				if (is != null) {
 					is.close();
 					is = null;
 				}
@@ -4480,16 +4077,16 @@ public class TWService extends Service {
 	}
 
 	private void touch() {
-		if(new File("/sys/class/tw/gtp/touch").canWrite()) {
+		if (new File("/sys/class/tw/gtp/touch").canWrite()) {
 			byte b[] = new byte[412];
-			if(!readTouch("/data/tw/touch", 0, b)) {
-				if(!readTouch("/dev/block/by-name/misc", 4096, b)) {
+			if (!readTouch("/data/tw/touch", 0, b)) {
+				if (!readTouch("/dev/block/by-name/misc", 4096, b)) {
 					return;
 				}
 			}
-			if(b[242] == 7) {
-				if((b[243] & 0x80) == 0x80) {
-					switch(b[243] & 0x7f) {
+			if (b[242] == 7) {
+				if ((b[243] & 0x80) == 0x80) {
+					switch (b[243] & 0x7f) {
 						case 1:
 						case 7:
 							b[243] = 0x02;
@@ -4505,23 +4102,22 @@ public class TWService extends Service {
 				}
 				bFile2(b, 242, 2);
 			}
-			if(b[248] == 6) {
+			if (b[248] == 6) {
 				bFile2(b, 248, 2 + (b[249] & 0xff) * 4);
 			}
-			if(b[266] == 5) {
+			if (b[266] == 5) {
 				bFile2(b, 266, 2 + (b[267] & 0xff) * 12);
 			}
 		}
 	}
 
-	private void initmAudioManager(){
-		if(mAudioManager == null){
-			mAudioManager = (AudioManager)getSystemService(AUDIO_SERVICE);
+	private void initmAudioManager() {
+		if (mAudioManager == null) {
+			mAudioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
 		}
 		isSystemNavi = SystemProperties.getInt("persist.systemnavi", 0) != 0;
-		if(!isSystemNavi) {
-			if(!isMute)
-			{
+		if (!isSystemNavi) {
+			if (!isMute) {
 				mAudioManager.setStreamVolume(AudioManager.STREAM_MUSIC, mMusic, 0);
 				mAudioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, mVNavi, 0);
 				Log.d(TAG, "STREAM_MUSIC=" + mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC));
@@ -4530,16 +4126,14 @@ public class TWService extends Service {
 			mAudioManager.setStreamVolume(AudioManager.STREAM_VOICE_CALL, DV_V_CALL, 0);
 			Log.d(TAG, "STREAM_VOICE_CALL=" + mAudioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL));
 		}
-		if(!isMute)
-		{
+		if (!isMute) {
 			mAudioManager.setStreamMute(AudioManager.STREAM_MUSIC, false);
 			mAudioManager.setStreamMute(AudioManager.STREAM_NOTIFICATION, false);
 		}
 		mAudioManager.setStreamMute(AudioManager.STREAM_VOICE_CALL, false);
 	}
 
-	private int getSysClassNode(String name)
-	{
+	private int getSysClassNode(String name) {
 		int v = 0;
 		try {
 			BufferedReader br = null;
@@ -4549,7 +4143,7 @@ public class TWService extends Service {
 				v = Integer.parseInt(s);
 			} catch (Exception e) {
 			} finally {
-				if(br != null) {
+				if (br != null) {
 					br.close();
 				}
 			}
@@ -4558,8 +4152,7 @@ public class TWService extends Service {
 		return v;
 	}
 
-	private String getSysClassNodes(String name)
-	{
+	private String getSysClassNodes(String name) {
 		String s = "";
 		try {
 			BufferedReader br = null;
@@ -4568,7 +4161,7 @@ public class TWService extends Service {
 				s = br.readLine();
 			} catch (Exception e) {
 			} finally {
-				if(br != null) {
+				if (br != null) {
 					br.close();
 				}
 			}
@@ -4577,18 +4170,17 @@ public class TWService extends Service {
 		return s;
 	}
 
-	private String getMeminfo(String name, int line)
-	{
+	private String getMeminfo(String name, int line) {
 		String s = "";
 		try {
 			BufferedReader br = null;
 			try {
 				br = new BufferedReader(new FileReader(name));
-				for(int i=0;i<line;i++)
+				for (int i = 0; i < line; i++)
 					s = br.readLine();
 			} catch (Exception e) {
 			} finally {
-				if(br != null) {
+				if (br != null) {
 					br.close();
 				}
 			}
@@ -4597,174 +4189,157 @@ public class TWService extends Service {
 		return s;
 	}
 
-	private int getCpuTemp(){
-		return getSysClassNode("/sys/class/thermal/thermal_zone0/temp")/1000;
+	private int getCpuTemp() {
+		return getSysClassNode("/sys/class/thermal/thermal_zone0/temp") / 1000;
 	}
 
-	private int getGpuTemp(){
-		return getSysClassNode("/sys/class/thermal/thermal_zone1/temp")/1000;
+	private int getGpuTemp() {
+		return getSysClassNode("/sys/class/thermal/thermal_zone1/temp") / 1000;
 	}
 
-	private int getVeTemp(){
-		return getSysClassNode("/sys/class/thermal/thermal_zone2/temp")/1000;
+	private int getVeTemp() {
+		return getSysClassNode("/sys/class/thermal/thermal_zone2/temp") / 1000;
 	}
 
-	private int getDdrTemp(){
-		return getSysClassNode("/sys/class/thermal/thermal_zone3/temp")/1000;
+	private int getDdrTemp() {
+		return getSysClassNode("/sys/class/thermal/thermal_zone3/temp") / 1000;
 	}
 
-	private int getTvdType(){
+	private int getTvdType() {
 		return getSysClassNode("/sys/class/car_reverse/tvdtype");
 	}
 
-	private int getCsiUse(){
+	private int getCsiUse() {
 		return getSysClassNode("sys/class/car_reverse/csiuse");
 	}
 
-	private int getTvdResolution(){
+	private int getTvdResolution() {
 		return getSysClassNode("/sys/class/car_reverse/tvdresolution");
 	}
 
-	private int getMirror(){
+	private int getMirror() {
 		return getSysClassNode("/sys/class/car_reverse/car_mirror");
 	}
 
-	private int getStart360(){
+	private int getStart360() {
 		return getSysClassNode("/sys/class/car_reverse/start360");
 	}
 
-	private int get360Deviceid(){
+	private int get360Deviceid() {
 		return getSysClassNode("/sys/devices/tp9930/id");
 	}
 
-	private String getBootVersion(){
+	private String getBootVersion() {
 		return getSysClassNodes("/sys/class/boot_version/version");
 	}
 
-	private String getTotalMem(){
-		return getMeminfo("/proc/meminfo",1);
+	private String getTotalMem() {
+		return getMeminfo("/proc/meminfo", 1);
 	}
 
-	private String getFreeMem(){
-		return getMeminfo("/proc/meminfo",2);
+	private String getFreeMem() {
+		return getMeminfo("/proc/meminfo", 2);
 	}
 
-	private void checkMemInfo()
-	{
-		long totalSize,availSize;
+	private void checkMemInfo() {
+		long totalSize, availSize;
 		if (mActivityManager != null) {
 			ActivityManager.MemoryInfo memInfo = new ActivityManager.MemoryInfo();
 			mActivityManager.getMemoryInfo(memInfo);
-			totalSize = (long)memInfo.totalMem/1024;
-			availSize = (long)memInfo.availMem/1024;
+			totalSize = memInfo.totalMem / 1024;
+			availSize = memInfo.availMem / 1024;
 			StatFs statFs = new StatFs(Environment.getDataDirectory().getPath());
 			long totalROMSize = statFs.getBlockCountLong() * statFs.getBlockSizeLong() / 1024;
 			int mcuoem = mTW.write(0xfff1);
-			Log.d("kaicer","totalSize:"+totalSize+" availSize:"+availSize+" totalROMSize:"+totalROMSize+" mcuoem:"+mcuoem);
-			if(SystemProperties.getInt("persist.lowmem.wallpaper", 0) !=0 )
-				SystemProperties.set("persist.lowmem.wallpaper","0");
-			if(totalSize<2000000)//1.5G
+			Log.d("kaicer", "totalSize:" + totalSize + " availSize:" + availSize + " totalROMSize:" + totalROMSize + " mcuoem:" + mcuoem);
+			if (SystemProperties.getInt("persist.lowmem.wallpaper", 0) != 0)
+				SystemProperties.set("persist.lowmem.wallpaper", "0");
+			if (totalSize < 2000000)//1.5G
 			{
 				lowMem = true;
 				//if(SystemProperties.getInt("persist.lowmem.wallpaper", 0) !=2 )
 				//SystemProperties.set("persist.lowmem.wallpaper","2");
-				if((totalSize>1300000)&&(mcuoem==0x500))
-				{
-					if(SystemProperties.getInt("persist.meminfo.totalfake", 0)!=20)
-						SystemProperties.set("persist.meminfo.totalfake","20");//1.5 to 2G fake
-				}
-				else
+				if ((totalSize > 1300000) && (mcuoem == 0x500)) {
+					if (SystemProperties.getInt("persist.meminfo.totalfake", 0) != 20)
+						SystemProperties.set("persist.meminfo.totalfake", "20");//1.5 to 2G fake
+				} else
 					mcuoem = 0x100;
-				if(((TWTW.mTvdtype==0)||(TWTW.mTvdtype>4))&&(TWTW.mTvdresolution>=2))//360&1080P
+				if (((TWTW.mTvdtype == 0) || (TWTW.mTvdtype > 4)) && (TWTW.mTvdresolution >= 2))//360&1080P
 				{
-					if(isBaony&&(SystemProperties.getInt("persist.baony360.half1080", 255)==255))//default set
+					if (isBaony && (SystemProperties.getInt("persist.baony360.half1080", 255) == 255))//default set
 					{
-						SystemProperties.set("persist.baony360.half1080","1");
+						SystemProperties.set("persist.baony360.half1080", "1");
 						mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/half1080 1");
-					}
-					else if(isZt360&&(SystemProperties.getInt("persist.zt360.half1080", 255)==255))//default set
+					} else if (isZt360 && (SystemProperties.getInt("persist.zt360.half1080", 255) == 255))//default set
 					{
-						SystemProperties.set("persist.zt360.half1080","1");
+						SystemProperties.set("persist.zt360.half1080", "1");
 						mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/half1080 1");
-					}
-					else if(isTWDvr&&(SystemProperties.getInt("persist.dvr.half1080", 255)==255))//default set
+					} else if (isTWDvr && (SystemProperties.getInt("persist.dvr.half1080", 255) == 255))//default set
 					{
-						SystemProperties.set("persist.dvr.half1080","1");
+						SystemProperties.set("persist.dvr.half1080", "1");
 						mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/half1080 1");
 					}
 				}
-			}
-			else if(totalSize<2300000)//2G
+			} else if (totalSize < 2300000)//2G
 			{
-				if((mcuoem==0x500||mcuoem==0x501))
-				{
-					if(SystemProperties.getInt("persist.meminfo.totalfake", 0)!=40)
-						SystemProperties.set("persist.meminfo.totalfake","40");//2 to 4G fake
-				}
-				else
+				if ((mcuoem == 0x500 || mcuoem == 0x501)) {
+					if (SystemProperties.getInt("persist.meminfo.totalfake", 0) != 40)
+						SystemProperties.set("persist.meminfo.totalfake", "40");//2 to 4G fake
+				} else
 					mcuoem = 0x100;
-			}
-			else if(totalSize<3300000)//3G
+			} else if (totalSize < 3300000)//3G
 			{
 				mcuoem = 0x100;
-			}
-			else if(totalSize<4300000)//4G
+			} else if (totalSize < 4300000)//4G
 			{
-				if((mcuoem==0x500)&&(totalROMSize>100000000)&&(totalROMSize<140000000))//ROM 128G
+				if ((mcuoem == 0x500) && (totalROMSize > 100000000) && (totalROMSize < 140000000))//ROM 128G
 				{
-					if(SystemProperties.getInt("persist.meminfo.totalfake", 0)!=60)
-						SystemProperties.set("persist.meminfo.totalfake","60");//4 to 6G fake
-				}
-				else
+					if (SystemProperties.getInt("persist.meminfo.totalfake", 0) != 60)
+						SystemProperties.set("persist.meminfo.totalfake", "60");//4 to 6G fake
+				} else
 					mcuoem = 0x100;
-			}
-			else
-			{
+			} else {
 				mcuoem = 0x100;
 			}
-			mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/boot_version/mcuoem "+mcuoem);
+			mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/boot_version/mcuoem " + mcuoem);
 		}
-		if(getClientID()==0x0023)//penghui
+		if (getClientID() == 0x0023)//penghui
 		{
 			changeUiMode(UiModeManager.MODE_NIGHT_YES);
 		}
 	}
 
-	private String getStrnum(String str)
-	{
-		String str2="";
-		if(str != null && !"".equals(str)){
-			for(int i=0;i<str.length();i++){
-				if(str.charAt(i)>=48 && str.charAt(i)<=57){
-					str2+=str.charAt(i);
+	private String getStrnum(String str) {
+		String str2 = "";
+		if (str != null && !"".equals(str)) {
+			for (int i = 0; i < str.length(); i++) {
+				if (str.charAt(i) >= 48 && str.charAt(i) <= 57) {
+					str2 += str.charAt(i);
 				}
 			}
 		}
 		return str2;
 	}
 
-	private long checkFreeCache()
-	{
+	private long checkFreeCache() {
 		long freesize = 0;
 		freesize = Integer.parseInt(getStrnum(getFreeMem()));
-		Log.d("kaicer","freeSize:"+freesize);
+		Log.d("kaicer", "freeSize:" + freesize);
 		return freesize;
 	}
 
-	private long checkFreemem()
-	{
-		long availSize=0;
+	private long checkFreemem() {
+		long availSize = 0;
 		if (mActivityManager != null) {
 			ActivityManager.MemoryInfo memInfo = new ActivityManager.MemoryInfo();
 			mActivityManager.getMemoryInfo(memInfo);
-			availSize = (long)memInfo.availMem/1024;
-			Log.d("kaicer","availSize:"+availSize);
+			availSize = memInfo.availMem / 1024;
+			Log.d("kaicer", "availSize:" + availSize);
 		}
 		return availSize;
 	}
 
-	private void freeMem()
-	{
+	private void freeMem() {
 		ActivityManager.MemoryInfo mi0 = new ActivityManager.MemoryInfo();
 		mActivityManager.getMemoryInfo(mi0);
 		BufferedReader br = null;
@@ -4778,7 +4353,7 @@ public class TWService extends Service {
 				packageName2 = br.readLine();
 			} catch (Exception e) {
 			} finally {
-				if(br != null) {
+				if (br != null) {
 					br.close();
 					br = null;
 				}
@@ -4787,16 +4362,16 @@ public class TWService extends Service {
 
 		}
 		List<ActivityManager.RunningAppProcessInfo> appInfos = mActivityManager.getRunningAppProcesses();
-		if(appInfos != null) {
-			for(ActivityManager.RunningAppProcessInfo appInfo : appInfos) {
-				if(appInfo.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE) {
+		if (appInfos != null) {
+			for (ActivityManager.RunningAppProcessInfo appInfo : appInfos) {
+				if (appInfo.importance > ActivityManager.RunningAppProcessInfo.IMPORTANCE_SERVICE) {
 					String[] pkgList = appInfo.pkgList;
-					if(pkgList != null) {
-						for(String pkg : pkgList) {
-							if("com.android.launcher".equals(pkg)) {
+					if (pkgList != null) {
+						for (String pkg : pkgList) {
+							if ("com.android.launcher".equals(pkg)) {
 								continue;
 							}
-							if(packageName2 == null || !packageName2.equals(pkg)) {
+							if (packageName2 == null || !packageName2.equals(pkg)) {
 								mActivityManager.killBackgroundProcesses(pkg);
 							}
 						}
@@ -4807,11 +4382,11 @@ public class TWService extends Service {
 		final String im = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
 		final String packageName3 = (im != null) ? ComponentName.unflattenFromString(im).getPackageName() : null;
 		final List<PackageInfo> pkgList = getPackageManager().getInstalledPackages(0);
-		if(pkgList != null) for(PackageInfo pkg : pkgList) {
+		if (pkgList != null) for (PackageInfo pkg : pkgList) {
 			try {
 				String packageName = pkg.packageName;
-				if("com.dofun.variety".equals(packageName)
-						||"com.android.systemui".equals(packageName)
+				if ("com.dofun.variety".equals(packageName)
+						|| "com.android.systemui".equals(packageName)
 						//|| "com.baony.tw360".equals(packageName)
 						//|| "cn.cardoor.zt360".equals(packageName)
 						//|| "com.megaview.avm".equals(packageName)
@@ -4824,11 +4399,10 @@ public class TWService extends Service {
 						|| packageName.equals("com.t3go.adriver")
 						|| packageName.equals(packageName2)
 						|| (packageName3 != null && packageName3.equals(packageName))
-				)
-				{
+				) {
 					continue;
 				}
-				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") ||  packageName.equals("com.hooshafzar.fp"))
+				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp"))
 					continue;
 				Log.d("hamedhamed", "killPackages2=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
@@ -4837,85 +4411,71 @@ public class TWService extends Service {
 			}
 		}
 		System.gc();
-		if(SystemProperties.getInt("sys.drop_cache", 0) !=1 )
-		{
-			SystemProperties.set("sys.drop_cache","1");
+		if (SystemProperties.getInt("sys.drop_cache", 0) != 1) {
+			SystemProperties.set("sys.drop_cache", "1");
 		}
 		ActivityManager.MemoryInfo mi1 = new ActivityManager.MemoryInfo();
 		mActivityManager.getMemoryInfo(mi1);
 		//Log.d(TAG,"freeMem:"+String.format(Locale.US, getString(R.string.release) + " %dMB " + getString(R.string.memory), (mi1.availMem - mi0.availMem) / 1024 / 1024));
-		ToastCustom.makeText(getApplicationContext(),String.format(Locale.US, getString(R.string.release) + " %dMB " + getString(R.string.memory), (mi1.availMem - mi0.availMem) / 1024 / 1024),ToastCustom.LENGTH_SHORT).show();
+		ToastCustom.makeText(getApplicationContext(), String.format(Locale.US, getString(R.string.release) + " %dMB " + getString(R.string.memory), (mi1.availMem - mi0.availMem) / 1024 / 1024), ToastCustom.LENGTH_SHORT).show();
 
 		//start360
-		if(isStart360)
-		{
-			if(isAutostart360()&&(!copyFiles)){
+		if (isStart360) {
+			if (isAutostart360() && (!copyFiles)) {
 				start360Activity(false);
 			}
 		}
 
 	}
 
-	private void checkGpsType(){
+	private void checkGpsType() {
 		int gpstype = SystemProperties.getInt("sys.tw.location.at6558", 0);
-		Log.d(TAG,"checkGpsType:"+gpstype);
-		switch(Settings.System.getInt(getContentResolver(), "SYSTEM_GPS_TYPE", 3))
-		{
+		Log.d(TAG, "checkGpsType:" + gpstype);
+		switch (Settings.System.getInt(getContentResolver(), "SYSTEM_GPS_TYPE", 3)) {
 			case 1:
-				if(gpstype==1)
-				{
+				if (gpstype == 1) {
 					String gps_type = "$PCAS04,1*18\r\n";
 					mTW.write(0x0307, 5, gps_type.getBytes().length, gps_type.getBytes());
 				}
 				break;
 			case 2:
-				if(gpstype==1)
-				{
+				if (gpstype == 1) {
 					String gps_type = "$PCAS04,2*1B\r\n";
 					mTW.write(0x0307, 5, gps_type.getBytes().length, gps_type.getBytes());
 				}
 				break;
 			case 3:
-				if(gpstype==1)
-				{
+				if (gpstype == 1) {
 					String gps_type = "$PCAS04,3*1A\r\n";
 					mTW.write(0x0307, 5, gps_type.getBytes().length, gps_type.getBytes());
-				}
-				else
-				{
+				} else {
 					byte gps_bds[] = {0x23, 0x3e, 0x03, 0x11, 0x02, 0x00, 0x03, 0x01, 0x1a, 0x76};
 					mTW.write(0x0307, 5, gps_bds.length, gps_bds);
 				}
 				break;
 			case 4:
-				if(gpstype==1)
-				{
+				if (gpstype == 1) {
 					String gps_type = "$PCAS04,4*1D\r\n";
 					mTW.write(0x0307, 5, gps_type.getBytes().length, gps_type.getBytes());
 				}
 				break;
 			case 5:
-				if(gpstype==1)
-				{
+				if (gpstype == 1) {
 					String gps_type = "$PCAS04,5*1C\r\n";
 					mTW.write(0x0307, 5, gps_type.getBytes().length, gps_type.getBytes());
-				}
-				else
-				{
+				} else {
 					byte gps_glonass[] = {0x23, 0x3e, 0x03, 0x11, 0x02, 0x00, 0x06, 0x01, 0x1d, 0x7c};
 					mTW.write(0x0307, 5, gps_glonass.length, gps_glonass);
 				}
 				break;
 			case 6:
-				if(gpstype==1)
-				{
+				if (gpstype == 1) {
 					String gps_type = "$PCAS04,6*1F\r\n";
 					mTW.write(0x0307, 5, gps_type.getBytes().length, gps_type.getBytes());
 				}
 				break;
 			case 7:
-				if(gpstype==1)
-				{
+				if (gpstype == 1) {
 					String gps_type = "$PCAS04,7*1E\r\n";
 					mTW.write(0x0307, 5, gps_type.getBytes().length, gps_type.getBytes());
 				}
@@ -4923,67 +4483,65 @@ public class TWService extends Service {
 		}
 	}
 
-	private void checkTvdType(){
+	private void checkTvdType() {
 		//mTW.write(0x9f1a, 3, 0, "echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor");
 		TWTW.mTvdtype = getTvdType();
 		TWTW.mCsiuse = getCsiUse();
 		TWTW.mMirror = getMirror();
-		if(TWTW.mCsiuse==255)
-		{
-			if(TWTW.mTvdtype==1)//AHD
+		if (TWTW.mCsiuse == 255) {
+			if (TWTW.mTvdtype == 1)//AHD
 				TWTW.mCameraId = 2;
 		}
 
-		if(TWTW.mTvdtype==0)
-		{
-			if(Settings.System.getInt(getContentResolver(), "SYSTEM_FLOATVIDEO", 0)!=0)
+		if (TWTW.mTvdtype == 0) {
+			if (Settings.System.getInt(getContentResolver(), "SYSTEM_FLOATVIDEO", 0) != 0)
 				Settings.System.putInt(getContentResolver(), "SYSTEM_FLOATVIDEO", 0);
 		}
 		TWTW.mReverseUnused = mTW.write(0xfff3, 0, 0, "car_reverse\nreverse_unused");
 		TWTW.mTvdresolution = getTvdResolution();
 	}
 
-	private void modifyBigDataToSD(String strOutFileName) throws IOException
-	{
-		InputStream myInput = new FileInputStream("/data/tw/boot0.img"); ;
-		OutputStream myOutput = new FileOutputStream(strOutFileName);
+	//kaicer add for android version
+	private static final HashMap<String, String> mHashMap = new HashMap<String, String>();
+
+	private void modifyBigDataToSD(String strOutFileName) throws IOException {
+		InputStream myInput = new FileInputStream("/data/tw/boot0.img");
+        OutputStream myOutput = new FileOutputStream(strOutFileName);
 		byte[] buffer = new byte[1024];
-		int i = 0,mDDRCLK = 0,mChecksum = 0;
+		int i = 0, mDDRCLK = 0, mChecksum = 0;
 		int length = myInput.read(buffer);
-		while(i < 8)
-		{
+		while (i < 8) {
 			myOutput.write(buffer, 0, length);
 			length = myInput.read(buffer);
-			i ++;
+			i++;
 		}
 
-		mChecksum |= (buffer[15]<<24)&0xff000000;
-		mChecksum |= (buffer[14]<<16)&0xff0000;
-		mChecksum |= (buffer[13]<<8)&0xff00;
-		mChecksum |= buffer[12]&0xff;
+		mChecksum |= (buffer[15] << 24) & 0xff000000;
+		mChecksum |= (buffer[14] << 16) & 0xff0000;
+		mChecksum |= (buffer[13] << 8) & 0xff00;
+		mChecksum |= buffer[12] & 0xff;
 
-		mDDRCLK |= (buffer[59]<<24)&0xff000000;
-		mDDRCLK |= (buffer[58]<<16)&0xff0000;
-		mDDRCLK |= (buffer[57]<<8)&0xff00;
-		mDDRCLK |= buffer[56]&0xff;
+		mDDRCLK |= (buffer[59] << 24) & 0xff000000;
+		mDDRCLK |= (buffer[58] << 16) & 0xff0000;
+		mDDRCLK |= (buffer[57] << 8) & 0xff00;
+		mDDRCLK |= buffer[56] & 0xff;
 
-		Log.d("tt","modifyBigDataToSD:checksum:0x"+Integer.toHexString(mChecksum)+" ddrclk:"+Integer.toHexString(mDDRCLK));
+		Log.d("tt", "modifyBigDataToSD:checksum:0x" + Integer.toHexString(mChecksum) + " ddrclk:" + Integer.toHexString(mDDRCLK));
 
-		if(mDDRCLK>720)
-		{
-			mChecksum -= (mDDRCLK-720);
+		if (mDDRCLK > 720) {
+			mChecksum -= (mDDRCLK - 720);
 			mDDRCLK = 720;
-			buffer[15] = (byte)((mChecksum&0xff000000)>>24);
-			buffer[14] = (byte)((mChecksum&0xff0000)>>16);
-			buffer[13] = (byte)((mChecksum&0xff00)>>8);
-			buffer[12] = (byte)(mChecksum&0xff);
+			buffer[15] = (byte) ((mChecksum & 0xff000000) >> 24);
+			buffer[14] = (byte) ((mChecksum & 0xff0000) >> 16);
+			buffer[13] = (byte) ((mChecksum & 0xff00) >> 8);
+			buffer[12] = (byte) (mChecksum & 0xff);
 
-			buffer[59] = (byte)((mDDRCLK&0xff000000)>>24);
-			buffer[58] = (byte)((mDDRCLK&0xff0000)>>16);
-			buffer[57] = (byte)((mDDRCLK&0xff00)>>8);
-			buffer[56] = (byte)(mDDRCLK&0xff);
+			buffer[59] = (byte) ((mDDRCLK & 0xff000000) >> 24);
+			buffer[58] = (byte) ((mDDRCLK & 0xff0000) >> 16);
+			buffer[57] = (byte) ((mDDRCLK & 0xff00) >> 8);
+			buffer[56] = (byte) (mDDRCLK & 0xff);
 		}
-		Log.d("tt","modifyBigDataToSD22:checksum:0x"+Integer.toHexString(mChecksum)+" ddrclk:"+Integer.toHexString(mDDRCLK));
+		Log.d("tt", "modifyBigDataToSD22:checksum:0x" + Integer.toHexString(mChecksum) + " ddrclk:" + Integer.toHexString(mDDRCLK));
 
 		myOutput.write(buffer, 0, length);
 
@@ -4992,163 +4550,102 @@ public class TWService extends Service {
 		myOutput.close();
 	}
 
-	private void checkDDRFreq()
-	{
-		if((mTW!=null)&&((getSysClassNode("/sys/kernel/debug/clk/pll_ddr0/clk_rate")/2000000)>720))
-		{
+	private void checkDDRFreq() {
+		if ((mTW != null) && ((getSysClassNode("/sys/kernel/debug/clk/pll_ddr0/clk_rate") / 2000000) > 720)) {
 			mTW.write(0x9f1a, 1, 0, "dd if=/dev/block/mmcblk0 of=/data/tw/boot0.img bs=1k count=9");
 			mTW.write(0x9f1a, 1, 0, "chmod 0755 /data/tw/boot0.img");
 			try {
 				modifyBigDataToSD("/data/tw/boot01.img");
 			} catch (Exception e) {
-				Log.d("tt","modifyBigDataToSD:"+e);
+				Log.d("tt", "modifyBigDataToSD:" + e);
 			}
-			if(new File("/data/tw/boot01.img").exists())
-			{
+			if (new File("/data/tw/boot01.img").exists()) {
 				mTW.write(0x9f1a, 1, 0, "chmod 0755 /data/tw/boot01.img");
 				mTW.write(0x9f1a, 1, 0, "dd if=/data/tw/boot01.img of=/dev/block/mmcblk0 bs=1k count=9");
 				mTW.write(0x9f1a, 1, 0, "rm -rf /data/tw/boot0.img");
 				mTW.write(0x9f1a, 1, 0, "rm -rf /data/tw/boot01.img");
 				mTW.write(0x9f1a, 1, 0, "sync");
 
-				UIView uiView = new UIView(getString(R.string.warning_reset),20);
+				UIView uiView = new UIView(getString(R.string.warning_reset), 20);
 				uiView.lock(true);
 				uiView.show();
 			}
 		}
 	}
 
-	private void checkUsbPort()
-	{
-		if(mTW.write(0xfff3, 0, 0, "usbc0\nusb_port_type")==0)//device
+	private void checkUsbPort() {
+		if (mTW.write(0xfff3, 0, 0, "usbc0\nusb_port_type") == 0)//device
 		{
 			UsbManager mUsbManager = (UsbManager) getSystemService(Context.USB_SERVICE);
-			if((mUsbManager!=null)&&(mUsbManager.getCurrentFunctions()!=UsbManager.FUNCTION_RNDIS))
-			{
+			if ((mUsbManager != null) && (mUsbManager.getCurrentFunctions() != UsbManager.FUNCTION_RNDIS)) {
 				mUsbManager.setScreenUnlockedFunctions(UsbManager.FUNCTION_RNDIS);
 			}
 		}
 	}
 
-	private void check360IC()
-	{
+	private void check360IC() {
 		int ret = getSysClassNode("/sys/devices/tp9930/error");
-		if(ret!=0)
-		{
-			if(((TWTW.mCsiuse<255)&&((TWTW.mTvdtype==0)||(TWTW.mTvdtype>4)))
-					||((TWTW.mCsiuse==255)&&(TWTW.mTvdtype!=2)))
+		if (ret != 0) {
+			if (((TWTW.mCsiuse < 255) && ((TWTW.mTvdtype == 0) || (TWTW.mTvdtype > 4)))
+					|| ((TWTW.mCsiuse == 255) && (TWTW.mTvdtype != 2)))
 				mHandler.sendEmptyMessageDelayed(SHOW360ERROR_START, 2000);
-		}
-		else if(check360idAndVersion()!=0)
-		{
+		} else if (check360idAndVersion() != 0) {
 			mHandler.sendEmptyMessageDelayed(SHOW360ERROR_START, 2000);
 		}
 	}
 
-	private int check360idAndVersion()
-	{
+	private int check360idAndVersion() {
 		int deviceid = get360Deviceid();
 		String bootver = getBootVersion();
-		if(((deviceid==1)||(deviceid==3))&&(bootver.contains("TP2856"))) return 1;
-		else if((deviceid==2)&&(!bootver.contains("TP2856"))) return 2;
+		if (((deviceid == 1) || (deviceid == 3)) && (bootver.contains("TP2856"))) return 1;
+		else if ((deviceid == 2) && (!bootver.contains("TP2856"))) return 2;
 		return 0;
 	}
 
-	//kaicer add for android version
-	private static HashMap<String, String> mHashMap = new HashMap<String, String>();
-	private static int checkAndroidVersion() {
-		StringBuilder sb = new StringBuilder("");
-		String sdstate = Environment.getExternalStorageState();
-		if ((sdstate!=null)&&sdstate.equals(Environment.MEDIA_MOUNTED)) {
-			try {
-				FileInputStream input;
-				input = new FileInputStream("/sdcard/.VersionSettings");
-				BufferedReader br = new BufferedReader(new InputStreamReader(
-						input, "utf-8"));
-				String line = null;
-				while (null != (line = br.readLine())) {
-					sb.append(line);
-				}
-				input.close();
-				br.close();
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-		}
-
-		if (!TextUtils.isEmpty(sb.toString())) {
-
-			String[] strings = sb.toString().split("\\+");
-			for (int i = 0; i < strings.length; i++) {
-				String[] tempStrings = strings[i].split("\\=");
-				if (tempStrings.length == 2) {
-					mHashMap.put(tempStrings[0], tempStrings[1]);
-				} else if (tempStrings.length == 1) {
-					mHashMap.put(tempStrings[0], " ");
-				}
-			}
-			if(mHashMap.get("PLATFORMDISPLAYSETTINGS")!=null)
-				return Integer.valueOf(mHashMap.get("PLATFORMDISPLAYSETTINGS"));
-			else
-				return 0;
-		}else{
-			return 0;
-		}
-	}
-
-	private void checkVersion()
-	{
-		if(new File("/sdcard/.VersionSettings").exists())
-		{
+	private void checkVersion() {
+		if (new File("/sdcard/.VersionSettings").exists()) {
 			int version = checkAndroidVersion();
-			if((version==4)&&(SystemProperties.getInt("persist.android.version", 0)!=11))
-				SystemProperties.set("persist.android.version","11");
-			else if((version==5)&&(SystemProperties.getInt("persist.android.version", 0)!=12))
-				SystemProperties.set("persist.android.version","12");
-			else if((version==6)&&(SystemProperties.getInt("persist.android.version", 0)!=13))
-				SystemProperties.set("persist.android.version","13");
+			if ((version == 4) && (SystemProperties.getInt("persist.android.version", 0) != 11))
+				SystemProperties.set("persist.android.version", "11");
+			else if ((version == 5) && (SystemProperties.getInt("persist.android.version", 0) != 12))
+				SystemProperties.set("persist.android.version", "12");
+			else if ((version == 6) && (SystemProperties.getInt("persist.android.version", 0) != 13))
+				SystemProperties.set("persist.android.version", "13");
 		}
 	}
 
-	private void checkSdcard()
-	{
-		if(new File("/mnt/user/0/primary").exists())
-		{
-			Log.d(TAG,"sdcard exist");
-		}
-		else
-		{
-			Log.d(TAG,"sdcard not exist");
+	private void checkSdcard() {
+		if (new File("/mnt/user/0/primary").exists()) {
+			Log.d(TAG, "sdcard exist");
+		} else {
+			Log.d(TAG, "sdcard not exist");
 			mTW.write(0x9f1a, 1, 0, "ln -s /storage/emulated/0 /mnt/user/0/primary");
 		}
 	}
 
-	private boolean checkSenderDpi()
-	{
-		if(isZsender)
-		{
+	private boolean checkSenderDpi() {
+		if (isZsender) {
 			String zdisp = SystemProperties.get("zj.zsender.display", "");
-			if(mdisp.equals(""))
-				mdisp = String.valueOf(mTW.write(0xfff3, 0, 0, "disp\nfb0_width"))+"x"+String.valueOf(mTW.write(0xfff3, 0, 0, "disp\nfb0_height"));
-			Log.d(TAG,"zdisp:"+zdisp+" mdisp:"+mdisp);
-			if(((zdisp.equals("1920x1080")||zdisp.equals("1440x540")||zdisp.equals("1280x768")||zdisp.equals("1280x480")||zdisp.equals("1024x768"))&&!zdisp.equals(mdisp))
-					||((zdisp.equals("1920x720")||zdisp.equals("1792x720")||zdisp.equals("1540x720"))&&!mdisp.equals("1920x720"))
-					||((zdisp.equals("1280x640")||zdisp.equals("1264x640"))&&!mdisp.equals("1280x640"))
-					||((zdisp.equals("1024x600")||zdisp.equals("800x480")||zdisp.equals("960x540")||zdisp.equals("1280x720")||zdisp.equals("1280x968")||zdisp.equals("1280x540"))&&!mdisp.equals("1024x600"))
-					||(zdisp.equals("800x600")&&!mdisp.equals("1024x768"))
-			)
-			{
+			if (mdisp.equals(""))
+				mdisp = mTW.write(0xfff3, 0, 0, "disp\nfb0_width") + "x" + mTW.write(0xfff3, 0, 0, "disp\nfb0_height");
+			Log.d(TAG, "zdisp:" + zdisp + " mdisp:" + mdisp);
+			if (((zdisp.equals("1920x1080") || zdisp.equals("1440x540") || zdisp.equals("1280x768") || zdisp.equals("1280x480") || zdisp.equals("1024x768")) && !zdisp.equals(mdisp))
+					|| ((zdisp.equals("1920x720") || zdisp.equals("1792x720") || zdisp.equals("1540x720")) && !mdisp.equals("1920x720"))
+					|| ((zdisp.equals("1280x640") || zdisp.equals("1264x640")) && !mdisp.equals("1280x640"))
+					|| ((zdisp.equals("1024x600") || zdisp.equals("800x480") || zdisp.equals("960x540") || zdisp.equals("1280x720") || zdisp.equals("1280x968") || zdisp.equals("1280x540")) && !mdisp.equals("1024x600"))
+					|| (zdisp.equals("800x600") && !mdisp.equals("1024x768"))
+			) {
 				Intent it = new Intent();
-				Log.d(TAG,"go to set "+zdisp);
+				Log.d(TAG, "go to set " + zdisp);
 				it.setClassName("com.android.settings", "com.android.settings.tw.FactorySettings");
 				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-				if(zdisp.equals("1024x600")||zdisp.equals("800x480")||zdisp.equals("960x540")||zdisp.equals("1280x720")||zdisp.equals("1280x968")||zdisp.equals("1280x540"))
+				if (zdisp.equals("1024x600") || zdisp.equals("800x480") || zdisp.equals("960x540") || zdisp.equals("1280x720") || zdisp.equals("1280x968") || zdisp.equals("1280x540"))
 					it.putExtra("zdisp", "1024x600");
-				else if(zdisp.equals("1920x720")||zdisp.equals("1792x720")||zdisp.equals("1540x720"))
+				else if (zdisp.equals("1920x720") || zdisp.equals("1792x720") || zdisp.equals("1540x720"))
 					it.putExtra("zdisp", "1920x720");
-				else if(zdisp.equals("1280x640")||zdisp.equals("1264x640"))
+				else if (zdisp.equals("1280x640") || zdisp.equals("1264x640"))
 					it.putExtra("zdisp", "1280x640");
-				else if(zdisp.equals("800x600"))
+				else if (zdisp.equals("800x600"))
 					it.putExtra("zdisp", "1024x768");
 				else
 					it.putExtra("zdisp", zdisp);
@@ -5157,56 +4654,6 @@ public class TWService extends Service {
 			}
 		}
 		return false;
-	}
-
-	private void checkCamera6Timeout()
-	{
-		int ret = getSysClassNode("/sys/devices/tp9930/cam6timeout");
-		if(ret==3)
-		{
-			if(mTW!=null)
-				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/cam6timeout 0");
-			kill360();
-			mHandler.postDelayed(new Runnable() {
-				@Override
-				public void run() {
-					start360Activity(false);
-				}
-			}, 3000);
-		}
-	}
-
-	private void check4Gmodule()
-	{
-		if(new File("/dev/ttyUSB8").exists())
-		{
-			Log.d(TAG,"youfang exist");
-			isYoufang4G = true;
-			//mTW.write(0x9f1a, 1, 0, "echo -e 'AT+ENPWRSAVE=1,1\r\n' > dev/ttyUSB4");
-		}
-	}
-
-	private void checkInstalledAPK()
-	{
-		app360Installed();
-		appOtherInstalled();
-	}
-
-	private void checkSenderAPK()
-	{
-		if(new File("/system/bin/z-sender").exists())
-			isZsender = true;
-		else if(new File("/system/app/CarPlay/CarPlay.apk").exists())
-			isCsender = true;
-		if(isZsender||isCsender)
-		{
-			if(Settings.System.getInt(getContentResolver(), "YZS_HIDE", 0)!=3)
-			{
-				Settings.System.putInt(getContentResolver(), "YZS_HIDE", 3);
-			}
-			if(SystemProperties.get("persist.service.aplogfs.enable", "").equals(""))
-				SystemProperties.set("persist.service.aplogfs.enable", "1");
-		}
 	}
 
 	private void checkGotoForward(int rev) {
@@ -5222,14 +4669,20 @@ public class TWService extends Service {
 		}
 	}
 
-		private void changeSenderAcc(int on)
-		{
-			//changeSenderHu(on);
-			if((isZsender||isCsender)&&(on!=0))
-			{
-				sendBroadcast(new Intent("com.unisound.intent.action.DO_HIDE3"));
-			}
+	private void checkCamera6Timeout() {
+		int ret = getSysClassNode("/sys/devices/tp9930/cam6timeout");
+		if (ret == 3) {
+			if (mTW != null)
+				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/tp9930/cam6timeout 0");
+			kill360();
+			mHandler.postDelayed(new Runnable() {
+				@Override
+				public void run() {
+					start360Activity(false);
+				}
+			}, 3000);
 		}
+	}
 	/*
 	private void changeSenderHu(int tosender)
 	{
@@ -5249,74 +4702,32 @@ public class TWService extends Service {
 		}
 	}*/
 
-		private void changeSenderReverse(int reverse)
-		{
-			if(reverse != 0)
-			{
-				if(isZsender)
-					mTW.write(0x9f1a, 1, 0, "rwrite /dev/zsender-fifo 'reverse to sender'");
-				else if(isCsender)
-					sendBroadcast(new Intent("android.intent.action.caplay.ShowCarplay"));
-			}
-			else
-			{
-				if(isZsender)
-					mTW.write(0x9f1a, 1, 0, "rwrite /dev/zsender-fifo 'reverse to hu'");
-				else if(isCsender)
-					sendBroadcast(new Intent("android.intent.action.caplay.HideCarplay"));
-			}
+	private void check4Gmodule() {
+		if (new File("/dev/ttyUSB8").exists()) {
+			Log.d(TAG, "youfang exist");
+			isYoufang4G = true;
+			//mTW.write(0x9f1a, 1, 0, "echo -e 'AT+ENPWRSAVE=1,1\r\n' > dev/ttyUSB4");
 		}
+	}
 
-		private boolean getNaviName(String packageName)
-		{
-			try {
-				BufferedReader br = null;
-				try {
-					br = new BufferedReader(new FileReader("/data/tw/navi_name"));
-					naviPackName = br.readLine();
-					//naviName = br.readLine();
-				} catch (Exception e) {
-				} finally {
-					if(br != null) {
-						br.close();
-						br = null;
-					}
-				}
-			} catch (Exception e) {
+	private void checkInstalledAPK() {
+		app360Installed();
+		appOtherInstalled();
+	}
 
+	private void checkSenderAPK() {
+		if (new File("/system/bin/z-sender").exists())
+			isZsender = true;
+		else if (new File("/system/app/CarPlay/CarPlay.apk").exists())
+			isCsender = true;
+		if (isZsender || isCsender) {
+			if (Settings.System.getInt(getContentResolver(), "YZS_HIDE", 0) != 3) {
+				Settings.System.putInt(getContentResolver(), "YZS_HIDE", 3);
 			}
-			if(packageName.equals(naviPackName))
-				return true;
-			else
-				return false;
+			if (SystemProperties.get("persist.service.aplogfs.enable", "").equals(""))
+				SystemProperties.set("persist.service.aplogfs.enable", "1");
 		}
-
-	private Thread setNaviNameThread = new Thread() {
-
-        @Override
-        public void run() {
-            try {
-                BufferedWriter bw = null;
-                try {
-                    bw = new BufferedWriter(new FileWriter("/data/tw/navi_name"));
-                    bw.write(naviPackName);
-                    bw.write('\n');
-					bw.write(naviName);
-                    bw.write('\n');
-                    bw.flush();
-                } catch (Exception e) {
-                    new File("/data/tw/navi_name").delete();
-                } finally {
-                    if(bw != null) {
-                        bw.close();
-                        bw = null;
-                    }
-                }
-                FileUtils.setPermissions("/data/tw/navi_name", 0666, -1, -1);
-            } catch (Exception e) {
-            }
-        }
-    };
+	}
 
     private void setNaviName(String packageName) {
         Log.i("AHHHHHHMMMMMMMMAAAADDDDDD", "setNaviName:  " + packageName);
@@ -5392,7 +4803,91 @@ public class TWService extends Service {
 //        });
 	}
 
+	private void changeSenderAcc(int on) {
+		//changeSenderHu(on);
+		if ((isZsender || isCsender) && (on != 0)) {
+			sendBroadcast(new Intent("com.unisound.intent.action.DO_HIDE3"));
+		}
+	}
 
+	private void showPasswordPage() {
+		//show PasswordActivity
+
+//activity
+//		if(mPasswordPage == 0) {
+//			if (!TWApp.isPassWordEntered) {
+//				Intent intent = new Intent(this, PasswordActivity.class);
+//				intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+//				intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+//
+//				try {
+//					startActivity(intent);
+//				} catch (Exception e) {
+//					throw new RuntimeException(e);
+//				}
+//
+//			}
+//		}
+
+//		service
+//		Intent svcPassword = null ;
+//
+//		if(svcPassword==null) {
+//			svcPassword = new Intent(this, PasswordOverlayService.class);
+//		}
+//			startService(svcPassword);
+
+	}
+
+	private void changeSenderReverse(int reverse) {
+		if (reverse != 0) {
+			if (isZsender)
+				mTW.write(0x9f1a, 1, 0, "rwrite /dev/zsender-fifo 'reverse to sender'");
+			else if (isCsender)
+				sendBroadcast(new Intent("android.intent.action.caplay.ShowCarplay"));
+		} else {
+			if (isZsender)
+				mTW.write(0x9f1a, 1, 0, "rwrite /dev/zsender-fifo 'reverse to hu'");
+			else if (isCsender)
+				sendBroadcast(new Intent("android.intent.action.caplay.HideCarplay"));
+		}
+	}
+
+
+	private void saveForgroundAppPackage() {
+		String forgroundPackage = getTopApplication(this);
+
+		//save forgroundPackage to shared prefrences
+		SharedPreferences prefs = getSharedPreferences(getPackageName(), Context.MODE_PRIVATE);
+		SharedPreferences.Editor ed = prefs.edit();
+		ed.putString("FORGROUNDAPP", forgroundPackage);
+		ed.apply();
+	}
+
+	private String getSavedForgroundAppPackage() {
+		SharedPreferences prefs = getSharedPreferences(getPackageName(), Context.MODE_PRIVATE);
+		return prefs.getString("FORGROUNDAPP", "0");
+	}
+
+	private boolean getNaviName(String packageName) {
+		try {
+			BufferedReader br = null;
+			try {
+				br = new BufferedReader(new FileReader("/data/tw/navi_name"));
+				naviPackName = br.readLine();
+				//naviName = br.readLine();
+			} catch (Exception e) {
+			} finally {
+				if (br != null) {
+					br.close();
+					br = null;
+				}
+			}
+		} catch (Exception e) {
+
+		}
+        return packageName.equals(naviPackName);
+	}
 
 	@Override
 	public void onCreate() {
@@ -5420,15 +4915,15 @@ public class TWService extends Service {
 		checkSenderAPK();
 		//checkNaviAPK();
 		mToast = Toast.makeText(this, "", Toast.LENGTH_SHORT);
-		((TextView)mToast.getView().findViewById(com.android.internal.R.id.message)).setTextSize(30.0F);
+		((TextView) mToast.getView().findViewById(com.android.internal.R.id.message)).setTextSize(30.0F);
 //		mAirPanel = new AirPanel(this);
 		mFRadarView = new FRadarView();
 		mButtonView = new ButtonView();
 		mDoorView = new DoorView();
 		mTAVIEW = new TAView();
-		mActivityManager = (ActivityManager)getSystemService(ACTIVITY_SERVICE);
-		mAudioManager = (AudioManager)getSystemService(AUDIO_SERVICE);
-		mUiModeManager = (UiModeManager)getSystemService(UiModeManager.class);
+		mActivityManager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+		mAudioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
+		mUiModeManager = getSystemService(UiModeManager.class);
 		mHandler.sendEmptyMessageDelayed(INITAUDIOMANAGER, 2000);
 		isStartRecorder = Settings.System.getInt(getContentResolver(), "SYSTEM_RECORDER", 0) != 0;
 		isStartNavi = Settings.System.getInt(getContentResolver(), "SYSTEM_NAVI2", 0) != 0;
@@ -5440,9 +4935,9 @@ public class TWService extends Service {
 		mServiceHandler = new ServiceHandler(mServiceLooper);
 		mTW = TWTW.open();
 //        generateTextViews("start up text");
-		if(mTW != null) {
+		if (mTW != null) {
 			copyThemeToDefaultDir();
-			mTW.write(0x9f1a, 1, 0, "tinymix 3 " + mMusic/3);
+			mTW.write(0x9f1a, 1, 0, "tinymix 3 " + mMusic / 3);
 			checkSdcard();
 			checkGpsType();
 			checkTvdType();
@@ -5456,12 +4951,18 @@ public class TWService extends Service {
 			f.addAction(Intent.ACTION_MEDIA_UNMOUNTED);
 			f.addDataScheme("file");
 			registerReceiver(mMediaReceiver, f);
-			if(new File("/mnt/sdcard").canRead()) sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///mnt/sdcard");
-			if(new File("/storage/extsd0").canRead()) sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///storage/extsd0");
-			if(new File("/storage/extsd1").canRead()) sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///storage/extsd1");
-			if(new File("/storage/usb0").canRead()) sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///storage/usb0");
-			if(new File("/storage/usb1").canRead()) sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///storage/usb1");
-			if(new File("/storage/usb2").canRead()) sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///storage/usb2");
+			if (new File("/mnt/sdcard").canRead())
+				sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///mnt/sdcard");
+			if (new File("/storage/extsd0").canRead())
+				sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///storage/extsd0");
+			if (new File("/storage/extsd1").canRead())
+				sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///storage/extsd1");
+			if (new File("/storage/usb0").canRead())
+				sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///storage/usb0");
+			if (new File("/storage/usb1").canRead())
+				sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///storage/usb1");
+			if (new File("/storage/usb2").canRead())
+				sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///storage/usb2");
 			IntentFilter p = new IntentFilter();
 			p.addAction(Intent.ACTION_PACKAGE_ADDED);
 			p.addDataScheme("package");
@@ -5502,19 +5003,19 @@ public class TWService extends Service {
 				@Override
 				public boolean pollEvent(int what, int arg1, int arg2, Object obj3, Object obj4) {
 					try {
-						if(what == NET_MSG) {
+						if (what == NET_MSG) {
 							generateTextViews("NET_MSG received");
 							Log.d(TAG, "what=0x9f1d" + "arg1=" + arg1 + "arg2=" + arg2);
-							if(bSleep) {
+							if (bSleep) {
 								mTW.write(0x9f1a, 1, 0, "rwrite /sys/power/state on");
-								if(mSR != 0x02) {
+								if (mSR != 0x02) {
 									Log.e(TAG, "BUGBUG");
 								}
 								Log.i(TAG, "-SLEEP3");
-								if(arg1 > 0 && net_arg1 != arg1) {
+								if (arg1 > 0 && net_arg1 != arg1) {
 									net_arg1 = arg1;
 									mHandler.sendMessageDelayed(mHandler.obtainMessage(NET_MSG_DELAYED, arg1, 0), 1000);
-									switch(arg1) {
+									switch (arg1) {
 										case 1:
 										case 2:
 										case 3:
@@ -5522,7 +5023,7 @@ public class TWService extends Service {
 													.setFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
 													.putExtra("arg1", arg1)
 													.putExtra("arg2", arg2)
-													.putExtra("obj3", (String)obj3));
+													.putExtra("obj3", (String) obj3));
 											break;
 									}
 								}
@@ -5530,15 +5031,15 @@ public class TWService extends Service {
 								mHandler.sendEmptyMessageDelayed(NET_MSG_TIMEOUT, 60000);
 							}
 							return true;
-						} else if(what == 0x8202 || what == 0x0202) {
+						} else if (what == 0x8202 || what == 0x0202) {
 							Log.d("HAMEDHAMEDHAMED", "0x0202");
 							Log.d("HAMEDHAMEDHAMED", "what=" + Integer.toHexString(what) + "arg1=" + Integer.toHexString(arg1) + "arg2=" + Integer.toHexString(arg2));
 							Log.d("HAMEDHAMEDHAMED", "mSR=" + mSR);
 							Log.d("HAMEDHAMEDHAMED", "mSource=" + mSource);
-							switch(arg1) {
+							switch (arg1) {
 								case 0x01: {
 									generateTextViews("0x8202 or 0x0202 arg1 0x01 received");
-									if(mSR == 0 && SystemProperties.getInt("sys.boot_completed", 0) == 1) {
+									if (mSR == 0 && SystemProperties.getInt("sys.boot_completed", 0) == 1) {
 
 										saveForgroundAppPackage();//rayan
 
@@ -5549,45 +5050,44 @@ public class TWService extends Service {
 										sleepPath = getSleepPath();
 										sleepSource = mSource;
 										//sleepMode = SystemProperties.getInt("persist.tw.sleepmode", 0);
-										if((sleepMode & 0x03) == 0x03) {
+										if ((sleepMode & 0x03) == 0x03) {
 										}
 										//closeGps();
-										if(!isYoufang4G)
-										{
+										if (!isYoufang4G) {
 											setAirplaneModeOn(true);
-										}
-										else
-										{
+										} else {
 											SystemProperties.set("sys.tw.wifitoggle", "0");
-											if(isWifiApOn()) setWifiAp(false);
+											if (isWifiApOn()) setWifiAp(false);
 											bWifiWakeupOn = isWifiWakeupOn();
 											Settings.System.putInt(getContentResolver(), "SYSTEM_WIFIWAKEUP", bWifiWakeupOn ? 1 : 0);
-											if(bWifiWakeupOn) setWifiWakeup(false);
+											if (bWifiWakeupOn) setWifiWakeup(false);
 											bWifiScanOn = isWifiScanOn();
 											Settings.System.putInt(getContentResolver(), "SYSTEM_WIFISCAN", bWifiScanOn ? 1 : 0);
-											if(bWifiScanOn) setWifiScan(false);
+											if (bWifiScanOn) setWifiScan(false);
 											bWifiOn = isWifiOn();
 											Settings.System.putInt(getContentResolver(), "SYSTEM_WIFI", bWifiOn ? 1 : 0);
-											if(bWifiOn) setWifi(false);
+											if (bWifiOn) setWifi(false);
 										}
 
 										sendBroadcast(new Intent(YZS_DO_SHUTDOWN));
 										mShutdownTime = 0;
 										mTW.write(0x9f10, 0, (sleepMode & 0x03) == 0x03 ? 7000 : 3000);
-										sleep(mSource,false);
+										sleep(mSource, false);
 										killRecentTasks(true);
 										mTW.write(0x9f1a, 2);
-										SystemProperties.set("sys.tw.forcepip","0");
-										if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages(true);
+										SystemProperties.set("sys.tw.forcepip", "0");
+										if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
+											killPackages(true);
 									} else {
 										Log.e(TAG, "BUGBUG");
 									}
 									if (getSystemVersion().contains("QZS")) {
-										new Thread(){
+										new Thread() {
 											public void run() {
 												unregisterDvrConnect();
-											};
-										}.start();
+											}
+
+                                        }.start();
 									}
 									break;
 								}
@@ -5596,19 +5096,16 @@ public class TWService extends Service {
 									generateTextViews("0x8202 or 0x0202 arg1 0x03 received");
 									if (arg2 == 0x01) {
 										generateTextViews("0x8202 or 0x0202 arg1 0x01 received");
-										if(!bPoweroff)
-										{
+										if (!bPoweroff) {
 											bPoweroff = true;
-											sleep(mSource,true);
+											sleep(mSource, true);
 										}
-									}
-									else {
+									} else {
 										//                                     String x = "0x" + Integer.toHexString(arg2);
 										//                                      generateTextViews("0x8202 or 0x0202 arg2 " + x + "  received");
-										if(bPoweroff)
-										{
+										if (bPoweroff) {
 											bPoweroff = false;
-											resume(mSource,true);
+											resume(mSource, true);
 										}
 									}
 									break;
@@ -5616,8 +5113,8 @@ public class TWService extends Service {
 
 								case 0x04: {
 									generateTextViews("0x8202 or 0x0202 arg1 0x04 received");
-									if(!bSleep && SystemProperties.getInt("sys.boot_completed", 0) == 1) {
-										if(mSR == 0) {
+									if (!bSleep && SystemProperties.getInt("sys.boot_completed", 0) == 1) {
+										if (mSR == 0) {
 											Log.i(TAG, "+SLEEP5");
 											mSR = 0x02;
 											isMusicResume = false;
@@ -5625,31 +5122,29 @@ public class TWService extends Service {
 											sleepSource = mSource;
 											//sleepMode = SystemProperties.getInt("persist.tw.sleepmode", 0);
 											//closeGps();
-											if(!isYoufang4G)
-											{
+											if (!isYoufang4G) {
 												setAirplaneModeOn(true);
-											}
-											else
-											{
+											} else {
 												SystemProperties.set("sys.tw.wifitoggle", "0");
-												if(isWifiApOn()) setWifiAp(false);
+												if (isWifiApOn()) setWifiAp(false);
 												bWifiWakeupOn = isWifiWakeupOn();
 												Settings.System.putInt(getContentResolver(), "SYSTEM_WIFIWAKEUP", bWifiWakeupOn ? 1 : 0);
-												if(bWifiWakeupOn) setWifiWakeup(false);
+												if (bWifiWakeupOn) setWifiWakeup(false);
 												bWifiScanOn = isWifiScanOn();
 												Settings.System.putInt(getContentResolver(), "SYSTEM_WIFISCAN", bWifiScanOn ? 1 : 0);
-												if(bWifiScanOn) setWifiScan(false);
+												if (bWifiScanOn) setWifiScan(false);
 												bWifiOn = isWifiOn();
 												Settings.System.putInt(getContentResolver(), "SYSTEM_WIFI", bWifiOn ? 1 : 0);
-												if(bWifiOn) setWifi(false);
+												if (bWifiOn) setWifi(false);
 											}
 
 											sendBroadcast(new Intent(YZS_DO_SHUTDOWN));
-											sleep(sleepSource,false);
+											sleep(sleepSource, false);
 											killRecentTasks(true);
 											mTW.write(0x9f1a, 2);
-											if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages(false);
-										} else if(mSR == 0x01) {
+											if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
+												killPackages(false);
+										} else if (mSR == 0x01) {
 											Log.i(TAG, "+SLEEP4");
 											mSR = 0x02;
 										} else {
@@ -5661,10 +5156,10 @@ public class TWService extends Service {
 										mHandler.removeMessages(NET_MSG_TIMEOUT);
 										mHandler.removeMessages(SHUTDOWN);
 										netRun = -1;
-										if((sleepMode & 0x03) == 0x03) {
+										if ((sleepMode & 0x03) == 0x03) {
 										}
 										sendBroadcast(new Intent(YZS_DO_SLEEP));
-										if((sleepMode & 0x03) == 0x03) {
+										if ((sleepMode & 0x03) == 0x03) {
 											try {
 												Thread.sleep(200);
 											} catch (Exception e) {
@@ -5672,21 +5167,22 @@ public class TWService extends Service {
 											Log.i(TAG, "netRun=" + netRun);
 										}
 										//if((sleepMode & 0x01) == 0x00 || netRun < 0) setAirplaneModeOn(true);
-										if((sleepMode & 0x03) != 0x03 || netRun < 0) {
+										if ((sleepMode & 0x03) != 0x03 || netRun < 0) {
 											try {
 												Thread.sleep(200);
 											} catch (Exception e) {
 											}
 											Log.i(TAG, "netRun=" + netRun);
 										}
-										if(SystemProperties.getInt("persist.tw.kill", 0) == 0) killPackages(true);
+										if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
+											killPackages(true);
 										Log.i(TAG, "+SLEEP");
 										mTW.write(0x0202, 0x04);
 										bSleep = true;
-										((PowerManager)getSystemService(POWER_SERVICE)).goToSleep(SystemClock.uptimeMillis());
+										((PowerManager) getSystemService(POWER_SERVICE)).goToSleep(SystemClock.uptimeMillis());
 										mHandler.removeMessages(SLEEP_TIMEOUT);
 										mHandler.sendEmptyMessageDelayed(SLEEP_TIMEOUT, 3000);
-										SystemProperties.set("sys.tw.forcepip","0");
+										SystemProperties.set("sys.tw.forcepip", "0");
 										//mTW.write(0x9f1a, 1, 0, "rwrite /sys/power/state mem");
 									}
 									break;
@@ -5694,9 +5190,9 @@ public class TWService extends Service {
 								case 0x05: {
 
 									generateTextViews("0x8202 or 0x0202 arg1 0x05 received");
-									if(bSleep) {
+									if (bSleep) {
 
-										Log.i("HAMEDHAMEDHAMED","ACC on ACC on");
+										Log.i("HAMEDHAMEDHAMED", "ACC on ACC on");
 
 
 										bSleep = false;
@@ -5704,7 +5200,7 @@ public class TWService extends Service {
 										mTW.write(0x9f1a, 1, 0, "rwrite /sys/power/state on");
 										mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/usbpower 1");
 										//mTW.write(0x0202, 0x05);
-										if(mSR == 0x02) {
+										if (mSR == 0x02) {
 											mSR = 0;
 										} else {
 											Log.e(TAG, "BUGBUG");
@@ -5715,37 +5211,33 @@ public class TWService extends Service {
 										mHandler.postDelayed(new Runnable() {
 											@Override
 											public void run() {
-												if(mSR==0)
-												{
+												if (mSR == 0) {
 													Log.i("bt", "check bt status");
 													sendBroadcast(new Intent(YZS_CHECK_BTSTATUS));
 												}
 											}
 										}, 15000);
 										//openGps();
-										if(!isYoufang4G)
-										{
+										if (!isYoufang4G) {
 											setAirplaneModeOn(false);
-										}
-										else
-										{
+										} else {
 											SystemProperties.set("sys.tw.wifitoggle", "1");
-											if(bWifiOn) {
+											if (bWifiOn) {
 												bWifiOn = false;
 												setWifi(true);
 											}
-											if(bWifiWakeupOn) {
+											if (bWifiWakeupOn) {
 												bWifiWakeupOn = false;
 												setWifiWakeup(true);
 											}
-											if(bWifiScanOn) {
+											if (bWifiScanOn) {
 												bWifiScanOn = false;
 												setWifiScan(true);
 											}
 										}
 
 										//=======================================
-										usbBroadcastIsAllowed = false ;
+										usbBroadcastIsAllowed = false;
 										//=======================================
 
 										mHandler.postDelayed(new Runnable() {
@@ -5753,19 +5245,18 @@ public class TWService extends Service {
 											public void run() {
 												Log.i(TAG, "-SLEEP");
 												//setAirplaneModeOn(false);
-												resume(sleepSource,false);
-												if(mReverse == 0 && mPasswordPage ==0) {
-													resumeForgroundApp(getSavedForgroundAppPackage(),sleepSource,false);//rayan
+												resume(sleepSource, false);
+												if (mReverse == 0 && mPasswordPage == 0) {
+													resumeForgroundApp(getSavedForgroundAppPackage(), sleepSource, false);//rayan
 												}
 
 //												mAudioManager.requestAudioFocus(mAFChangeListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);//rayan
-												if(isAutostart360())
-												{
-													if(!isLd360)
+												if (isAutostart360()) {
+													if (!isLd360)
 														start360Activity(true);
 													setResumeMusic(40000);
-												}else{
-													if(isZt360){
+												} else {
+													if (isZt360) {
 														try {
 															Intent it = getPackageManager().getLaunchIntentForPackage("cn.cardoor.zt360");
 															it.putExtra("activityGone", true);
@@ -5813,29 +5304,26 @@ public class TWService extends Service {
 								}
 								case 0x09: {
 									generateTextViews("0x8202 or 0x0202 arg1 0x09 received");
-									if(mSR == 0x01) {
+									if (mSR == 0x01) {
 										generateTextViews("0x8202 or 0x0202 mSR 0x01 received");
 										mSR = 0;
 										bPoweroff = false;
 										mHandler.removeMessages(SHUTDOWN);
 										mHandler.removeMessages(SLEEP_TIMEOUT);
 										//openGps();
-										if(!isYoufang4G)
-										{
+										if (!isYoufang4G) {
 											setAirplaneModeOn(false);
-										}
-										else
-										{
+										} else {
 											SystemProperties.set("sys.tw.wifitoggle", "1");
-											if(bWifiOn) {
+											if (bWifiOn) {
 												bWifiOn = false;
 												setWifi(true);
 											}
-											if(bWifiWakeupOn) {
+											if (bWifiWakeupOn) {
 												bWifiWakeupOn = false;
 												setWifiWakeup(true);
 											}
-											if(bWifiScanOn) {
+											if (bWifiScanOn) {
 												bWifiScanOn = false;
 												setWifiScan(true);
 											}
@@ -5843,10 +5331,9 @@ public class TWService extends Service {
 										Log.i(TAG, "-STANDBY");
 										mTW.write(0x0202, 0x09);
 										mTW.write(REQUEST_BT, 2, 1);
-										resume(sleepSource,false);
-										if(isAutostart360())
-										{
-											if(!isLd360)
+										resume(sleepSource, false);
+										if (isAutostart360()) {
+											if (!isLd360)
 												start360Activity(true);
 											setResumeMusic(40000);
 										}
@@ -5861,10 +5348,9 @@ public class TWService extends Service {
 									} else {
 										generateTextViews("0x8202 or 0x0202 mSR " + mSR + " received");
 										Log.e(TAG, "BUGBUG");
-										if(bPoweroff)
-										{
+										if (bPoweroff) {
 											bPoweroff = false;
-											resume(mSource,true);
+											resume(mSource, true);
 										}
 									}
 									break;
@@ -5877,60 +5363,45 @@ public class TWService extends Service {
 									mTW.write(0x0202, 0x06, mSR);
 									mTimeClick = 0;
 									checkSenderDpi();
-									if(isRoundadas||isBaony||isZt360||isTWDvr||isAt360||isLd360)
+									if (isRoundadas || isBaony || isZt360 || isTWDvr || isAt360 || isLd360)
 										checkCamera6Timeout();
-									if(arg1==0x0a)
+									if (arg1 == 0x0a)
 										mHandler.removeMessages(SLEEP_TIMEOUT);
-									if((mSR==0)&&(arg1==0x06))
-									{
-										if(checkFreeCache()<30000)
-										{
-											if(SystemProperties.getInt("sys.drop_cache", 0) !=1 )
-											{
-												SystemProperties.set("sys.drop_cache","1");
-												Log.d("kaicer","sys.drop_cache");
+									if ((mSR == 0) && (arg1 == 0x06)) {
+										if (checkFreeCache() < 30000) {
+											if (SystemProperties.getInt("sys.drop_cache", 0) != 1) {
+												SystemProperties.set("sys.drop_cache", "1");
+												Log.d("kaicer", "sys.drop_cache");
 											}
 										}
-										if(checkFreemem()<100000)
-										{
+										if (checkFreemem() < 100000) {
 											//mTW.write(0x8201, 0x01, 0x53);
 											mHandler.sendEmptyMessageDelayed(START_FREEMEM, 100);
 										}
 										int tmp = getCpuTemp();
-										if("1".equals(SystemProperties.get("persist.service.cpuhotwarning.enable", "0")))
-										{
+										if ("1".equals(SystemProperties.get("persist.service.cpuhotwarning.enable", "0"))) {
 											//Log.d(TAG,"CPU temp:"+tmp);
-											if(cpuHot)
-											{
-												if(tmp<=120)
-												{
+											if (cpuHot) {
+												if (tmp <= 120) {
 													mHandler.sendEmptyMessageDelayed(CPUTOHOT_END, 100);
 													cpuHot = false;
 												}
-											}
-											else
-											{
-												if(tmp>=123)
-												{
+											} else {
+												if (tmp >= 123) {
 													mHandler.sendEmptyMessageDelayed(CPUTOHOT_START, 100);
 													cpuHot = true;
-												}
-												else
-												{
+												} else {
 													mHandler.sendEmptyMessageDelayed(CPUTEMP_SHOW, 100);
 												}
 											}
-											if(!cpuHotEnable)
+											if (!cpuHotEnable)
 												cpuHotEnable = true;
-										}
-										else
-										{
-											if(cpuHotEnable)
-											{
+										} else {
+											if (cpuHotEnable) {
 												mHandler.sendEmptyMessageDelayed(CPUTOHOT_END, 100);
 												cpuHotEnable = false;
 											}
-											Log.d(TAG,"Nodisp CPU temp:"+tmp);
+											Log.d(TAG, "Nodisp CPU temp:" + tmp);
 										}
 									}
 							/*
@@ -5975,13 +5446,13 @@ public class TWService extends Service {
 			mTW.write(0x010b, 0xff);
 			mTW.write(0x0404, 0xff);
 			// mTW.write(0x9f17, 1);
-			if(Settings.System.getInt(getContentResolver(), "SYSTEM_USB0", 1) == 0) {
+			if (Settings.System.getInt(getContentResolver(), "SYSTEM_USB0", 1) == 0) {
 				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/soc.0/1c14000.ehci0-controller/ehci_enable 0");
 			}
-			if(Settings.System.getInt(getContentResolver(), "SYSTEM_USB1", 1) == 0) {
+			if (Settings.System.getInt(getContentResolver(), "SYSTEM_USB1", 1) == 0) {
 				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/soc.0/1c19000.ehci1-controller/ehci_enable 0");
 			}
-			if(Settings.System.getInt(getContentResolver(), "SYSTEM_USB2", 1) == 0) {
+			if (Settings.System.getInt(getContentResolver(), "SYSTEM_USB2", 1) == 0) {
 				mTW.write(0x9f1a, 1, 0, "rwrite /sys/devices/soc.0/1c1c000.ehci2-controller/ehci_enable 0");
 			}
 			/*
@@ -6008,7 +5479,7 @@ public class TWService extends Service {
 				@Override
 				public void run() {
 					Log.d(TAG, "BOOT_COMPLETED");
-					if(SystemProperties.getInt("sys.boot_completed", 0) == 1) {
+					if (SystemProperties.getInt("sys.boot_completed", 0) == 1) {
 						/*
 						if(SystemProperties.getInt("sys.tw.location", -1) < 0) {
 							final byte td[] = {0x23, 0x3e, 0x05, 0x01, 0x00, 0x00, 0x06, 0x17};
@@ -6022,42 +5493,37 @@ public class TWService extends Service {
 								autoTime = Settings.Global.getInt(getContentResolver(), Settings.Global.AUTO_TIME, 1) != 0;
 								//if(autoTime) speedMode();
 								speedMode();
-								if(!isYoufang4G)
-								{
+								if (!isYoufang4G) {
 									setAirplaneModeOn(false);
-								}
-								else
-								{
-									if(Settings.System.getInt(getContentResolver(), "SYSTEM_WIFI", 0) == 1) {
-										if(!isWifiOn())
+								} else {
+									if (Settings.System.getInt(getContentResolver(), "SYSTEM_WIFI", 0) == 1) {
+										if (!isWifiOn())
 											setWifi(true);
 									}
-									if(Settings.System.getInt(getContentResolver(), "SYSTEM_WIFIAP", 0) == 1) {
-										if(!isWifiApOn()) setWifiAp(true);
+									if (Settings.System.getInt(getContentResolver(), "SYSTEM_WIFIAP", 0) == 1) {
+										if (!isWifiApOn()) setWifiAp(true);
 									}
-									if(Settings.System.getInt(getContentResolver(), "SYSTEM_WIFIWAKEUP", 0) == 1) {
-										if(!isWifiWakeupOn())
+									if (Settings.System.getInt(getContentResolver(), "SYSTEM_WIFIWAKEUP", 0) == 1) {
+										if (!isWifiWakeupOn())
 											setWifiWakeup(true);
 									}
-									if(Settings.System.getInt(getContentResolver(), "SYSTEM_WIFISCAN", 0) == 1) {
-										if(!isWifiScanOn())
+									if (Settings.System.getInt(getContentResolver(), "SYSTEM_WIFISCAN", 0) == 1) {
+										if (!isWifiScanOn())
 											setWifiScan(true);
 									}
 								}
-								if(isAutostart360()&&(!isTWDvr))
+								if (isAutostart360() && (!isTWDvr))
 									mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/car_reverse/start360 1");
-								if(mSR == 0x02) {
+								if (mSR == 0x02) {
 									mHandler.postDelayed(new Runnable() {
 										@Override
 										public void run() {
 											mTW.write(0x0202, 0x07);
 										}
 									}, 2000);
-								}
-								else if(!checkSenderDpi())
-								{
+								} else if (!checkSenderDpi()) {
 									check360IC();
-									if(isAutostart360()&&(!copyFiles)&&(!isLd360))
+									if (isAutostart360() && (!copyFiles) && (!isLd360))
 										start360Activity(true);
 								}
 								// mTW.write(0x9f17, 1);//changed by ph for reverse_ready delay in 12nd Nov 2018
@@ -6066,7 +5532,7 @@ public class TWService extends Service {
 						mTW.write(0x9f17, 1);
 						/**********added by ph for carplay && AA ***************/
 						Intent intent = new Intent("com.zjinnova.zlink");
-						intent.putExtra("command","ACTION_ENTER");
+						intent.putExtra("command", "ACTION_ENTER");
 						sendBroadcast(intent);
 						Log.d(TAG, "Z-LINK ACTION_ENTER");
 					} else {
@@ -6077,7 +5543,7 @@ public class TWService extends Service {
 //			mHandler.sendEmptyMessageDelayed(HEARTBEAT, 10000);
 			try {
 				oem = mTW.write(0xfff1);
-				switch(oem) {
+				switch (oem) {
 					case 0x0108:
 					case 0x0122:
 						mStartTA = 3;
@@ -6091,25 +5557,25 @@ public class TWService extends Service {
 			try {
 				oem = mTW.write(0xfff1);
 				String device = SystemProperties.get("ro.fota.device").split("_")[1];
-				if("0000".equals(device)) {
-					if(oem == 0x0302) {
+				if ("0000".equals(device)) {
+					if (oem == 0x0302) {
 						// OK
 					} else {
 						String locale = Locale.getDefault().getLanguage();
-						if(locale.startsWith("ru") || locale.startsWith("iw") || locale.startsWith("ar")
+						if (locale.startsWith("ru") || locale.startsWith("iw") || locale.startsWith("ar")
 								|| locale.startsWith("pt") || locale.startsWith("tr") || locale.startsWith("fr")) {
 							//new UIView(true).show();
-						} else if(oem == 0x0100) {
+						} else if (oem == 0x0100) {
 							// Blacklist
 							//new UIView().show();
 						} else {
 							// OK
 						}
 					}
-				}else if("0100".equals(device) ||"0301".equals(device) || "0302".equals(device)) {
+				} else if ("0100".equals(device) || "0301".equals(device) || "0302".equals(device)) {
 					// Blacklist
 					new UIView().show();
-				}else if(String.format("%04X", oem).equals(device)) {
+				} else if (String.format("%04X", oem).equals(device)) {
 					// only support Tall Version
 					// OK
 				} else {
@@ -6122,12 +5588,12 @@ public class TWService extends Service {
 		} else {
 			Log.e(TAG, "BUGBUG");
 		}
-		mVolumePanel = new VolumePanel(this,mTW);
+		mVolumePanel = new VolumePanel(this, mTW);
 		mHandler.sendEmptyMessage(YOUTUBE);
-		if(mTW != null)
+		if (mTW != null)
 			mTW.write(RETURN_BRAKE, 0xff);
 		initWindow();
-		if(isZsender)
+		if (isZsender)
 			mHandler.sendEmptyMessageDelayed(START_SENDER, 300);
 
 		IntentFilter easyconn = new IntentFilter();
@@ -6143,21 +5609,20 @@ public class TWService extends Service {
 		}
 
 		//PIP config
-		String forcePipTag = SystemProperties.get("persist.tw.forcepip","1");
-		if(!getSystemVersion().contains("WINDOW")){//isn't Pip system
-			if(!TextUtils.equals(forcePipTag,"0")){
-				SystemProperties.set("persist.tw.forcepip","0");
+		String forcePipTag = SystemProperties.get("persist.tw.forcepip", "1");
+		if (!getSystemVersion().contains("WINDOW")) {//isn't Pip system
+			if (!TextUtils.equals(forcePipTag, "0")) {
+				SystemProperties.set("persist.tw.forcepip", "0");
 			}
-		}else{
+		} else {
 			SharedPreferences sp = getSharedPreferences(TAG, 0);
-			if(sp.getBoolean(getSystemVersion(), true)){
-				SystemProperties.set("persist.tw.forcepip","1");
+			if (sp.getBoolean(getSystemVersion(), true)) {
+				SystemProperties.set("persist.tw.forcepip", "1");
 				sp.edit().putBoolean(getSystemVersion(), false).commit();
 			}
 		}
-		String newForcePipTag = SystemProperties.get("persist.tw.forcepip","1");
+		String newForcePipTag = SystemProperties.get("persist.tw.forcepip", "1");
 		checkAndUpdateThemeApk(newForcePipTag);
-
 
 
 		//====================================================
@@ -6173,45 +5638,21 @@ public class TWService extends Service {
 
 		//===========================beepbeep===========================
 		mTW.write(40465, 192, 3);
+
+		usbBroadcastIsAllowedAfterBoot = false ;
+		new Handler().postDelayed(()->{
+			usbBroadcastIsAllowedAfterBoot = true ;
+		},1000);
 	}
 
-	private void showPasswordPage() {
-		//show PasswordActivity
-
-//activity
-//		if(mPasswordPage == 0) {
-//			if (!TWApp.isPassWordEntered) {
-//				Intent intent = new Intent(this, PasswordActivity.class);
-//				intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//				intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
-//
-//				try {
-//					startActivity(intent);
-//				} catch (Exception e) {
-//					throw new RuntimeException(e);
-//				}
-//
-//			}
-//		}
-
-//		service
-//		Intent svcPassword = null ;
-//
-//		if(svcPassword==null) {
-//			svcPassword = new Intent(this, PasswordOverlayService.class);
-//		}
-//			startService(svcPassword);
-
-	}
-
-	private void resumeForgroundApp(String savedForgroundAppPackage,int source, boolean poweroff) {
-		Log.i("HAMEDHAMEDHAMED","resumeForgroundApp : "+savedForgroundAppPackage);
+	private void resumeForgroundApp(String savedForgroundAppPackage, int source, boolean poweroff) {
+		Log.i("HAMEDHAMEDHAMED", "resumeForgroundApp : " + savedForgroundAppPackage);
 
 //		usbBroadcastIsAllowed = false ;
 //
-		new Handler().postDelayed(()->{
-			usbBroadcastIsAllowed = true ;
-		},5000);
+		new Handler().postDelayed(() -> {//dont run music on other apps
+			usbBroadcastIsAllowed = true;
+		}, 5000);
 
 
 //		Toast.makeText(this, "source : "+source, Toast.LENGTH_SHORT).show();
@@ -6242,7 +5683,7 @@ public class TWService extends Service {
 //
 //		}
 
-		switch (savedForgroundAppPackage){
+		switch (savedForgroundAppPackage) {
 //			case "org.rajman.neshan.traffic.tehran.navigator"://neshan
 //			case "com.google.android.apps.maps"://google
 			case "net.easyconn"://easy conn
@@ -6254,20 +5695,20 @@ public class TWService extends Service {
 //				mTW.write(0x8201, 0x01, 0x21);//radio
 				runByPackage(savedForgroundAppPackage);
 				return;
-//			case "com.lasuak.kvplayer"://music
-//				Intent intent = new Intent();
-//				if (intent != null) {
-//					intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-//					intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
-////                    intent.setComponent(new ComponentName("com.rayanfans.quick_music", "com.rayanfans.quick_music.MainActivity"));
-//					intent.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
-//					try {
-//						startActivity(intent);
-//					} catch (Exception e) {
-//						e.printStackTrace();
-//					}
-//				}
-//				return;
+			case "com.lasuak.kvplayer"://music
+				Intent intent = new Intent();
+				if (intent != null) {
+					intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+					intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+//                    intent.setComponent(new ComponentName("com.rayanfans.quick_music", "com.rayanfans.quick_music.MainActivity"));
+					intent.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
+					try {
+						startActivity(intent);
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
+				}
+				return;
 			case "com.tw.bt"://bt
 				runByPackage(savedForgroundAppPackage);
 				return;
@@ -6295,65 +5736,27 @@ public class TWService extends Service {
 				return;
 			case "com.hooshafzar.shahinlockscreen"://lockscreen
 
-				final Intent intent0=new Intent();
+				final Intent intent0 = new Intent();
 				intent0.setAction("com.android.lockscreen.start");
 				intent0.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 				intent0.setComponent(
-						new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.StartLockScreen"));
+						new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.StartLockScreen"));
 				sendBroadcast(intent0);
 
 				return;
 
 		}
 
+		if(lastSleepSource == 8 &&(savedForgroundAppPackage.equals("com.hooshafzar.launcher2"))){
+			runByPackage("com.tw.bt");
+			return;
+		}
+
+
 //		usbBroadcastIsAllowed = true ;
 	}
 
-
-	private void saveForgroundAppPackage() {
-		String forgroundPackage = getTopApplication(this);
-
-		//save forgroundPackage to shared prefrences
-		SharedPreferences prefs = getSharedPreferences(getPackageName(), Context.MODE_PRIVATE);
-		SharedPreferences.Editor ed = prefs.edit();
-		ed.putString("FORGROUNDAPP", forgroundPackage);
-		ed.apply();
-	}
-
-	private String getSavedForgroundAppPackage() {
-		SharedPreferences prefs = getSharedPreferences(getPackageName(), Context.MODE_PRIVATE);
-		return prefs.getString("FORGROUNDAPP", "0");
-	}
-
-
-	private String[] mCarServicepackage= {
-			"com.tw.ac",
-			"com.tw.carsettings",
-			"com.tw.fsync",
-			"com.tw.m3cd",
-			"com.tw.onstar",
-			"com.tw.originalcar",
-			"com.tw.rtpms",
-			"com.tw.canuart_track",
-			"com.tw.carapps",
-			"com.tw.car",
-			"com.tw.carinfoservice"
-	};
-	private String[] mCarService= {
-			"com.tw.ac.AirService",
-			"com.tw.carsettings.CarSettingService",
-			"com.tw.fsync.FSyncService",
-			"com.tw.m3cd.M3CDService",
-			"com.tw.onstar.OnStarService",
-			"com.tw.originalcar.service.OriginalCarService",
-			"com.tw.rtpms.TPMSService",
-			"com.tw.canuart_track.Canuat_TrackService",
-			"com.tw.carapps.CarService",
-			"com.tw.car.CarService",
-			"com.tw.carinfoservice.CarService"
-	};
-
-	private void delayedStartArcService(){
+	private void delayedStartArcService() {
 		mHandler.postDelayed(new Runnable() {
 
 			@Override
@@ -6364,44 +5767,11 @@ public class TWService extends Service {
 						intent.setComponent(new ComponentName(mCarServicepackage[i], mCarService[i]));
 						startService(intent);
 					} catch (Exception e) {
-						Log.d(TAG, "TW-StartService:"+e.toString());
+						Log.d(TAG, "TW-StartService:" + e);
 					}
 				}
 			}
 		}, 500);
-	}
-
-	@Override
-	public void onDestroy() {
-		//    mWindowManager.removeView(mt);
-		mHandler.removeCallbacksAndMessages(null);
-		if(mAFChangeListener != null) {
-			mAudioManager.abandonAudioFocus(mAFChangeListener);
-			mAFChangeListener = null;
-		}
-		if(mLocationListener != null) {
-			((LocationManager)getSystemService(LOCATION_SERVICE)).removeUpdates(mLocationListener);
-			mLocationListener = null;
-		}
-		unregisterReceiver(mYzsReceiver);
-		unregisterReceiver(mTimeReceiver);
-		unregisterReceiver(mPackReceiver);
-		unregisterReceiver(mMediaReceiver);
-		unregisterReceiver(mEasyconnReceiver);
-		mServiceLooper.quit();
-		if(mTW != null) {
-			mTW.removeHandler(TAG);
-			mTW.close();
-			mTW = null;
-		}
-		if (getSystemVersion().contains("QZS")) {
-			new Thread(){
-				public void run() {
-					unregisterDvrConnect();
-				};
-			}.start();
-		}
-		super.onDestroy();
 	}
 
 	private boolean autoTime = false;
@@ -6411,15 +5781,52 @@ public class TWService extends Service {
 	private float mSpeed = 0;
 	private LocationListener mLocationListener;
 
+	@Override
+	public void onDestroy() {
+		//    mWindowManager.removeView(mt);
+		mHandler.removeCallbacksAndMessages(null);
+		if (mAFChangeListener != null) {
+			mAudioManager.abandonAudioFocus(mAFChangeListener);
+			mAFChangeListener = null;
+		}
+		if (mLocationListener != null) {
+			((LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(mLocationListener);
+			mLocationListener = null;
+		}
+		unregisterReceiver(mYzsReceiver);
+		unregisterReceiver(mTimeReceiver);
+		unregisterReceiver(mPackReceiver);
+		unregisterReceiver(mMediaReceiver);
+		unregisterReceiver(mEasyconnReceiver);
+		mServiceLooper.quit();
+		if (mTW != null) {
+			mTW.removeHandler(TAG);
+			mTW.close();
+			mTW = null;
+		}
+		if (getSystemVersion().contains("QZS")) {
+			new Thread() {
+				public void run() {
+					unregisterDvrConnect();
+				}
+
+            }.start();
+		}
+		super.onDestroy();
+	}
+
+	final Object mScreenshotLock = new Object();
+	ServiceConnection mScreenshotConnection = null;
+
 	private void speedMode() {
 		//if(autoTime || (brakeMode == 3) || (speedAudio != 0)) {
-		if(mLocationListener == null) {
+		if (mLocationListener == null) {
 			mLocationListener = new LocationListener() {
 				@Override
 				public void onLocationChanged(Location location) {
 					autoTime = Settings.Global.getInt(getContentResolver(), Settings.Global.AUTO_TIME, 1) != 0;
-					if(autoTime) {
-						AlarmManager al = (AlarmManager)getSystemService(ALARM_SERVICE);
+					if (autoTime) {
+						AlarmManager al = (AlarmManager) getSystemService(ALARM_SERVICE);
 						//autoTime = false;
 						al.setTime(location.getTime());
 						//speedMode();
@@ -6432,10 +5839,10 @@ public class TWService extends Service {
 							}*/
 					}
 					float speed = location.getSpeed();
-					if(mSpeed != speed) {
+					if (mSpeed != speed) {
 						mSpeed = speed;
-						if(mTW!=null)
-							mTW.write(0x0208, (int)mSpeed);
+						if (mTW != null)
+							mTW.write(0x0208, (int) mSpeed);
 					}
 				}
 
@@ -6451,8 +5858,8 @@ public class TWService extends Service {
 				public void onStatusChanged(String provider, int status, Bundle extras) {
 				}
 			};
-			LocationManager lm = (LocationManager)getSystemService(LOCATION_SERVICE);
-			if(lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+			LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+			if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
 				lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, mLocationListener);
 			}
 		}
@@ -6464,20 +5871,6 @@ public class TWService extends Service {
 			}
 		}*/
 	}
-
-	final Object mScreenshotLock = new Object();
-	ServiceConnection mScreenshotConnection = null;
-
-	final Runnable mScreenshotTimeout = new Runnable() {
-		@Override public void run() {
-			synchronized (mScreenshotLock) {
-				if (mScreenshotConnection != null) {
-					unbindService(mScreenshotConnection);
-					mScreenshotConnection = null;
-				}
-			}
-		}
-	};
 
 	private void takeScreenshot() {
 		synchronized (mScreenshotLock) {
@@ -6518,8 +5911,10 @@ public class TWService extends Service {
 						}
 					}
 				}
+
 				@Override
-				public void onServiceDisconnected(ComponentName name) {}
+				public void onServiceDisconnected(ComponentName name) {
+				}
 			};
 			if (bindService(intent, conn, Context.BIND_AUTO_CREATE)) {
 				mScreenshotConnection = conn;
@@ -6531,193 +5926,44 @@ public class TWService extends Service {
 	private UIView mAppInstallingView;
 	private UIView mCpuhotView;
 	private UIView mCputmpView;
-	private class UIView {
-		private WindowManager mWindowManager;
-		private LayoutParams mLayoutParams;
-		private TextView mView;
-		private boolean isShow = false;
-		private boolean isLockShow = false;
-
-		public UIView() {
-			this(false);
-		}
-
-		public UIView(boolean ui) {
-			if(!isLockShow){
-				mView = new TextView(TWService.this);
-				mView.setGravity(Gravity.CENTER);
-				String s = null;
-				try {
-					s = getString(ui ? R.string.language_ui : R.string.ui);
-				} catch (Exception e) {
-				}
-				if(s == null || s.length() == 0) {
-					s = "UI unauthorized, please contact the supplier";
-				}
-				mView.setText(s);
-				mView.setTextColor(0xffff0000);
-				mView.setBackgroundResource(R.drawable.panel_background);
-				mWindowManager = (WindowManager)getSystemService(WINDOW_SERVICE);
-				mLayoutParams = new LayoutParams(
-						LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
-						LayoutParams.TYPE_PHONE,
-						LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
-						PixelFormat.RGBA_8888);
-				mLayoutParams.gravity = Gravity.TOP;
-			}
-		}
-
-		public UIView(String s,int size) {
-			mView = new TextView(TWService.this);
-			mView.setGravity(Gravity.CENTER);
-			mView.setText(s);
-			mView.setTextColor(0xffff0000);
-			mView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size);
-			mView.setBackgroundResource(R.drawable.panel_background);
-			mWindowManager = (WindowManager)getSystemService(WINDOW_SERVICE);
-			mLayoutParams = new LayoutParams(
-					LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
-					LayoutParams.TYPE_PHONE,
-					LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
-					PixelFormat.RGBA_8888);
-			mLayoutParams.gravity = Gravity.TOP;
-		}
-
-		public void lock(boolean lock) {
-			isLockShow = lock;
-		}
-
-		public void set(String s) {
-			if(isShow) {
-				mView.setText(s);
-			}
-		}
-
-		public void hide() {
-			if(isShow) {
-				mWindowManager.removeView(mView);
-				isShow = false;
-			}
-		}
-
-		public void show() {
-			if(!isShow) {
-				isShow = true;
-				mWindowManager.addView(mView, mLayoutParams);
-			}
-		}
-	}
-
-	private DotView mSenderView;
-	private class DotView {
-		private WindowManager mWindowManager;
-		private LayoutParams mLayoutParams;
-		private TextView mView;
-		private boolean isShow = false;
-
-		public DotView(String s,int size) {
-			mView = new TextView(TWService.this);
-			mView.setGravity(Gravity.CENTER);
-			mView.setText(s);
-			mView.setTextColor(0xffff0000);
-			mView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,size);
-			mView.setBackgroundResource(R.drawable.dot);
-			mWindowManager = (WindowManager)getSystemService(WINDOW_SERVICE);
-			mLayoutParams = new LayoutParams(
-					LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
-					LayoutParams.TYPE_PHONE,
-					LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
-					PixelFormat.RGBA_8888);
-			mLayoutParams.gravity = Gravity.BOTTOM|Gravity.LEFT;
-		}
-
-		public void show() {
-			if(isShow) {
-				mWindowManager.removeView(mView);
-				isShow = false;
-			}else{
-				isShow = true;
-				mWindowManager.addView(mView, mLayoutParams);
-			}
-		}
-	}
-
-	private class TAView {
-		private WindowManager mWindowManager;
-		private LayoutParams mLayoutParams;
-		private View mView;
-		private ImageView mImageView;
-		private boolean isShow = false;
-
-		public TAView() {
-			mView = ((LayoutInflater)getSystemService(LAYOUT_INFLATER_SERVICE)).inflate(R.layout.ta_layout, null);
-			mView.findViewById(R.id.img_ta).setOnClickListener(new OnClickListener() {
-
-				@Override
-				public void onClick(View v) {
-					mTW.write(0x0404, 0x01, 0);
-					hide();
-				}
-			});
-			mWindowManager = (WindowManager)getSystemService(WINDOW_SERVICE);
-			mLayoutParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT,
-					0, 0,
-					LayoutParams.TYPE_PHONE,
-					LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE,
-					PixelFormat.RGBA_8888);
-		}
-
-		public void show() {
-			if(!isShow) {
-				isShow = true;
-				mWindowManager.addView(mView, mLayoutParams);
-			}
-		}
-
-		public void hide() {
-			if(isShow) {
-				mWindowManager.removeView(mView);
-				isShow = false;
-			}
-		}
-	}
 
 	private void showTaTpSt(boolean v) {
-		if(v) {
+		if (v) {
 			mTAVIEW.show();
-		}else{
-			if(mTAVIEW!=null)
+		} else {
+			if (mTAVIEW != null)
 				mTAVIEW.hide();
 		}
 	}
 
-	private void AFChange(boolean is)
-	{
-		switch(mSource) {
+	private DotView mSenderView;
+
+	private void AFChange(boolean is) {
+		switch (mSource) {
 			case 0x01://radio
 
 				break;
 			case 0x03://music
-				if(is)
+				if (is)
 					mTW.write(0x9e03, 6);//pause
 				else
 					mTW.write(0x9e03, 5);//play
 				break;
 			case 0x04:
-				if(is)
+				if (is)
 					mTW.write(0x9e04, 6);
 				else
 					mTW.write(0x9e04, 5);
 				break;
 			case 0x08://bt
 				if ((mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) && (!is)) break;
-				if(is)
+				if (is)
 					mTW.write(0x9e08, 6);
 				else
 					mTW.write(0x9e08, 5);
 				break;
 			case 0x09://video
-				if(is)
+				if (is)
 					mTW.write(0x9e09, 6);
 				else
 					mTW.write(0x9e09, 5);
@@ -6727,19 +5973,19 @@ public class TWService extends Service {
 
 	private void requestAudioFocus() {
 
-		Log.i("HAMEDHAMEDHAMED","requestAudioFocus");
+		Log.i("HAMEDHAMEDHAMED", "requestAudioFocus");
 		mAFChange = 0;
-		if(mAFChangeListener == null) {
+		if (mAFChangeListener == null) {
 			mAFChangeListener = new OnAudioFocusChangeListener() {
 				@Override
 				public void onAudioFocusChange(int focusChange) {
 					//Log.d(TAG,"onAudioFocusChange:"+focusChange);
-					switch(focusChange) {
+					switch (focusChange) {
 						case AudioManager.AUDIOFOCUS_GAIN:
 						case AudioManager.AUDIOFOCUS_GAIN_TRANSIENT:
 						case AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK:
-							if(isSystemNavi) {
-								switch(mSource) {
+							if (isSystemNavi) {
+								switch (mSource) {
 									case 0x01://radio
 										break;
 									case 0x03://music
@@ -6759,20 +6005,18 @@ public class TWService extends Service {
 							}
 							//mAFChange = 0;
 							//muteSpeech2(false);
-							if(mAFChange==1)
-							{
+							if (mAFChange == 1) {
 								mAFChange = 0;
 								AFChange(false);
 							}
 
 							break;
 						case AudioManager.AUDIOFOCUS_LOSS:
-							if((mActivity & 0x8f) == mSource)
-							{
+							if ((mActivity & 0x8f) == mSource) {
 								mAFChange = 1;
 								AFChange(true);
-							}else{
-								mTW.write(0x0301, (1<<7) | (1<<6), 0);
+							} else {
+								mTW.write(0x0301, (1 << 7) | (1 << 6), 0);
 								mAudioManager.abandonAudioFocus(this);
 								mAFChangeListener = null;
 								mAFChange = 0;
@@ -6785,8 +6029,8 @@ public class TWService extends Service {
 							AFChange(true);
 							break;
 						case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
-							if(isSystemNavi) {
-								switch(mSource) {
+							if (isSystemNavi) {
+								switch (mSource) {
 									case 0x01://radio
 										break;
 									case 0x03://music
@@ -6809,10 +6053,83 @@ public class TWService extends Service {
 				}
 			};
 		}
-		if(mAFChange == 1){//avoid miss AudioManager cmd
+		if (mAFChange == 1) {//avoid miss AudioManager cmd
 			//muteSpeech2(false);
 		}
 		mAudioManager.requestAudioFocus(mAFChangeListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+	}
+
+	private void muteRadio(boolean is) {
+		if (dspCode == 3) {
+			if (is) {
+				switch (mSource) {
+					case 0x01:
+					case 0x0c:
+						mTW.write(0x9f1a, 1, 0, "tinymix 8 0");//fm in off
+						mTW.write(0x9f1a, 1, 0, "tinymix 12 0");
+						break;
+				}
+			} else {
+				switch (mSource) {
+					case 0x01:
+					case 0x0c:
+						mTW.write(0x9f1a, 1, 0, "tinymix 8 1");//fm in on
+						mTW.write(0x9f1a, 1, 0, "tinymix 12 1");
+						break;
+				}
+			}
+		}
+	}
+
+	//kaicer add for penghui
+	private void audioPlaypause(boolean is) {
+		if (isSpeechMute) return;
+		if (oem == 0x0023) {
+			if (mSource == 0x03) {
+				if (!is) {
+					if (isMusicPlaying) {
+						mTW.write(0x9e03, 5);//play
+						isMusicPlaying = false;
+					}
+				} else {
+					if (!isMusicPlaying && Settings.System.getInt(getContentResolver(), "ISMusicPLAYING", 0) == 0) {
+						isMusicPlaying = true;
+					}
+					mTW.write(0x9e03, 6);//pause
+				}
+			} else if (mSource == 0x09) {
+				if (!is) {
+					mTW.write(0x9e09, 5);
+				} else {
+					mTW.write(0x9e09, 6);
+				}
+			} else {
+				if (is)
+					InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE, 0);
+				else
+					InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PLAY, 0);
+			}
+		}
+	}
+
+	private void muteSpdif(boolean is) {
+		if ((oem == 0x0023) && (SystemProperties.getInt("persist.spdif.out", 1) == 1)) {
+			if ((mSource == 0x01)
+					|| (mSource == 0x02)
+					|| (mSource == 0x04)
+					|| (mSource == 0x05)
+					|| (mSource == 0x07)
+					|| (((mConfig & 0x04) == 0x04) && (mSource == 0x08))
+			) {
+				mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 0");
+			} else {
+				if (is)
+					mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 0");
+				else
+					mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 1");
+			}
+		}
+		audioPlaypause(is);
 	}
 
 	private ComponentName getTA() {
@@ -6824,109 +6141,25 @@ public class TWService extends Service {
 	}
 
 	private boolean isMute = false;
-	private void muteRadio(boolean is)
-	{
-		if(dspCode==3){
-			if(is) {
-				switch(mSource) {
-					case 0x01:
-					case 0x0c:
-						mTW.write(0x9f1a, 1, 0, "tinymix 8 0");//fm in off
-						mTW.write(0x9f1a, 1, 0, "tinymix 12 0");
-						break;
-				}
+
+	private void muteSpdif2(boolean is) {
+		if ((oem == 0x0023) && (SystemProperties.getInt("persist.spdif.out", 1) == 1)) {
+			if ((mSource == 0x01)
+					|| (mSource == 0x02)
+					|| (mSource == 0x04)
+					|| (mSource == 0x05)
+					|| (mSource == 0x07)
+					|| (((mConfig & 0x04) == 0x04) && (mSource == 0x08))
+			) {
+				mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 0");
 			} else {
-				switch(mSource) {
-					case 0x01:
-					case 0x0c:
-						mTW.write(0x9f1a, 1, 0, "tinymix 8 1");//fm in on
-						mTW.write(0x9f1a, 1, 0, "tinymix 12 1");
-						break;
-				}
-			}
-		}
-	}
-	//kaicer add for penghui
-	private void audioPlaypause(boolean is)
-	{
-		if(isSpeechMute) return;
-		if(oem==0x0023)
-		{
-			if(mSource == 0x03){
-				if(!is) {
-					if(isMusicPlaying){
-						mTW.write(0x9e03,5);//play
-						isMusicPlaying = false;
-					}
-				}else{
-					if(!isMusicPlaying && Settings.System.getInt(getContentResolver(), "ISMusicPLAYING",0) == 0){
-						isMusicPlaying = true;
-					}
-					mTW.write(0x9e03,6);//pause
-				}
-			}else if(mSource == 0x09){
-				if(!is) {
-					mTW.write(0x9e09,5);
-				}else{
-					mTW.write(0x9e09,6);
-				}
-			}
-			else
-			{
-				if(is)
-					InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PAUSE, 0);
-				else
-					InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PLAY, 0);
-			}
-		}
-	}
-	private void muteSpdif(boolean is)
-	{
-		if((oem==0x0023)&&(SystemProperties.getInt("persist.spdif.out", 1)==1))
-		{
-			if((mSource==0x01)
-					||(mSource==0x02)
-					||(mSource==0x04)
-					||(mSource==0x05)
-					||(mSource==0x07)
-					||(((mConfig & 0x04) == 0x04)&&(mSource==0x08))
-			)
-			{
-				mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 0");
-			}
-			else
-			{
-				if(is)
-					mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 0");
-				else
-					mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 1");
-			}
-		}
-		audioPlaypause(is);
-	}
-	private void muteSpdif2(boolean is)
-	{
-		if((oem==0x0023)&&(SystemProperties.getInt("persist.spdif.out", 1)==1))
-		{
-			if((mSource==0x01)
-					||(mSource==0x02)
-					||(mSource==0x04)
-					||(mSource==0x05)
-					||(mSource==0x07)
-					||(((mConfig & 0x04) == 0x04)&&(mSource==0x08))
-			)
-			{
-				mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 0");
-			}
-			else
-			{
 				mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/spdifstate 1");
 			}
 		}
 	}
 
 	private void muteMusic(boolean is) {
-		if(isMute != is) {
+		if (isMute != is) {
 			isMute = is;
 			mAudioManager.setStreamMute(AudioManager.STREAM_MUSIC, is);
 			mAudioManager.setStreamMute(AudioManager.STREAM_NOTIFICATION, is);
@@ -6937,46 +6170,28 @@ public class TWService extends Service {
 		}
 	}
 
-	private boolean isNavi = false;
 	private void muteNavi() {
-		if(!isMute) {
-			if(isNavi) {
+		if (!isMute) {
+			if (isNavi) {
 				mAudioManager.setStreamVolume(AudioManager.STREAM_MUSIC, mMusicNavi, 0);
-				if((mMusicNavi/3)==0)
+				if ((mMusicNavi / 3) == 0)
 					muteRadio(true);
 				else
-					mTW.write(0x9f1a, 1, 0, "tinymix 3 " + mMusicNavi/3);
+					mTW.write(0x9f1a, 1, 0, "tinymix 3 " + mMusicNavi / 3);
 			} else {
 				mAudioManager.setStreamVolume(AudioManager.STREAM_MUSIC, mMusic, 0);
 				muteRadio(false);
-				mTW.write(0x9f1a, 1, 0, "tinymix 3 " + mMusic/3);
+				mTW.write(0x9f1a, 1, 0, "tinymix 3 " + mMusic / 3);
 			}
 			muteSpdif2(isNavi);
 			//Log.d(TAG, "muteNavi=" + isNavi+" mMusicNavi:"+mMusicNavi+" mMusic:"+mMusic);
 		}
 	}
 
-	private void postAirChanged(int what, int arg1, int arg2, byte[] obj) {
-//		if(!isAir) mAirPanel.postAirChanged(what, arg1, arg2, obj);
-	}
-
-	private static final String MODE_CHANGING_ACTION = "com.android.settings.location.MODE_CHANGING";
-	private static final String NEW_MODE_KEY = "NEW_MODE";
-
-	private void closeGps() {
-		int mode = Settings.Secure.LOCATION_MODE_OFF;
-		Intent intent = new Intent(MODE_CHANGING_ACTION);
-		intent.putExtra(NEW_MODE_KEY, mode);
-		sendBroadcast(intent,
-				android.Manifest.permission.WRITE_SECURE_SETTINGS);
-		Settings.Secure.putInt(getContentResolver(),
-				Settings.Secure.LOCATION_MODE, mode);
-	}
-
 	private void openGps() {
 		int cMode = Settings.Secure.getInt(getContentResolver(),
 				Settings.Secure.LOCATION_MODE, Settings.Secure.LOCATION_MODE_OFF);
-		if(cMode != Settings.Secure.LOCATION_MODE_HIGH_ACCURACY && cMode != Settings.Secure.LOCATION_MODE_SENSORS_ONLY) {
+		if (cMode != Settings.Secure.LOCATION_MODE_HIGH_ACCURACY && cMode != Settings.Secure.LOCATION_MODE_SENSORS_ONLY) {
 			int mode = Settings.Secure.LOCATION_MODE_HIGH_ACCURACY;
 			Intent intent = new Intent(MODE_CHANGING_ACTION);
 			intent.putExtra(NEW_MODE_KEY, mode);
@@ -6987,7 +6202,6 @@ public class TWService extends Service {
 		}
 	}
 
-	private ActivityInfo homeInfo = null;
 	private void killRecentTasks(boolean keepForground) {
 		BufferedReader brCustomPip = null;
 		String pckCustomPip = null;
@@ -6996,7 +6210,7 @@ public class TWService extends Service {
 			pckCustomPip = brCustomPip.readLine();
 		} catch (Exception e) {
 		} finally {
-			if(brCustomPip != null) {
+			if (brCustomPip != null) {
 				try {
 					brCustomPip.close();
 					brCustomPip = null;
@@ -7004,16 +6218,16 @@ public class TWService extends Service {
 				}
 			}
 		}
-		if(homeInfo == null) {
+		if (homeInfo == null) {
 			homeInfo = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivityInfo(getPackageManager(), 0);
 		}
 		final List<ActivityManager.RecentTaskInfo> recentTasks = mActivityManager.getRecentTasks(64, ActivityManager.RECENT_IGNORE_UNAVAILABLE);
-		if(recentTasks != null) for(ActivityManager.RecentTaskInfo recentInfo : recentTasks) {
+		if (recentTasks != null) for (ActivityManager.RecentTaskInfo recentInfo : recentTasks) {
 			try {
 				Intent intent = new Intent(recentInfo.baseIntent);
 				ComponentName component = intent.getComponent();
 				String packageName = component.getPackageName();
-				if("com.android.systemui".equals(packageName)
+				if ("com.android.systemui".equals(packageName)
 						|| "com.android.launcher".equals(packageName)
 						|| "com.tw.service".equals(packageName)
 						|| "com.tw.dsphelper".equals(packageName)
@@ -7070,18 +6284,20 @@ public class TWService extends Service {
 		}
 	}
 
-	private void killRecentTasks(String _packageName,boolean keepForground) {
-		if(homeInfo == null) {
+	private boolean isNavi = false;
+
+	private void killRecentTasks(String _packageName, boolean keepForground) {
+		if (homeInfo == null) {
 			homeInfo = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivityInfo(getPackageManager(), 0);
 		}
 		final List<ActivityManager.RecentTaskInfo> recentTasks = mActivityManager.getRecentTasks(64, ActivityManager.RECENT_IGNORE_UNAVAILABLE);
 		List<ActivityManager.RecentTaskInfo> _recentTasks = new ArrayList<ActivityManager.RecentTaskInfo>();
-		if(recentTasks != null) for(ActivityManager.RecentTaskInfo recentInfo : recentTasks) {
+		if (recentTasks != null) for (ActivityManager.RecentTaskInfo recentInfo : recentTasks) {
 			try {
 				Intent intent = new Intent(recentInfo.baseIntent);
 				ComponentName component = intent.getComponent();
 				String packageName = component.getPackageName();
-				if("com.android.systemui".equals(packageName)
+				if ("com.android.systemui".equals(packageName)
 						|| "com.android.launcher".equals(packageName)
 						|| "com.tw.service".equals(packageName)
 						|| "com.tw.dsphelper".equals(packageName)
@@ -7128,7 +6344,7 @@ public class TWService extends Service {
 //				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
 //					continue;
 //				}
-				if(packageName.equals(_packageName)) {
+				if (packageName.equals(_packageName)) {
 					Log.d(TAG, "_recentTasks.add=" + packageName);
 					_recentTasks.add(recentInfo);
 				}
@@ -7136,8 +6352,8 @@ public class TWService extends Service {
 				Log.d(TAG, "error:" + e);
 			}
 		}
-		if(_recentTasks.size() > 0) {
-			for(ActivityManager.RecentTaskInfo recentInfo : _recentTasks) {
+		if (_recentTasks.size() > 0) {
+			for (ActivityManager.RecentTaskInfo recentInfo : _recentTasks) {
 				try {
 					mActivityManager.getService().removeTask(recentInfo.persistentId);
 					Log.d(TAG, "removeTask=" + _packageName);
@@ -7150,13 +6366,30 @@ public class TWService extends Service {
 		}
 	}
 
+	private void postAirChanged(int what, int arg1, int arg2, byte[] obj) {
+//		if(!isAir) mAirPanel.postAirChanged(what, arg1, arg2, obj);
+	}
+
+	private static final String MODE_CHANGING_ACTION = "com.android.settings.location.MODE_CHANGING";
+	private static final String NEW_MODE_KEY = "NEW_MODE";
+
+	private void closeGps() {
+		int mode = Settings.Secure.LOCATION_MODE_OFF;
+		Intent intent = new Intent(MODE_CHANGING_ACTION);
+		intent.putExtra(NEW_MODE_KEY, mode);
+		sendBroadcast(intent,
+				android.Manifest.permission.WRITE_SECURE_SETTINGS);
+		Settings.Secure.putInt(getContentResolver(),
+				Settings.Secure.LOCATION_MODE, mode);
+	}
+
 	private void killPackages(boolean keepForground) {
 		List<PackageInfo> pkgList = getPackageManager().getInstalledPackages(0);
-		if(pkgList != null) for(PackageInfo pkg : pkgList) {
+		if (pkgList != null) for (PackageInfo pkg : pkgList) {
 			try {
 				String packageName = pkg.packageName;
-				if((pkg.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
-					if("com.aispeech.aios".equals(packageName)
+				if ((pkg.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0) {
+					if ("com.aispeech.aios".equals(packageName)
 							|| "com.dofun.aios.voice".equals(packageName)
 							|| "com.dofun.overseasvoice".equals(packageName)
 							|| "com.tw.ac".equals(packageName)
@@ -7186,21 +6419,21 @@ public class TWService extends Service {
 							|| "com.chs.mt.hh_dbs460_carplay".equals(packageName)
 							|| "com.chs.mt.hh_dbp810_carplay_usb".equals(packageName)
 							|| "com.chs.mthh.hh_dbp810_carplay_usb1".equals(packageName)
-							|| "com.example.ph360panramic".equals(packageName)){
+							|| "com.example.ph360panramic".equals(packageName)) {
 						//|| Settings.System.getString(getContentResolver(), "SYSTEM_WALLPAPER").equals(packageName)){
 						continue;
 					}
 				} else {
-					if("android".equals(packageName)||"android.ext.services".equals(packageName)) {
+					if ("android".equals(packageName) || "android.ext.services".equals(packageName)) {
 						continue;
-					} else if(!lowMem && packageName.startsWith("com.google.android.")) {
-						if("com.google.android.webview".equals(packageName)
+					} else if (!lowMem && packageName.startsWith("com.google.android.")) {
+						if ("com.google.android.webview".equals(packageName)
 								|| "com.google.android.gsf".equals(packageName)
 								|| "com.google.android.gms".equals(packageName)) {
 							continue;
 						}
-					} else if(packageName.startsWith("com.android.")) {
-						if(!("com.android.smspush".equals(packageName)
+					} else if (packageName.startsWith("com.android.")) {
+						if (!("com.android.smspush".equals(packageName)
 								|| "com.android.email".equals(packageName)
 								|| "com.android.exchange".equals(packageName)
 								|| "com.android.mms".equals(packageName)
@@ -7209,8 +6442,8 @@ public class TWService extends Service {
 								|| "com.android.browser".equals(packageName))) {
 							continue;
 						}
-					} else if(packageName.startsWith("com.tw.")) {
-						if("com.tw.service".equals(packageName)
+					} else if (packageName.startsWith("com.tw.")) {
+						if ("com.tw.service".equals(packageName)
 								|| "com.tw.dsphelper".equals(packageName)
 								|| "com.tw.cphelper".equals(packageName)
 								|| "com.tw.overscan".equals(packageName)
@@ -7223,7 +6456,7 @@ public class TWService extends Service {
 							continue;
 						}
 					} else {
-						if("com.percherry.roundadas".equals(packageName)
+						if ("com.percherry.roundadas".equals(packageName)
 								|| "com.baony.tw360".equals(packageName)
 								|| "cn.cardoor.zt360".equals(packageName)
 								|| "com.megaview.avm".equals(packageName)
@@ -7243,10 +6476,10 @@ public class TWService extends Service {
 						}
 					}
 				}
-				if(packageName.equals("cn.kuwo.kwmusiccar")) continue;
-				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") ||  packageName.equals("com.hooshafzar.fp"))
+				if (packageName.equals("cn.kuwo.kwmusiccar")) continue;
+				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp"))
 					continue;
-				if (packageName.equals("org.rajman.neshan.traffic.tehran.navigator") || packageName.equals("com.google.android.apps.maps") )
+				if (packageName.equals("org.rajman.neshan.traffic.tehran.navigator") || packageName.equals("com.google.android.apps.maps"))
 					continue;
 
 //				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
@@ -7260,45 +6493,24 @@ public class TWService extends Service {
 		}
 	}
 
+	private ActivityInfo homeInfo = null;
+
 	private void preSleep() {
 		mSource = sleepSource;
 		mCall = 0;
 		mActivity = 0;
-		if((sleepPath != null) && sleepPath.startsWith("/mnt/sdcard"))
+		if ((sleepPath != null) && sleepPath.startsWith("/mnt/sdcard"))
 			mMediaScanCount = 1;
 		else
 			mMediaScanCount = 0;
 		isMute = false;
 	}
 
-	private void postSleep() {
-		preSleep();
-		isSystemNavi = SystemProperties.getInt("persist.systemnavi", 0) != 0;
-		mAudioManager.setStreamMute(AudioManager.STREAM_MUSIC, false);
-		mAudioManager.setStreamMute(AudioManager.STREAM_NOTIFICATION, false);
-		mAudioManager.setStreamMute(AudioManager.STREAM_VOICE_CALL, false);
-		isStartRecorder = Settings.System.getInt(getContentResolver(), "SYSTEM_RECORDER", 0) == 1;
-		isStartNavi = Settings.System.getInt(getContentResolver(), "SYSTEM_NAVI2", 0) != 0;
-		isDoor = Settings.System.getInt(getContentResolver(), "SYSTEM_DOOR2", 0) != 0;
-		//if(new File("/mnt/sdcard").canRead()) sendMedia(Intent.ACTION_MEDIA_UNMOUNTED, "file:///mnt/sdcard");
-		//if(new File("/mnt/sdcard").canRead()) sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///mnt/sdcard");
-
-		mTW.write(0x9e10, 1);
-		mTW.write(0x0202, 0x03);
-		mHandler.postDelayed(new Runnable() {
-			@Override
-			public void run() {
-				mTW.write(0x0301, 0xff);
-			}
-		}, 4000);
-	}
-
-	private final String PREINSTALL = "/data/preinstall";
 	private void preinstall() {
-		if(!new File(PREINSTALL).exists()) {
+		if (!new File(PREINSTALL).exists()) {
 			Log.d(TAG, PREINSTALL);
 			mTW.write(0x9f1a, 3, 0, "touch " + PREINSTALL);
-			if(new File("/data/media/0/0").exists()) {
+			if (new File("/data/media/0/0").exists()) {
 				Log.d(TAG, "/data/media");
 				mTW.write(0x9f1a, 3, 0, "mv /data/media/0 /data/media/1");
 				mTW.write(0x9f1a, 3, 0, "mv /data/media/1/0 /data/media/");
@@ -7306,7 +6518,7 @@ public class TWService extends Service {
 			}
 			//parseCfg("/sdcard/.Tcfg", "t5q.cfg");
 			restoreFactoryImport();
-			if(isZsender||isCsender)
+			if (isZsender || isCsender)
 				setWifiApBand5G();
 			mHandler.sendEmptyMessageDelayed(PREINSTALL_START, 2000);
 			new Thread(new Runnable() {
@@ -7317,14 +6529,11 @@ public class TWService extends Service {
 							@Override
 							public boolean accept(File f) {
 								String n = f.getName();
-								if(f.isFile() && !n.startsWith("vmd") && n.endsWith(".apk") && !n.endsWith(".tmp.apk")) {
-									return true;
-								}
-								return false;
-							}
+                                return f.isFile() && !n.startsWith("vmd") && n.endsWith(".apk") && !n.endsWith(".tmp.apk");
+                            }
 						});
-						if(apks != null) {
-							for(File apk : apks) {
+						if (apks != null) {
+							for (File apk : apks) {
 								mTW.write(0x9f1a, 1, 0, "/system/bin/pm install " + apk.getAbsolutePath());
 							}
 							mHandler.postDelayed(new Runnable() {
@@ -7350,14 +6559,11 @@ public class TWService extends Service {
 							@Override
 							public boolean accept(File f) {
 								String n = f.getName();
-								if(f.isFile() && !n.startsWith("vmd") && n.endsWith(".apk") && !n.endsWith(".tmp.apk")) {
-									return true;
-								}
-								return false;
-							}
+                                return f.isFile() && !n.startsWith("vmd") && n.endsWith(".apk") && !n.endsWith(".tmp.apk");
+                            }
 						});
-						if(apks != null) {
-							for(File apk : apks) {
+						if (apks != null) {
+							for (File apk : apks) {
 								mTW.write(0x9f1a, 1, 0, "/system/bin/pm install " + apk.getAbsolutePath());
 							}
 						}
@@ -7371,15 +6577,15 @@ public class TWService extends Service {
 					mTW.write(0x9f1a, 3, 0, "touch " + PREINSTALL);
 					checkVersion();
 					isPrestallFinished = true;
-					mHandler.sendEmptyMessageDelayed(PREINSTALL_COMPLETE,2000);
+					mHandler.sendEmptyMessageDelayed(PREINSTALL_COMPLETE, 2000);
 				}
 			}).start();
-		}else {
+		} else {
 			checkVersion();
 			isPrestallFinished = true;
-			if (Settings.System.getInt(getContentResolver(), "RestoreFactoryImportState",-1) == 0) {//0表示恢复出厂设置起来导入过程被中断  -1没使用过，1导入成功
+			if (Settings.System.getInt(getContentResolver(), "RestoreFactoryImportState", -1) == 0) {//0表示恢复出厂设置起来导入过程被中断  -1没使用过，1导入成功
 				restoreFactoryImport();
-			}else {
+			} else {
 				//需要把禁用apk安装器的方式放到此处，不然会影响恢复出厂设置起来恢复配置数据，禁用方式会杀掉车载设置，导致导入过程中断
 				//mHandler.sendEmptyMessageDelayed(START_CHANGE_TPMS, 3 * 1000);
 				//mHandler.sendEmptyMessageDelayed(START_CHANGE_WHEEL, 3 * 1000);
@@ -7400,11 +6606,11 @@ public class TWService extends Service {
 				public void run() {
 					Intent it = new Intent();
 					it.setComponent(new ComponentName("com.dofun.carsetting", "com.dofun.carsetting.config.ConfigService"));
-					it.putExtra("carsetting.fragment","factoryFragment");
+					it.putExtra("carsetting.fragment", "factoryFragment");
 					it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_TASK_ON_HOME);
 					it.putExtra("cmd", AUTO_IMPORT_CFG);
 					it.putExtra("path", "/sdcard/.Tcfg");
-					it.putExtra("isRestoreFactoryImport",true);
+					it.putExtra("isRestoreFactoryImport", true);
 					startService(it);
 				}
 			}, 1000);
@@ -7414,28 +6620,45 @@ public class TWService extends Service {
 	}
 
 	private boolean isAirplaneModeOn() {
-		if(Settings.Global.getString(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON).equals("1"))
-			return true;
-		return false;
+        return Settings.Global.getString(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON).equals("1");
+    }
+
+	private void postSleep() {
+		preSleep();
+		isSystemNavi = SystemProperties.getInt("persist.systemnavi", 0) != 0;
+		mAudioManager.setStreamMute(AudioManager.STREAM_MUSIC, false);
+		mAudioManager.setStreamMute(AudioManager.STREAM_NOTIFICATION, false);
+		mAudioManager.setStreamMute(AudioManager.STREAM_VOICE_CALL, false);
+		isStartRecorder = Settings.System.getInt(getContentResolver(), "SYSTEM_RECORDER", 0) == 1;
+		isStartNavi = Settings.System.getInt(getContentResolver(), "SYSTEM_NAVI2", 0) != 0;
+		isDoor = Settings.System.getInt(getContentResolver(), "SYSTEM_DOOR2", 0) != 0;
+		//if(new File("/mnt/sdcard").canRead()) sendMedia(Intent.ACTION_MEDIA_UNMOUNTED, "file:///mnt/sdcard");
+		//if(new File("/mnt/sdcard").canRead()) sendMedia(Intent.ACTION_MEDIA_MOUNTED, "file:///mnt/sdcard");
+
+		mTW.write(0x9e10, 1);
+		mTW.write(0x0202, 0x03);
+		mHandler.postDelayed(new Runnable() {
+			@Override
+			public void run() {
+				mTW.write(0x0301, 0xff);
+			}
+		}, 4000);
 	}
 
+	private final String PREINSTALL = "/data/preinstall";
+
 	private void setAirplaneModeOn(boolean on) {
-		int airplanemode = Settings.Global.getInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON,0);
-		Log.d(TAG,"setAirplaneModeOn:"+on+" AIRPLANE_MODE_ON:"+airplanemode);
-		if(on)
-		{
-			if(airplanemode==0)
-			{
-				Settings.Global.putInt(getContentResolver(),Settings.Global.AIRPLANE_MODE_ON, 1);
+		int airplanemode = Settings.Global.getInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0);
+		Log.d(TAG, "setAirplaneModeOn:" + on + " AIRPLANE_MODE_ON:" + airplanemode);
+		if (on) {
+			if (airplanemode == 0) {
+				Settings.Global.putInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 1);
 				Intent intent = new Intent(Intent.ACTION_AIRPLANE_MODE_CHANGED);
 				sendBroadcast(intent);
 			}
-		}
-		else
-		{
-			if(airplanemode==1)
-			{
-				Settings.Global.putInt(getContentResolver(),Settings.Global.AIRPLANE_MODE_ON, 0);
+		} else {
+			if (airplanemode == 1) {
+				Settings.Global.putInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0);
 				Intent intent = new Intent(Intent.ACTION_AIRPLANE_MODE_CHANGED);
 				sendBroadcast(intent);
 			}
@@ -7443,13 +6666,12 @@ public class TWService extends Service {
 	}
 
 	private boolean isWifiOn() {
-		return ((WifiManager)getSystemService(WIFI_SERVICE)).isWifiEnabled();
+		return ((WifiManager) getSystemService(WIFI_SERVICE)).isWifiEnabled();
 	}
 
 	private void setWifi(boolean on) {
-		((WifiManager)getSystemService(WIFI_SERVICE)).setWifiEnabled(on);
-		if(on)
-		{
+		((WifiManager) getSystemService(WIFI_SERVICE)).setWifiEnabled(on);
+		if (on) {
 			mHandler.postDelayed(new Runnable() {
 				@Override
 				public void run() {
@@ -7460,52 +6682,96 @@ public class TWService extends Service {
 	}
 
 	private void startWifiScan() {
-		if(isWifiOn())
-			((WifiManager)getSystemService(WIFI_SERVICE)).startScan();
+		if (isWifiOn())
+			((WifiManager) getSystemService(WIFI_SERVICE)).startScan();
 	}
 
 	private boolean isWifiApOn() {
-		return ((WifiManager)getSystemService(WIFI_SERVICE)).isWifiApEnabled();
+		return ((WifiManager) getSystemService(WIFI_SERVICE)).isWifiApEnabled();
 	}
 
 	private void setWifiAp(boolean on) {
 		//WifiManager wifi = (WifiManager)getSystemService(WIFI_SERVICE);
 		//WifiConfiguration wifiConfig = wifi.getWifiApConfiguration();
 		//wifi.setWifiApEnabled(wifiConfig, on);
-		if(!on)
-			((ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE)).stopTethering(0);
+		if (!on)
+			((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).stopTethering(0);
 	}
 
 	private boolean isWifiWakeupOn() {
 //		return Settings.Global.getInt(getContentResolver(),Settings.Global.WIFI_WAKEUP_ENABLED, 0) == 1;
-		return false ;
+		return false;
+	}
+
+	private boolean isWifiScanOn() {
+//		return Settings.Global.getInt(getContentResolver(),Settings.Global.WIFI_SCAN_ALWAYS_AVAILABLE, 0) == 1;
+		return false;
+	}
+
+	private void setWifiApBand5G() {
+		WifiManager mWifiM = (WifiManager) getSystemService(WIFI_SERVICE);
+		WifiConfiguration apconfig = mWifiM.getWifiApConfiguration();
+		apconfig.apBand = 1;
+		mWifiM.setWifiApConfiguration(apconfig);
+	}
+
+	private void showLog(String str) {
+		if (showLog) {
+			Log.d(TAG, str);
+		}
 	}
 
 	private void setWifiWakeup(boolean on) {
 //    	Settings.Global.putInt(getContentResolver(), Settings.Global.WIFI_WAKEUP_ENABLED, on ? 1 : 0);
 	}
 
-	private boolean isWifiScanOn() {
-//		return Settings.Global.getInt(getContentResolver(),Settings.Global.WIFI_SCAN_ALWAYS_AVAILABLE, 0) == 1;
-		return false ;
+	private void initWindow() {
+		ytbWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+		ytbLayoutParams = new LayoutParams(
+				LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, 1, 0,
+				LayoutParams.TYPE_PHONE,
+				LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
+				PixelFormat.RGBA_8888);
+		ytbLayoutParams.gravity = Gravity.BOTTOM;
+		warningView = ((LayoutInflater) getSystemService(LAYOUT_INFLATER_SERVICE)).inflate(R.layout.window_warning, null);
 	}
 
 	private void setWifiScan(boolean on) {
 //    	Settings.Global.putInt(getContentResolver(), Settings.Global.WIFI_SCAN_ALWAYS_AVAILABLE, on ? 1 : 0);
 	}
 
-	private void setWifiApBand5G() {
-		WifiManager mWifiM = (WifiManager)getSystemService(WIFI_SERVICE);
-		WifiConfiguration apconfig = mWifiM.getWifiApConfiguration();
-		apconfig.apBand = 1;
-		mWifiM.setWifiApConfiguration(apconfig);
+	private void onBack() {
+		new Thread() {
+			public void run() {
+				try {
+					Instrumentation inst = new Instrumentation();
+					inst.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+				} catch (Exception e) {
+				}
+			}
+
+        }.start();
 	}
 
 	boolean showLog = true;
-	private void showLog(String str){
-		if(showLog){
-			Log.d(TAG, str);
+
+	private String getSleepPath() {
+		String vpath = null;
+		try {
+			BufferedReader br = null;
+			try {
+				br = new BufferedReader(new FileReader("/data/tw/music"));
+				vpath = br.readLine();
+			} catch (Exception e) {
+			} finally {
+				if (br != null) {
+					br.close();
+					br = null;
+				}
+			}
+		} catch (Exception e) {
 		}
+		return vpath;
 	}
 
 	private WindowManager ytbWindowManager;
@@ -7513,49 +6779,87 @@ public class TWService extends Service {
 	private static final int YOUTUBE = 9999;
 	public static final int RETURN_BRAKE = 0x0205;
 	private boolean mBrake;
-	private boolean windowWaning = false;
+	private final boolean windowWaning = false;
 	private View warningView;
-	private void initWindow(){
-		ytbWindowManager = (WindowManager)getSystemService(WINDOW_SERVICE);
-		ytbLayoutParams = new LayoutParams(
-				LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, 1, 0,
-				LayoutParams.TYPE_PHONE,
-				LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
-				PixelFormat.RGBA_8888);
-		ytbLayoutParams.gravity = Gravity.BOTTOM;
-		warningView = ((LayoutInflater)getSystemService(LAYOUT_INFLATER_SERVICE)).inflate(R.layout.window_warning, null);
+
+	private void setResumeMusic(int delaytime) {
+		if (sleepSource == 0x03) {
+			isMusicResume = true;
+			if (sleepPath == null) sleepPath = getSleepPath();
+			if ((sleepPath != null) && sleepPath.startsWith("/mnt/sdcard")) {
+				startResumeMusic("/mnt/sdcard", 500);
+			} else {/*
+				mHandler.postDelayed(new Runnable() {
+					@Override
+					public void run() {
+						isMusicResume = false;
+						Log.d(TAG,"isMusicResume false");
+					}
+				}, delaytime);*/
+			}
+		}
 	}
 
-	public static String getTopApplication(Context context){
-		String packageName = "";
-		ActivityManager manager = ((ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE));
-        List<ActivityManager.RunningAppProcessInfo> pis = manager.getRunningAppProcesses();
-        ActivityManager.RunningAppProcessInfo topAppProcess = pis.get(0);
-		Log.i("getTopApplication", "getTopApplication :"+topAppProcess.processName);
-
-        if (topAppProcess != null && topAppProcess.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
-            packageName = topAppProcess.processName;
-			Log.i("getTopApplication", "packageName :"+packageName);
-        }
-        return packageName;
-
+	private void startResumeMusic(String path, int delaytime) {
+//		if (isMusicResume) {
+//			if ((sleepPath != null) && sleepPath.startsWith(path)) {
+//				isMusicResume = false;
+//				mHandler.postDelayed(new Runnable() {
+//					@Override
+//					public void run() {
+//						Log.d(TAG, "startResumeMusic:" + mActivity + " sleepSource:" + sleepSource + " mSource:" + mSource + " mMediaScanCount:" + mMediaScanCount);
+//						if ((sleepSource == 0x03 || mSource == 0x03) && (mMediaScanCount > 0))
+//							startServiceAPK("com.tw.music", "com.tw.music.MusicService", "resume");
+//					}
+//				}, delaytime);
+//			}
+//		}
 	}
 
-	private void onBack(){
-		new Thread(){
-			public void run() {
-				try {
-					Instrumentation inst = new Instrumentation();
-					inst.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
-				} catch (Exception e) {
+	private boolean CheckAppRunning(String packname) {
+		if (packname.equals("")) return false;
+		List<RunningTaskInfo> list = mActivityManager.getRunningTasks(64);
+		for (RunningTaskInfo info : list) {
+			if (info.topActivity.getPackageName().equals(packname) || info.baseActivity.getPackageName().equals(packname))
+				return true;
+		}
+		return false;
+	}
+
+	private boolean startChange360(int mode, int keytype) {
+		if ((TWTW.mTvdtype != 0) && (TWTW.mTvdtype < 4)) return false;//not 360
+		ComponentName cn = getTA();
+		if ((cn != null) && (cn.getPackageName() != null)) {
+			if (isRoundadas || isBaony || isZt360 || isTWDvr || isAt360 || isLd360) {
+				if (cn.getPackageName().equals("com.percherry.roundadas")
+						|| cn.getPackageName().equals("com.baony.tw360")
+						|| cn.getPackageName().equals("cn.cardoor.zt360")
+						|| cn.getPackageName().equals("com.softwinner.dvr")
+						|| cn.getPackageName().equals("com.atelectronic.atavm3d")
+						|| cn.getPackageName().equals("com.megaview.avm")
+				) {
+					if (m360TopActivity != null) {
+						if (cn.getPackageName().equals("com.baony.tw360")
+								|| cn.getPackageName().equals("cn.cardoor.zt360")
+								|| cn.getPackageName().equals("com.atelectronic.atavm3d")
+								|| cn.getPackageName().equals("com.megaview.avm")
+						) {
+							send360ViewMode("close360");
+						} else {
+							Intent it = new Intent();
+							it.setComponent(m360TopActivity);
+							it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+							startActivity(it);
+						}
+					}
+					return true;
+				} else if ((mode == 0) || (mode == 1) && (keytype == 2)) {
+					start360Activity(false);
+					return true;
 				}
-			};
-		}.start();
-	}
-
-	public static int getClientID(){
-		if(mTW != null) return mTW.write(0xfff1);
-		return 0;
+			}
+		}
+		return false;
 	}
 
 	private void startServiceAPK(String pkg, String cls) {
@@ -7577,177 +6881,51 @@ public class TWService extends Service {
 		}
 	}
 
-	private String getSleepPath()
-	{
-		String vpath = null;
-		try {
-			BufferedReader br = null;
-			try {
-				br = new BufferedReader(new FileReader("/data/tw/music"));
-				vpath = br.readLine();
-			} catch (Exception e) {
-			} finally {
-				if(br != null) {
-					br.close();
-					br = null;
-				}
-			}
-		} catch (Exception e) {
-		}
-		return vpath;
-	}
-
-	private void setResumeMusic(int delaytime)
-	{
-		if(sleepSource==0x03)
-		{
-			isMusicResume = true;
-			if(sleepPath==null) sleepPath = getSleepPath();
-			if((sleepPath != null) && sleepPath.startsWith("/mnt/sdcard")) {
-				startResumeMusic("/mnt/sdcard",500);
-			}
-			else
-			{/*
-				mHandler.postDelayed(new Runnable() {
-					@Override
-					public void run() {
-						isMusicResume = false;
-						Log.d(TAG,"isMusicResume false");
-					}
-				}, delaytime);*/
-			}
-		}
-	}
-
-	private void startResumeMusic(String path, int delaytime)
-	{
-		if(isMusicResume)
-		{
-			if((sleepPath != null) && sleepPath.startsWith(path)) {
-				isMusicResume = false;
-				mHandler.postDelayed(new Runnable() {
-					@Override
-					public void run() {
-						Log.d(TAG,"startResumeMusic:"+mActivity+" sleepSource:"+sleepSource+" mSource:"+mSource+" mMediaScanCount:"+mMediaScanCount);
-						if((sleepSource==0x03||mSource==0x03)&&(mMediaScanCount>0))
-							startServiceAPK("com.tw.music","com.tw.music.MusicService","resume");
-					}
-				}, delaytime);
-			}
-		}
-	}
-
-	private boolean CheckAppRunning(String packname)
-	{
-		if(packname.equals("")) return false;
-		List<RunningTaskInfo> list = mActivityManager.getRunningTasks(64);
-		for (RunningTaskInfo info : list) {
-			if(info.topActivity.getPackageName().equals(packname)||info.baseActivity.getPackageName().equals(packname))
-				return true;
+	private boolean check360notRunning() {
+		if (!isStart360) return true;
+		if (isRoundadas || isBaony || isZt360 || isTWDvr || isAt360 || isLd360) {
+            return (isRoundadas && (!CheckAppRunning("com.percherry.roundadas")))
+                    || (isBaony && (!CheckAppRunning("com.baony.tw360")))
+                    || (isZt360 && (!CheckAppRunning("cn.cardoor.zt360")))
+                    || (isTWDvr && (!CheckAppRunning("com.softwinner.dvr")))
+                    || (isAt360 && (!CheckAppRunning("com.atelectronic.atavm3d")))
+                    || (isLd360 && (!CheckAppRunning("com.megaview.avm")));
 		}
 		return false;
 	}
 
-	private boolean startChange360(int mode, int keytype)
-	{
-		if((TWTW.mTvdtype!=0)&&(TWTW.mTvdtype<4)) return false;//not 360
+	private boolean check360isnotTop() {
 		ComponentName cn = getTA();
-		if((cn != null)&&(cn.getPackageName()!=null))
-		{
-			if(isRoundadas||isBaony||isZt360||isTWDvr||isAt360||isLd360)
-			{
-				if(cn.getPackageName().equals("com.percherry.roundadas")
-						||cn.getPackageName().equals("com.baony.tw360")
-						||cn.getPackageName().equals("cn.cardoor.zt360")
-						||cn.getPackageName().equals("com.softwinner.dvr")
-						||cn.getPackageName().equals("com.atelectronic.atavm3d")
-						||cn.getPackageName().equals("com.megaview.avm")
-				)
-				{
-					if(m360TopActivity != null) {
-						if(cn.getPackageName().equals("com.baony.tw360")
-								||cn.getPackageName().equals("cn.cardoor.zt360")
-								||cn.getPackageName().equals("com.atelectronic.atavm3d")
-								||cn.getPackageName().equals("com.megaview.avm")
-						)
-						{
-							send360ViewMode("close360");
-						}
-						else
-						{
-							Intent it = new Intent();
-							it.setComponent(m360TopActivity);
-							it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-							startActivity(it);
-						}
-					}
-					return true;
-				}
-				else if((mode==0)||(mode==1)&&(keytype==2))
-				{
-					start360Activity(false);
-					return true;
-				}
+		if (isRoundadas || isBaony || isZt360 || isTWDvr || isAt360 || isLd360) {
+			if ((cn != null) && (cn.getPackageName() != null)) {
+                return (isRoundadas && (!cn.getPackageName().equals("com.percherry.roundadas")))
+                        || (isBaony && (!cn.getPackageName().equals("com.baony.tw360")))
+                        || (isZt360 && (!cn.getPackageName().equals("cn.cardoor.zt360")))
+                        || (isTWDvr && (!cn.getPackageName().equals("com.softwinner.dvr")))
+                        || (isAt360 && (!cn.getPackageName().equals("com.atelectronic.atavm3d")))
+                        || (isLd360 && (!cn.getPackageName().equals("com.megaview.avm")));
 			}
 		}
 		return false;
 	}
 
-	private boolean check360notRunning()
-	{
-		if(!isStart360) return true;
-		if(isRoundadas||isBaony||isZt360||isTWDvr||isAt360||isLd360)
-		{
-			if((isRoundadas&&(!CheckAppRunning("com.percherry.roundadas")))
-					||(isBaony&&(!CheckAppRunning("com.baony.tw360")))
-					||(isZt360&&(!CheckAppRunning("cn.cardoor.zt360")))
-					||(isTWDvr&&(!CheckAppRunning("com.softwinner.dvr")))
-					||(isAt360&&(!CheckAppRunning("com.atelectronic.atavm3d")))
-					||(isLd360&&(!CheckAppRunning("com.megaview.avm")))
-			)
-				return true;
-		}
-		return false;
-	}
-
-	private boolean check360isnotTop()
-	{
-		ComponentName cn = getTA();
-		if(isRoundadas||isBaony||isZt360||isTWDvr||isAt360||isLd360)
-		{
-			if((cn != null)&&(cn.getPackageName()!=null))
-			{
-				if((isRoundadas&&(!cn.getPackageName().equals("com.percherry.roundadas")))
-						||(isBaony&&(!cn.getPackageName().equals("com.baony.tw360")))
-						||(isZt360&&(!cn.getPackageName().equals("cn.cardoor.zt360")))
-						||(isTWDvr&&(!cn.getPackageName().equals("com.softwinner.dvr")))
-						||(isAt360&&(!cn.getPackageName().equals("com.atelectronic.atavm3d")))
-						||(isLd360&&(!cn.getPackageName().equals("com.megaview.avm")))
-				)
-					return true;
-			}
-		}
-		return false;
-	}
-
-	private void send360ViewMode(String viewmode)
-	{
-		if(!isTvd360()) return;//not 360
-		if(!viewmode.equals("close360"))
-		{
-			if(check360notRunning())
+	private void send360ViewMode(String viewmode) {
+		if (!isTvd360()) return;//not 360
+		if (!viewmode.equals("close360")) {
+			if (check360notRunning())
 				start360Activity(false);
 		}
 		sendBroadcastAsUser(new Intent("com.percherry.roundadas.LOOK_AROUND_360_SPEECH").putExtra("audioControl", viewmode), UserHandle.ALL);
 	}
 
 	private void send360ACC(int on) {
-		if(!isTvd360()) return;//not 360
-		if(on==0)
+		if (!isTvd360()) return;//not 360
+		if (on == 0)
 			isStart360 = false;
 		sendBroadcastAsUser(new Intent("com.percherry.roundadas.LOOK_AROUND_3D_POWER").putExtra("acc", on), UserHandle.ALL);
 		Log.d(TAG, "-send360ACC");
 	}
+
 	/*
 	private boolean appInstalled(String packageName) {
 		List<PackageInfo> pkgList = getPackageManager().getInstalledPackages(0);
@@ -7795,7 +6973,103 @@ public class TWService extends Service {
 		isTWDvr = getAppState("com.softwinner.dvr");
 		isAt360 = getAppState("com.atelectronic.atavm3d");
 		isLd360 = getAppState("com.megaview.avm");
-		Log.d(TAG,"app360Installed isBaony:"+isBaony+" isZt360:"+isZt360+" isTWDvr:"+isTWDvr+" isLd360:"+isLd360);
+		Log.d(TAG, "app360Installed isBaony:" + isBaony + " isZt360:" + isZt360 + " isTWDvr:" + isTWDvr + " isLd360:" + isLd360);
+	}
+
+	private void kill360() {
+		if (mActivityManager != null) {
+			if (isRoundadas)
+				mActivityManager.forceStopPackage("com.percherry.roundadas");
+			else if (isBaony)
+				mActivityManager.forceStopPackage("com.baony.tw360");
+			else if (isZt360)
+				mActivityManager.forceStopPackage("cn.cardoor.zt360");
+			else if (isTWDvr)
+				mActivityManager.forceStopPackage("com.softwinner.dvr");
+			else if (isAt360)
+				mActivityManager.forceStopPackage("com.atelectronic.atavm3d");
+			else if (isLd360)
+				mActivityManager.forceStopPackage("com.megaview.avm");
+		}
+	}
+
+	private void start360Activity(boolean firststart) {
+		if (mSR != 0) return;//kaicer add 20210223
+		if (!isTvd360()) return;//not 360
+		if (isStart360 && firststart) return;//kaicer add 20211018
+		if ((getStart360() != 1) && (mTW != null) && (!isTWDvr))
+			mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/car_reverse/start360 1");
+		if (isRoundadas) {
+			m360TopActivity = getTA();
+			Log.d(TAG, "start360 roundadas");
+			try {
+				Intent it = getPackageManager().getLaunchIntentForPackage("com.percherry.roundadas");
+				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+				startActivity(it);
+			} catch (Exception e) {
+			}
+		} else if (isBaony) {
+			m360TopActivity = getTA();
+			Log.d(TAG, "start360 baony");
+			try {
+				Intent it = getPackageManager().getLaunchIntentForPackage("com.baony.tw360");
+				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+				startActivity(it);
+			} catch (Exception e) {
+			}
+		} else if (isZt360) {
+			m360TopActivity = getTA();
+			Log.d(TAG, "start360 zt360");
+			try {
+				Intent it = getPackageManager().getLaunchIntentForPackage("cn.cardoor.zt360");
+				it.putExtra("launch_type", "system");
+				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+				startActivity(it);
+			} catch (Exception e) {
+			}
+		} else if (isTWDvr) {
+			m360TopActivity = getTA();
+			Log.d(TAG, "start360 twdvr");
+			try {
+				Intent it = getPackageManager().getLaunchIntentForPackage("com.softwinner.dvr");
+				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+				startActivity(it);
+			} catch (Exception e) {
+			}
+		} else if (isAt360) {
+			m360TopActivity = getTA();
+			Log.d(TAG, "start360 at360");
+			try {
+				Intent it = getPackageManager().getLaunchIntentForPackage("com.atelectronic.atavm3d");
+				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+				startActivity(it);
+			} catch (Exception e) {
+			}
+		} else if (isLd360) {
+			m360TopActivity = getTA();
+			Log.d(TAG, "start360 ld360");
+			try {
+				Intent it = getPackageManager().getLaunchIntentForPackage("com.megaview.avm");
+				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+				startActivity(it);
+			} catch (Exception e) {
+			}
+		}
+		isStart360 = true;
+	}
+
+	private boolean isTvd360() {
+        return (TWTW.mTvdtype == 0) || (TWTW.mTvdtype > 4);
+    }
+
+	private boolean isAutostart360() {
+		if (!isTvd360()) return false;//not 360
+        return (isRoundadas || isBaony || isZt360 || isTWDvr || isAt360 || isLd360) && (Settings.System.getInt(getContentResolver(), "SYSTEM_360", 1) == 1);
+	}
+
+	private boolean isnotAutostart360() {
+		if (!isTvd360()) return false;//not 360
+        return (isRoundadas || isBaony || isZt360 || isTWDvr || isAt360 || isLd360) && (Settings.System.getInt(getContentResolver(), "SYSTEM_360", 1) != 1);
 	}
 
 	private void appOtherInstalled() {
@@ -7814,153 +7088,184 @@ public class TWService extends Service {
 		}
 	}
 
-	private void kill360()
-	{
-		if(mActivityManager != null)
-		{
-			if(isRoundadas)
-				mActivityManager.forceStopPackage("com.percherry.roundadas");
-			else if(isBaony)
-				mActivityManager.forceStopPackage("com.baony.tw360");
-			else if(isZt360)
-				mActivityManager.forceStopPackage("cn.cardoor.zt360");
-			else if(isTWDvr)
-				mActivityManager.forceStopPackage("com.softwinner.dvr");
-			else if(isAt360)
-				mActivityManager.forceStopPackage("com.atelectronic.atavm3d");
-			else if(isLd360)
-				mActivityManager.forceStopPackage("com.megaview.avm");
+	private void parseCfg(String path, String name) {
+		if (!new File(path).exists()) {
+			return;
 		}
-	}
-
-	private void start360Activity(boolean firststart) {
-		if(mSR != 0) return;//kaicer add 20210223
-		if(!isTvd360()) return;//not 360
-		if(isStart360&&firststart) return;//kaicer add 20211018
-		if((getStart360()!=1)&&(mTW!=null)&&(!isTWDvr))
-			mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/car_reverse/start360 1");
-		if(isRoundadas)
-		{
-			m360TopActivity = getTA();
-			Log.d(TAG,"start360 roundadas");
-			try {
-				Intent it = getPackageManager().getLaunchIntentForPackage("com.percherry.roundadas");
-				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-				startActivity(it);
-			} catch (Exception e) {
-			}
-		}
-		else if(isBaony)
-		{
-			m360TopActivity = getTA();
-			Log.d(TAG,"start360 baony");
-			try {
-				Intent it = getPackageManager().getLaunchIntentForPackage("com.baony.tw360");
-				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-				startActivity(it);
-			} catch (Exception e) {
-			}
-		}
-		else if(isZt360)
-		{
-			m360TopActivity = getTA();
-			Log.d(TAG,"start360 zt360");
-			try {
-				Intent it = getPackageManager().getLaunchIntentForPackage("cn.cardoor.zt360");
-				it.putExtra("launch_type", "system");
-				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-				startActivity(it);
-			} catch (Exception e) {
-			}
-		}
-		else if(isTWDvr)
-		{
-			m360TopActivity = getTA();
-			Log.d(TAG,"start360 twdvr");
-			try {
-				Intent it = getPackageManager().getLaunchIntentForPackage("com.softwinner.dvr");
-				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-				startActivity(it);
-			} catch (Exception e) {
-			}
-		}
-		else if(isAt360)
-		{
-			m360TopActivity = getTA();
-			Log.d(TAG,"start360 at360");
-			try {
-				Intent it = getPackageManager().getLaunchIntentForPackage("com.atelectronic.atavm3d");
-				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-				startActivity(it);
-			} catch (Exception e) {
-			}
-		}else if(isLd360)
-		{
-			m360TopActivity = getTA();
-			Log.d(TAG,"start360 ld360");
-			try {
-				Intent it = getPackageManager().getLaunchIntentForPackage("com.megaview.avm");
-				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-				startActivity(it);
-			} catch (Exception e) {
-			}
-		}
-		isStart360 = true;
-	}
-
-	private boolean isTvd360()
-	{
-		if((TWTW.mTvdtype==0)||(TWTW.mTvdtype>4)) return true;
-		return false;
-	}
-
-	private boolean isAutostart360()
-	{
-		if(!isTvd360()) return false;//not 360
-		if((isRoundadas||isBaony||isZt360||isTWDvr||isAt360||isLd360)&&(Settings.System.getInt(getContentResolver(), "SYSTEM_360", 1)==1))
-			return true;
-		else
-			return false;
-	}
-
-	private boolean isnotAutostart360()
-	{
-		if(!isTvd360()) return false;//not 360
-		if((isRoundadas||isBaony||isZt360||isTWDvr||isAt360||isLd360)&&(Settings.System.getInt(getContentResolver(), "SYSTEM_360", 1)!=1))
-			return true;
-		else
-			return false;
-	}
-
-	public static String getSystemVersion(){
-		String systemVersion = "";
 		try {
-			String v1 = SystemProperties.get("ro.tw.version");
-			if(v1 != null && v1.length() > 0) {
-				systemVersion = v1;
-			}
 			BufferedReader br = null;
 			try {
-				br = new BufferedReader(new FileReader("/system/etc/version"));
-				String v2 = br.readLine();
-				if(v2 != null && v2.length() > 0) {
-					systemVersion = v2;
+				br = new BufferedReader(new FileReader(path + "/" + name));
+				String line = null;
+				while ((line = br.readLine()) != null) {
+					try {
+						String[] l = line.split("=");
+						if (!parseSettings(l[0], l[1]) && !parseSystem(l[0], l[1]) && !parseFile(l[0], path + "/" + l[1])) {
+							// add other parse
+						}
+					} catch (Exception e) {
+					}
 				}
 			} catch (Exception e) {
+				Log.e(TAG, Log.getStackTraceString(e));
 			} finally {
-				if(br != null) {
+				if (br != null) {
 					br.close();
 					br = null;
 				}
 			}
 		} catch (Exception e) {
+			e.printStackTrace();
 		}
-		if(TextUtils.isEmpty(systemVersion)){
-			return systemVersion;
+	}
+
+	private boolean parseSettings(String key, String value) {
+		if (key.equals("left_right_seat")) {
+			mTW.write(0x010b, 0x10, Integer.parseInt(value));
+			Settings.System.putString(getContentResolver(), "LEFT_RIGHT_SEAT", value);
+			return true;
 		}
-		int index = systemVersion.lastIndexOf("_")+1;
-		systemVersion = systemVersion.substring(index);
-		return systemVersion;
+		return false;
+	}
+
+	private boolean parseSystem(String key, final String value) {
+		try {
+			if (key.equals("timezone")) {
+				((AlarmManager) getSystemService(Context.ALARM_SERVICE)).setTimeZone(value);
+				return true;
+			} else if (key.equals("fontScale")) {
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						try {
+							IActivityManager am = ActivityManagerNative.getDefault();
+							Configuration config = am.getConfiguration();
+							float fontScale = Float.parseFloat(value);
+							if (config.fontScale != fontScale) {
+								config.fontScale = fontScale;
+								am.updatePersistentConfiguration(config);
+							}
+						} catch (Exception e) {
+						}
+					}
+				}).start();
+				return true;
+			} else if (key.equals("locale")) {
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						try {
+							IActivityManager am = ActivityManagerNative.getDefault();
+							Configuration config = am.getConfiguration();
+							Locale loc = Locale.forLanguageTag(value);
+							LocaleList localeList = new LocaleList(loc);
+							if (!config.locale.equals(loc)) {
+								updateLanguage(localeList);
+							}
+						} catch (Exception e) {
+						}
+					}
+				}).start();
+				return true;
+			}
+			return false;
+		} catch (Exception e) {
+			return true;
+		}
+	}
+
+	private boolean parseFile(String key, final String value) {
+		try {
+			if (key.equals("bootanimation")) {
+				if (new File(value).exists()) {
+					if (value.endsWith(".mp4")) {
+						mTW.write(0x9f1a, 1, 0, "cp " + value + " /data/local/boot.mp4");
+						mTW.write(0x9f1a, 3, 0, "cp " + value + " /sdcard/.Tcfg/");
+						mTW.write(0x9f1a, 1, 0, "chown 1000.1000 /data/local/boot.mp4");
+						mTW.write(0x9f1a, 3, 0, "chmod 755 /data/local/boot.mp4");
+					} else {
+						mTW.write(0x9f1a, 1, 0, "cp " + value + " /data/local/bootanimation.zip");
+						mTW.write(0x9f1a, 3, 0, "cp " + value + " /sdcard/.Tcfg/");
+						mTW.write(0x9f1a, 1, 0, "chown 1000.1000 /data/local/bootanimation.zip");
+						mTW.write(0x9f1a, 3, 0, "chmod 755 /data/local/bootanimation.zip");
+					}
+				}
+				return true;
+			} else if (key.equals("bt_ini")) {
+				if (new File(value).exists()) {
+					String path = null;
+					if (value != null && value.endsWith("BtSettings.INI")) {//IVT
+						path = " /data/bluesoleil/BtSettings.INI";
+					} else if (value != null && value.endsWith("bt_conf.ini")) {
+						path = " /data/goc/bt_conf.ini";
+					}
+					if (path != null) {
+						mTW.write(0x9f1a, 1, 0, "cp " + value + path);
+						mTW.write(0x9f1a, 3, 0, "cp " + value + " /sdcard/.Tcfg/");
+						mTW.write(0x9f1a, 1, 0, "chown 1000.1000 " + path);
+						mTW.write(0x9f1a, 3, 0, "chmod 666 " + path);
+					}
+				}
+				return true;
+			}
+			return false;
+		} catch (Exception e) {
+			Log.e(TAG, Log.getStackTraceString(e));
+			return true;
+		}
+	}
+
+	/**
+	 * 获取当前栈顶的包名
+	 *
+	 * @return
+	 */
+	public String getRuningPackageName() {
+		ActivityManager activityManager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+		String runningPackage = activityManager.getRunningTasks(1).get(0).topActivity.getPackageName();
+		return runningPackage;
+	}
+
+	private void copyThemeToDefaultDir() {
+		try {
+			File twDefaultTheme = new File("/data/tw/theme/default/");
+			if (!twDefaultTheme.exists()) {
+				mTW.write(0x9f1a, 1, 0, "mkdir -p " + "/data/tw/theme/default");
+				mTW.write(0x9f1a, 1, 0, "mkdir -p " + "/data/tw/theme/day");
+				mTW.write(0x9f1a, 1, 0, "mkdir -p " + "/data/tw/theme/night");
+				mTW.write(0x9f1a, 1, 0, "chmod -R 777 /data/tw/theme");
+
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						try {
+							mTW.write(0x9f1a, 3, 0, "cp -rf /system/etc/theme/ /data/tw/theme/");
+							mTW.write(0x9f1a, 1, 0, "chmod -R 777 /data/tw/theme");
+						} catch (Exception e) {
+							Log.e(TAG, "copyThemeToDefaultDir:" + e.getLocalizedMessage());
+						}
+					}
+				}).start();
+			}
+			File sdcardDefaultTheme = new File("/sdcard/theme/default/Launcher/LauncherTheme.apk");
+			if (!sdcardDefaultTheme.exists()) {
+				mTW.write(0x9f1a, 1, 0, "mkdir -p " + "/sdcard/theme/default/");
+				mTW.write(0x9f1a, 1, 0, "chmod -R 777 /sdcard/theme");
+				new Thread(new Runnable() {
+					@Override
+					public void run() {
+						try {
+							mTW.write(0x9f1a, 3, 0, "cp -rf system/etc/theme/ /sdcard/theme/");
+						} catch (Exception e) {
+							Log.e(TAG, "copyThemeToDefaultDir:" + e.getLocalizedMessage());
+						}
+					}
+				}).start();
+			}
+		} catch (Exception e) {
+			// TODO: handle exception
+		}
+
 	}
 
 	protected void updateLanguage(LocaleList locale) {
@@ -7985,193 +7290,8 @@ public class TWService extends Service {
 		}
 	}
 
-	private void parseCfg(String path, String name) {
-		if (!new File(path).exists()) {
-			return;
-		}
-		try {
-			BufferedReader br = null;
-			try {
-				br = new BufferedReader(new FileReader(path + "/" + name));
-				String line = null;
-				while((line = br.readLine()) != null) {
-					try {
-						String[] l = line.split("=");
-						if(!parseSettings(l[0], l[1]) && !parseSystem(l[0], l[1])  &&  !parseFile(l[0], path + "/" + l[1])) {
-							// add other parse
-						}
-					} catch (Exception e) {
-					}
-				}
-			} catch (Exception e) {
-				Log.e(TAG, Log.getStackTraceString(e));
-			} finally {
-				if(br != null) {
-					br.close();
-					br = null;
-				}
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
-
-	private boolean parseSettings(String key, String value) {
-		if(key.equals("left_right_seat")) {
-			mTW.write(0x010b, 0x10, Integer.parseInt(value));
-			Settings.System.putString(getContentResolver(), "LEFT_RIGHT_SEAT", value);
-			return true;
-		}
-		return false;
-	}
-
-	private boolean parseSystem(String key, final String value) {
-		try {
-			if(key.equals("timezone")) {
-				((AlarmManager)getSystemService(Context.ALARM_SERVICE)).setTimeZone(value);
-				return true;
-			} else if(key.equals("fontScale")) {
-				new Thread(new Runnable() {
-					@Override
-					public void run() {
-						try {
-							IActivityManager am = ActivityManagerNative.getDefault();
-							Configuration config = am.getConfiguration();
-							float fontScale = Float.parseFloat(value);
-							if(config.fontScale != fontScale) {
-								config.fontScale = fontScale;
-								am.updatePersistentConfiguration(config);
-							}
-						} catch (Exception e) {
-						}
-					}
-				}).start();
-				return true;
-			} else if(key.equals("locale")) {
-				new Thread(new Runnable() {
-					@Override
-					public void run() {
-						try {
-							IActivityManager am = ActivityManagerNative.getDefault();
-							Configuration config = am.getConfiguration();
-							Locale loc = Locale.forLanguageTag(value);
-							LocaleList localeList = new LocaleList(loc);
-							if(!config.locale.equals(loc)) {
-								updateLanguage(localeList);
-							}
-						} catch (Exception e) {
-						}
-					}
-				}).start();
-				return true;
-			}
-			return false;
-		} catch (Exception e) {
-			return true;
-		}
-	}
-
-	private boolean parseFile(String key, final String value) {
-		try {
-			if(key.equals("bootanimation")) {
-				if(new File(value).exists()) {
-					if(value.endsWith(".mp4")){
-						mTW.write(0x9f1a, 1, 0, "cp " + value + " /data/local/boot.mp4");
-						mTW.write(0x9f1a, 3, 0, "cp " + value + " /sdcard/.Tcfg/");
-						mTW.write(0x9f1a, 1, 0, "chown 1000.1000 /data/local/boot.mp4");
-						mTW.write(0x9f1a, 3, 0, "chmod 755 /data/local/boot.mp4");
-					}else{
-						mTW.write(0x9f1a, 1, 0, "cp " + value + " /data/local/bootanimation.zip");
-						mTW.write(0x9f1a, 3, 0, "cp " + value + " /sdcard/.Tcfg/");
-						mTW.write(0x9f1a, 1, 0, "chown 1000.1000 /data/local/bootanimation.zip");
-						mTW.write(0x9f1a, 3, 0, "chmod 755 /data/local/bootanimation.zip");
-					}
-				}
-				return true;
-			}else if(key.equals("bt_ini")) {
-				if(new File(value).exists()) {
-					String path = null;
-					if(value != null && value.endsWith("BtSettings.INI")){//IVT
-						path = " /data/bluesoleil/BtSettings.INI";
-					}else if(value != null && value.endsWith("bt_conf.ini")){
-						path = " /data/goc/bt_conf.ini";
-					}
-					if(path != null){
-						mTW.write(0x9f1a, 1, 0, "cp " + value + path);
-						mTW.write(0x9f1a, 3, 0, "cp " + value + " /sdcard/.Tcfg/");
-						mTW.write(0x9f1a, 1, 0, "chown 1000.1000 "+ path);
-						mTW.write(0x9f1a, 3, 0, "chmod 666 "+ path);
-					}
-				}
-				return true;
-			}
-			return false;
-		} catch (Exception e) {
-			Log.e(TAG, Log.getStackTraceString(e));
-			return true;
-		}
-	}
-
-	/**
-	 * youtube标记值
-	 */
-	private boolean isTopYoutube = false;
-
-	/**
-	 * 获取当前栈顶的包名
-	 * @return
-	 */
-	public String getRuningPackageName(){
-		ActivityManager activityManager=(ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
-		String runningPackage=activityManager.getRunningTasks(1).get(0).topActivity.getPackageName();
-		return runningPackage;
-	}
-
-	private void copyThemeToDefaultDir(){
-		try {
-			File twDefaultTheme = new File("/data/tw/theme/default/");
-			if(!twDefaultTheme.exists()){
-				mTW.write(0x9f1a,1,0,"mkdir -p " + "/data/tw/theme/default");
-				mTW.write(0x9f1a,1,0,"mkdir -p " + "/data/tw/theme/day");
-				mTW.write(0x9f1a,1,0,"mkdir -p " + "/data/tw/theme/night");
-				mTW.write(0x9f1a,1,0,"chmod -R 777 /data/tw/theme");
-
-				new Thread(new Runnable() {
-					@Override
-					public void run() {
-						try {
-							mTW.write(0x9f1a, 3, 0, "cp -rf /system/etc/theme/ /data/tw/theme/");
-							mTW.write(0x9f1a,1,0,"chmod -R 777 /data/tw/theme");
-						} catch (Exception e) {
-							Log.e(TAG,"copyThemeToDefaultDir:"+e.getLocalizedMessage());
-						}
-					}
-				}).start();
-			}
-			File sdcardDefaultTheme = new File("/sdcard/theme/default/Launcher/LauncherTheme.apk");
-			if(!sdcardDefaultTheme.exists()){
-				mTW.write(0x9f1a,1,0,"mkdir -p " + "/sdcard/theme/default/");
-				mTW.write(0x9f1a,1,0,"chmod -R 777 /sdcard/theme");
-				new Thread(new Runnable() {
-					@Override
-					public void run() {
-						try {
-							mTW.write(0x9f1a, 3, 0, "cp -rf system/etc/theme/ /sdcard/theme/");
-						} catch (Exception e) {
-							Log.e(TAG,"copyThemeToDefaultDir:"+e.getLocalizedMessage());
-						}
-					}
-				}).start();
-			}
-		} catch (Exception e) {
-			// TODO: handle exception
-		}
-
-	}
-
-	private boolean eqIsMagic;
 	private void toDSPEQ(int dspCode) {
-		if(!isEQ)return;
+		if (!isEQ) return;
 		switch (dspCode) {
 			case 3:
 				eqIsMagic = "magic".equals(SystemProperties.get("persist.sys.eqtype.2313"));
@@ -8190,21 +7310,21 @@ public class TWService extends Service {
 		}
 	}
 
-	private void changeEQName(boolean isNormal){
-		if(eqIsMagic){
+	private void changeEQName(boolean isNormal) {
+		if (eqIsMagic) {
 			isNormal = false;
 		}
-		ComponentName mEQComponent = new ComponentName("com.tw.eq",   "com.tw.eq.EQChoiceActivity");
-		ComponentName mDSPComponent = new ComponentName("com.tw.eq",   "com.tw.eq.DSPActivity");
-		if(mEQComponent == null || mDSPComponent == null) return;
-		if(isNormal){
+		ComponentName mEQComponent = new ComponentName("com.tw.eq", "com.tw.eq.EQChoiceActivity");
+		ComponentName mDSPComponent = new ComponentName("com.tw.eq", "com.tw.eq.DSPActivity");
+		if (mEQComponent == null || mDSPComponent == null) return;
+		if (isNormal) {
 			getPackageManager().setComponentEnabledSetting(mDSPComponent,
 					PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
 					PackageManager.DONT_KILL_APP);
 			getPackageManager().setComponentEnabledSetting(mEQComponent,
 					PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
 					PackageManager.DONT_KILL_APP);
-		}else{
+		} else {
 			getPackageManager().setComponentEnabledSetting(mEQComponent,
 					PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
 					PackageManager.DONT_KILL_APP);
@@ -8213,7 +7333,7 @@ public class TWService extends Service {
 					PackageManager.DONT_KILL_APP);
 		}
 	}
-	private static final String YZS_START = "com.unisound.intent.action.START_TALK";
+
 	/**
 	 * swc speech press :short
 	 */
@@ -8223,15 +7343,15 @@ public class TWService extends Service {
 			br = new BufferedReader(new FileReader("/data/tw/speech_name"));
 			String packageName = br.readLine();
 			String className = br.readLine();
-			if(packageName.equals("com.dofun.aios.voice") || packageName.equals("com.dofun.bridge")){
+			if (packageName.equals("com.dofun.aios.voice") || packageName.equals("com.dofun.bridge")) {
 				sendBroadcast(new Intent(YZS_START));
-			}else{
+			} else {
 				Intent it = new Intent();
-				if("com.google.android.googlequicksearchbox".equals(packageName)){
+				if ("com.google.android.googlequicksearchbox".equals(packageName)) {
 					//it.setAction("com.google.android.googlequicksearchbox.action.CLASSIC_GSA_VOICE_SEARCH");
 					it.setAction(Intent.ACTION_VOICE_COMMAND);
 					it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-				}else{
+				} else {
 					it.setClassName(packageName, className);
 					it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 				}
@@ -8240,14 +7360,14 @@ public class TWService extends Service {
 		} catch (Exception e) {
 			String version = SystemProperties.get("ro.com.google.gmsversion");
 			if (!TextUtils.isEmpty(version)) {
-				Intent intent=new Intent(RecognizerIntent.ACTION_WEB_SEARCH);
+				Intent intent = new Intent(RecognizerIntent.ACTION_WEB_SEARCH);
 //				 startActivityAsUser(intent, UserHandle.CURRENT);
-			}else {
+			} else {
 				sendBroadcast(new Intent(YZS_START));
 			}
 		} finally {
 			try {
-				if(br != null) {
+				if (br != null) {
 					br.close();
 					br = null;
 				}
@@ -8262,71 +7382,208 @@ public class TWService extends Service {
 	 * swc speech prss:long
 	 */
 	private void speechLongPress() {
-		String selectAppPackage= Settings.System.getString(getContentResolver(), "DEFAULT_PHONE_CONNECT_APP");
+		String selectAppPackage = Settings.System.getString(getContentResolver(), "DEFAULT_PHONE_CONNECT_APP");
 		Log.e(TAG, "TWService->speechLongPress:" + selectAppPackage);
 		if (TextUtils.isEmpty(selectAppPackage)) {
 			try {
 				Intent it = new Intent();
 				it.setAction("com.tw.xtsetting");
 				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-				it.putExtra("carsetting.fragment","DefaultAppSelectFragment");
-				it.putExtra("default_app_choose","CONNECT");
+				it.putExtra("carsetting.fragment", "DefaultAppSelectFragment");
+				it.putExtra("default_app_choose", "CONNECT");
 				startActivity(it);
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
 			return;
 		}
-		if("net.easyconn".equals(selectAppPackage)){
+		if ("net.easyconn".equals(selectAppPackage)) {
 			//TODO No interface
-		}else if ("com.zjinnova.zlink".equals(selectAppPackage)) {
+		} else if ("com.zjinnova.zlink".equals(selectAppPackage)) {
 			sendZlinkKeyCode(1500);
-		}else if ("cn.cardoor.hicar".equals(selectAppPackage)) {
+		} else if ("cn.cardoor.hicar".equals(selectAppPackage)) {
 			Intent intent = new Intent();
 			intent.setAction("action.tw.open.hicarvoice");
 			sendBroadcast(intent);
 		}
 	}
 
-	private void sendZlinkKeyCode(int keyCode){
+	/**
+	 * youtube标记值
+	 */
+	private boolean isTopYoutube = false;
+
+	private void sendZlinkKeyCode(int keyCode) {
 		Intent intent = new Intent("com.zjinnova.zlink");
 		intent.setPackage("com.zjinnova.zlink");
 
 
 		Intent it = getPackageManager().getLaunchIntentForPackage("com.zjinnova.zlink");
-		if(it == null || it.getComponent() == null){
+		if (it == null || it.getComponent() == null) {
 			return;
 		}
 
 		// Suding Carplay:  com.zjinnova.zlink/com.suding.speedplay.ui.MainActivity
 		// ZhiJian Carplay: com.zjinnova.zlink/com.zjinnova.android.zlink.features.main.MainActivity
 
-		ComponentName carPlayCn =  it.getComponent();
-		Log.d(TAG, "sendZlinkKeyCode: carPlayCn:"+carPlayCn + " keyCode:"+keyCode);
-		if (TextUtils.equals(carPlayCn.getClassName(),"com.suding.speedplay.ui.MainActivity")){
+		ComponentName carPlayCn = it.getComponent();
+		Log.d(TAG, "sendZlinkKeyCode: carPlayCn:" + carPlayCn + " keyCode:" + keyCode);
+		if (TextUtils.equals(carPlayCn.getClassName(), "com.suding.speedplay.ui.MainActivity")) {
 			ComponentName targetCn = new ComponentName("com.zjinnova.zlink", "com.texustek.speedplay.broadcast.VendorBroadcastReceiver");
 			intent.setComponent(targetCn);
 		}
 
-		Log.d(TAG, "sendZlinkKeyCode: targetCn:"+intent.getComponent());
+		Log.d(TAG, "sendZlinkKeyCode: targetCn:" + intent.getComponent());
 		intent.putExtra("command", "REQ_SPEC_FUNC_CMD");
 		intent.putExtra("specFuncCode", keyCode);
 		sendBroadcast(intent);
 	}
 
-	private Intent buildFactorySettingIntent(int cmd, String usbPath){
-		Log.d(TAG,"buildFactorySettingIntent:"+"cmd:"+cmd+" usbPath:"+usbPath);
+	private Intent buildFactorySettingIntent(int cmd, String usbPath) {
+		Log.d(TAG, "buildFactorySettingIntent:" + "cmd:" + cmd + " usbPath:" + usbPath);
 		Intent it = new Intent();
 		it.setClassName("com.dofun.carsetting", "com.dofun.carsetting.ui.MainActivity");
-		it.putExtra("carsetting.fragment","factoryFragment");
+		it.putExtra("carsetting.fragment", "factoryFragment");
 		it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_TASK_ON_HOME);
-		if(cmd != -1){
+		if (cmd != -1) {
 			it.putExtra("cmd", cmd);
 		}
-		if(!TextUtils.isEmpty(usbPath)){
+		if (!TextUtils.isEmpty(usbPath)) {
 			it.putExtra("path", usbPath);
 		}
 		return it;
+	}
+
+	private boolean eqIsMagic;
+
+	private String getCidFromFilePath(String path) {
+		String deviceCid = "";
+		try {
+			BufferedReader br = null;
+			try {
+				br = new BufferedReader(new FileReader(path));
+				deviceCid = br.readLine();
+			} catch (Exception e) {
+				Log.e(TAG, "getCidFromFilePath:1:" + e.getMessage());
+			} finally {
+				if (br != null) {
+					br.close();
+					br = null;
+				}
+			}
+		} catch (Exception e) {
+			deviceCid = "";
+			Log.e(TAG, "getCidFromFilePath:2:" + e.getMessage());
+		}
+		return deviceCid;
+	}
+
+	private void initIcon() {
+		if (new File("/system/priv-app/Baony360/Baony360.apk").exists()) {
+			mComponent360 = new ComponentName("com.baony.tw360", "com.baony.ui.activity.TopwayBVActivity");
+		} else if (new File("/system/priv-app/Zt360/Zt360.apk").exists()) {
+			mComponent360 = new ComponentName("cn.cardoor.zt360", "cn.cardoor.zt360.ui.activity.RecordActivity");
+		} else if (new File("/system/priv-app/Ld360/Ld360.apk").exists()) {
+			mComponent360 = new ComponentName("com.megaview.avm", "com.megaview.avm.ui.activity.PermissionsActivity");
+		}
+		if (new File("/system/priv-app/Truck360/Truck360.apk").exists()) {
+			mComponentDual = new ComponentName("com.softwinner.dvr", "com.softwinner.dvr.ui.activity.RecordActivity");
+			mComponentTruck = new ComponentName("com.softwinner.dvr", "com.softwinner.dvr.ui.activity.RecordAliasActivity");
+		}
+		mPackageManager = getApplicationContext().getPackageManager();
+		showIcon();
+	}
+
+	private static final String YZS_START = "com.unisound.intent.action.START_TALK";
+
+	private void showIcon() {
+		Intent mIntent = new Intent();
+		Log.i("xiang", "getTvdType() " + getTvdType());
+		switch (getTvdType()) {
+			case 0:
+				changeAppState("com.softwinner.dvr", false);
+				if (new File("/system/priv-app/Baony360/Baony360.apk").exists()) {
+					changeAppState("com.baony.tw360", true);
+					disable(mComponentDual);
+					disable(mComponentTruck);
+					enable(mComponent360);
+				} else if (new File("/system/priv-app/Zt360/Zt360.apk").exists()) {
+					changeAppState("cn.cardoor.zt360", true);
+					disable(mComponentDual);
+					disable(mComponentTruck);
+					enable(mComponent360);
+				} else if (new File("/system/priv-app/Ld360/Ld360.apk").exists()) {
+					changeAppState("com.megaview.avm", true);
+					disable(mComponentDual);
+					disable(mComponentTruck);
+					enable(mComponent360);
+				}
+				break;
+			case 5:
+				changeAppState("com.softwinner.dvr", true);
+				changeAppState("com.baony.tw360", false);
+				changeAppState("cn.cardoor.zt360", false);
+				changeAppState("com.megaview.avm", false);
+				enable(mComponentDual);
+				disable(mComponentTruck);
+				disable(mComponent360);
+				break;
+			case 6:
+				changeAppState("com.softwinner.dvr", true);
+				changeAppState("com.baony.tw360", false);
+				changeAppState("cn.cardoor.zt360", false);
+				changeAppState("com.megaview.avm", false);
+				enable(mComponentTruck);
+				disable(mComponentDual);
+				disable(mComponent360);
+				break;
+			default:
+				changeAppState("com.baony.tw360", false);
+				changeAppState("cn.cardoor.zt360", false);
+				changeAppState("com.megaview.avm", false);
+				disable(mComponent360);
+				changeAppState("com.softwinner.dvr", false);
+				disable(mComponentDual);
+				disable(mComponentTruck);
+				break;
+		}
+	}
+
+	public boolean getAppState(String packageName) {
+		PackageManager packageManager = getPackageManager();
+		if (checkAppInstalled(packageName)) {
+            return packageManager.getApplicationEnabledSetting(packageName) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED;
+		} else {
+			return false;
+		}
+	}
+
+	public boolean checkAppInstalled(String pkgName) {
+		PackageManager packageManager = getPackageManager();
+		if (TextUtils.isEmpty(pkgName)) {
+			return false;
+		}
+		try {
+			packageManager.getPackageInfo(pkgName, 0);
+		} catch (Exception x) {
+			return false;
+		}
+		return true;
+	}
+
+	public void changeAppState(String packageName, boolean enable) {
+		try {
+			PackageManager packageManager = getPackageManager();
+			if (enable) {
+				//if (packageManager.getApplicationEnabledSetting(packageName)==PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
+				packageManager.setApplicationEnabledSetting(packageName, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, 0);
+			} else {
+				//if (packageManager.getApplicationEnabledSetting(packageName)==PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+				packageManager.setApplicationEnabledSetting(packageName, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, 0);
+			}
+		} catch (Exception e) {
+			//TODO: handle exception
+		}
 	}
 
 	public static String getDeviceCid() {
@@ -8347,167 +7604,196 @@ public class TWService extends Service {
 		return "0";
 	}
 
-	private String getCidFromFilePath(String path){
-		String deviceCid = "";
-		try {
-			BufferedReader br = null;
-			try {
-				br = new BufferedReader(new FileReader(path));
-				deviceCid = br.readLine();
-			} catch (Exception e) {
-				Log.e(TAG, "getCidFromFilePath:1:" + e.getMessage());
-			} finally {
-				if(br != null) {
-					br.close();
-					br = null;
-				}
-			}
-		} catch (Exception e) {
-			deviceCid = "";
-			Log.e(TAG, "getCidFromFilePath:2:" + e.getMessage());
+	private void checkAndUpdateThemeApk(String forcePipTag) {
+		File publicThemeFile = new File("/system/etc/theme/public/theme.apk");
+		File sfpThemeFile = new File("/system/etc/theme/sfp/theme.apk");
+		File currentThemeFile = new File("/system/etc/theme/theme.apk");
+
+		if (!publicThemeFile.exists() || !sfpThemeFile.exists() || !currentThemeFile.exists()) {
+			return;
 		}
-		return deviceCid;
+
+		if (!publicThemeFile.canRead() || !sfpThemeFile.canRead() || !currentThemeFile.canRead()) {
+			return;
+		}
+
+		boolean needUpdate = false;
+		if (TextUtils.equals(forcePipTag, "1")) {
+			if (currentThemeFile.length() != sfpThemeFile.length()) {
+				needUpdate = true;
+			}
+		} else {
+			if (currentThemeFile.length() != publicThemeFile.length()) {
+				needUpdate = true;
+			}
+		}
+
+		Log.d(TAG, "checkAndUpdateThemeApk:needUpdate:" + needUpdate);
+		if (needUpdate) {
+			mTW.write(0x9f1a, 1, 0, "mount -o remount,rw /");
+			if (TextUtils.equals(forcePipTag, "1")) {
+				mTW.write(0x9f1a, 1, 0, "cp -rf /system/etc/theme/sfp/theme.apk /system/etc/theme/");
+				mTW.write(0x9f1a, 1, 0, "cp -rf /system/etc/theme/sfp/theme.apk /data/tw/theme/");
+			} else {
+				mTW.write(0x9f1a, 1, 0, "cp -rf /system/etc/theme/public/theme.apk /system/etc/theme/");
+				mTW.write(0x9f1a, 1, 0, "cp -rf /system/etc/theme/public/theme.apk /data/tw/theme/");
+			}
+			mTW.write(0x9f1a, 3, 0, "chmod 755 /system/etc/theme/theme.apk");
+			mTW.write(0x9f1a, 3, 0, "chmod -R 777 /data/tw/theme");
+			mTW.write(0x9f1a, 3, 0, "mount -o remount,ro /");
+			mTW.write(0x9f1a, 3, 0, "sync");
+		}
 	}
 
-	private BroadcastReceiver mEasyconnReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {
-			if(EASYCONN_BROADCAST.equals(intent.getAction())){
-				String status = intent.getStringExtra("bluetoothName");
-				if(!TextUtils.isEmpty(status)){
-					mTW.write(0x0301, (1<<7) | (1<<6), 0X08);
-				}
-			}
+	@Override
+	public void onConfigurationChanged(Configuration newConfig) {
+		boolean isH = newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE;
+//		mAirPanel.onConfigurationChanged(isH);
+
+		super.onConfigurationChanged(newConfig);
+
+		Log.d(TAG, "onConfigurationChanged:" + "newConfig:" + newConfig);
+		if (TextUtils.equals(SystemProperties.get("persist.tw.forcepip", "0"), "1") && mTW != null) {
+			final String isPip = SystemProperties.get("sys.df.desktop");
+//			ComponentName cnPip = Configuration.getPipComponentName();
+//			if(cnPip != null && TextUtils.equals(cnPip.getPackageName(), "com.nng.igo.primong.igoworld")){
+//				mTW.write(0x9f1a, 1, 0, "kill "+getAppPid(this, "com.nng.igo.primong.igoworld"));
+//			}
 		}
-	};
+	}
 
 	private boolean isCursorknob() {
-		if (getSystemVersion().startsWith("PH")) {
-			return true;
-		}
-		return false;
-	}
+        return getSystemVersion().startsWith("PH");
+    }
 
 	private boolean getBTMusicMode() {
-		if (getSystemVersion().startsWith("PH44")) {
-			return true;
-		}
-		return false;
-	}
+        return getSystemVersion().startsWith("PH44");
+    }
 
-	private void initIcon() {
-		if(new File("/system/priv-app/Baony360/Baony360.apk").exists()){
-			mComponent360 =  new ComponentName("com.baony.tw360", "com.baony.ui.activity.TopwayBVActivity");
-		}else if(new File("/system/priv-app/Zt360/Zt360.apk").exists()){
-			mComponent360 =  new ComponentName("cn.cardoor.zt360", "cn.cardoor.zt360.ui.activity.RecordActivity");
-		}else if(new File("/system/priv-app/Ld360/Ld360.apk").exists()){
-			mComponent360 =  new ComponentName("com.megaview.avm", "com.megaview.avm.ui.activity.PermissionsActivity");
+	private int getAppPid(Context context, String packname) {
+		ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+		List<ActivityManager.RunningAppProcessInfo> mRunningProcess = am.getRunningAppProcesses();
+		int pid = -1;
+
+		for (ActivityManager.RunningAppProcessInfo amProcess : mRunningProcess) {
+			if (amProcess.processName.equals(packname)) {
+				pid = amProcess.pid;
+				Log.d(TAG, "packname:" + packname + " pid:" + pid);
+				break;
+			}
 		}
-		if(new File("/system/priv-app/Truck360/Truck360.apk").exists()){
-			mComponentDual =  new ComponentName("com.softwinner.dvr", "com.softwinner.dvr.ui.activity.RecordActivity");
-			mComponentTruck = new ComponentName("com.softwinner.dvr", "com.softwinner.dvr.ui.activity.RecordAliasActivity");
-		}
-		mPackageManager = getApplicationContext().getPackageManager();
-		showIcon();
+		return pid;
 	}
 
 	private PackageManager mPackageManager;
 	private ComponentName mComponentDual, mComponentTruck;
 	private ComponentName mComponent360;
 
-	private void showIcon() {
-		Intent mIntent = new Intent();
-		Log.i("xiang","getTvdType() "+getTvdType());
-		switch (getTvdType()) {
-			case 0:
-				changeAppState("com.softwinner.dvr",false);
-				if(new File("/system/priv-app/Baony360/Baony360.apk").exists()){
-					changeAppState("com.baony.tw360",true);
-					disable(mComponentDual);
-					disable(mComponentTruck);
-					enable(mComponent360);
-				}else if(new File("/system/priv-app/Zt360/Zt360.apk").exists()){
-					changeAppState("cn.cardoor.zt360",true);
-					disable(mComponentDual);
-					disable(mComponentTruck);
-					enable(mComponent360);
-				}else if(new File("/system/priv-app/Ld360/Ld360.apk").exists()){
-					changeAppState("com.megaview.avm",true);
-					disable(mComponentDual);
-					disable(mComponentTruck);
-					enable(mComponent360);
-				}
-				break;
-			case 5:
-				changeAppState("com.softwinner.dvr",true);
-				changeAppState("com.baony.tw360",false);
-				changeAppState("cn.cardoor.zt360",false);
-				changeAppState("com.megaview.avm",false);
-				enable(mComponentDual);
-				disable(mComponentTruck);
-				disable(mComponent360);
-				break;
-			case 6:
-				changeAppState("com.softwinner.dvr",true);
-				changeAppState("com.baony.tw360",false);
-				changeAppState("cn.cardoor.zt360",false);
-				changeAppState("com.megaview.avm",false);
-				enable(mComponentTruck);
-				disable(mComponentDual);
-				disable(mComponent360);
-				break;
-			default:
-				changeAppState("com.baony.tw360",false);
-				changeAppState("cn.cardoor.zt360",false);
-				changeAppState("com.megaview.avm",false);
-				disable(mComponent360);
-				changeAppState("com.softwinner.dvr",false);
-				disable(mComponentDual);
-				disable(mComponentTruck);
-				break;
-		}
-	}
-
-	public boolean getAppState(String packageName){
-		PackageManager packageManager = getPackageManager();
-		if(checkAppInstalled(packageName)){
-			if(packageManager.getApplicationEnabledSetting(packageName) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED){
-				return true;
-			}else{
-				return false;
+	/**
+	 * 焦点临时丢失，音乐流临时静音
+	 *
+	 * @param mute
+	 */
+	public void transientMuteMusic(boolean mute) {
+		if (mute) {
+			switch (mSource) {
+				case 0x01://radio
+					mTW.write(0x0308, 0x01);
+					break;
+				case 0x03://music
+					mTW.write(0x9e03, 11);
+					break;
+				case 0x04:
+					mTW.write(0x9e04, 11);
+					break;
+				case 0x08://bt
+					mTW.write(0x9e08, 11);
+					break;
+				case 0x09://video
+					mTW.write(0x9e09, 11);
+					break;
 			}
-		}else{
-			return false;
-		}
-	}
-
-	public boolean checkAppInstalled( String pkgName) {
-		PackageManager packageManager = getPackageManager();
-		if (TextUtils.isEmpty(pkgName)) {
-			return false;
-		}
-		try {
-			packageManager.getPackageInfo(pkgName, 0);
-		} catch (Exception x) {
-			return false;
-		}
-		return true;
-	}
-
-	public void changeAppState(String packageName, boolean enable){
-		try {
-			PackageManager packageManager = getPackageManager();
-			if(enable ){
-				//if (packageManager.getApplicationEnabledSetting(packageName)==PackageManager.COMPONENT_ENABLED_STATE_DISABLED)
-				packageManager.setApplicationEnabledSetting(packageName,PackageManager.COMPONENT_ENABLED_STATE_ENABLED,0);
-			}else {
-				//if (packageManager.getApplicationEnabledSetting(packageName)==PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
-				packageManager.setApplicationEnabledSetting(packageName,PackageManager.COMPONENT_ENABLED_STATE_DISABLED,0);
+		} else {
+			switch (mSource) {
+				case 0x01://radio
+					mTW.write(0x0308, 0x00);
+					break;
+				case 0x03://music
+					mTW.write(0x9e03, 12);
+					break;
+				case 0x04:
+					mTW.write(0x9e04, 12);
+					break;
+				case 0x08://bt
+					mTW.write(0x9e08, 12);
+					break;
+				case 0x09://video
+					mTW.write(0x9e09, 12);
+					break;
 			}
-		} catch (Exception e) {
-			//TODO: handle exception
 		}
+
 	}
+
+	public void sendStatusBarBroadcast(int visibility, int homePressed) {
+		final Intent intent = new Intent();
+		intent.setAction("com.android.statusstate");
+		intent.putExtra("statusbar_visibility", visibility);
+		intent.putExtra("statusbar_presshome", homePressed);
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+		intent.setComponent(
+				new ComponentName("com.rayan.rayanquickbase3", "com.rayan.rayanquickbase3.receivers.StatusBarConfigReceiver"));
+		sendBroadcast(intent);
+	}
+
+	public void sendPannelKeyBroadcast(String state) {//media - navi
+		final Intent intent = new Intent();
+		intent.setAction("com.android.keystate");
+		intent.putExtra("keystate", state);
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+		intent.setComponent(
+				new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.PanelKeysReceiver"));
+		sendBroadcast(intent);
+	}
+
+	public void sendPannelKeyBroadcastTest(String state) {//media - navi
+
+		final Intent intent = new Intent();
+		intent.setAction("com.hooshafzar.uart");
+		intent.putExtra("Status_Type", "DoorStatus");
+		intent.putExtra("fr", "0");
+		intent.putExtra("fl", "1");
+		intent.putExtra("rr", "0");
+		intent.putExtra("rl", "1");
+		intent.putExtra("h", "1");
+		intent.putExtra("t", "0");
+		intent.putExtra("s", "0");
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+		intent.setComponent(
+				new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.CarInfoReceiver"));
+		sendBroadcast(intent);
+
+		new Handler().postDelayed(new Runnable() {
+			@Override
+			public void run() {
+				final Intent intent = new Intent();
+				intent.setAction("com.hooshafzar.uart");
+				intent.putExtra("Status_Type", "DoorStatus");
+				intent.putExtra("fr", "0");
+				intent.putExtra("fl", "1");
+				intent.putExtra("rr", "1");
+				intent.putExtra("rl", "0");
+				intent.putExtra("h", "0");
+				intent.putExtra("t", "0");
+				intent.putExtra("s", "1");
+				intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+				intent.setComponent(
+						new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.CarInfoReceiver"));
+				sendBroadcast(intent);
+			}
+		}, 3000);
+	}
+
 	/**
 	 * @param componentName
 	 */
@@ -8534,259 +7820,85 @@ public class TWService extends Service {
 		}
 	}
 
-	private void checkAndUpdateThemeApk(String forcePipTag){
-		File publicThemeFile = new File("/system/etc/theme/public/theme.apk");
-		File sfpThemeFile = new File("/system/etc/theme/sfp/theme.apk");
-		File currentThemeFile = new File("/system/etc/theme/theme.apk");
-
-		if(!publicThemeFile.exists() || !sfpThemeFile.exists() || !currentThemeFile.exists()){
-			return;
-		}
-
-		if(!publicThemeFile.canRead() || !sfpThemeFile.canRead() || !currentThemeFile.canRead()){
-			return;
-		}
-
-		boolean needUpdate = false;
-		if(TextUtils.equals(forcePipTag,"1")){
-			if(currentThemeFile.length() != sfpThemeFile.length()){
-				needUpdate = true;
-			}
-		}else{
-			if(currentThemeFile.length() != publicThemeFile.length()){
-				needUpdate = true;
-			}
-		}
-
-		Log.d(TAG,"checkAndUpdateThemeApk:needUpdate:"+needUpdate);
-		if(needUpdate){
-			mTW.write(0x9f1a, 1, 0, "mount -o remount,rw /");
-			if(TextUtils.equals(forcePipTag, "1")){
-				mTW.write(0x9f1a, 1, 0, "cp -rf /system/etc/theme/sfp/theme.apk /system/etc/theme/");
-				mTW.write(0x9f1a, 1, 0, "cp -rf /system/etc/theme/sfp/theme.apk /data/tw/theme/");
-			}else{
-				mTW.write(0x9f1a, 1, 0, "cp -rf /system/etc/theme/public/theme.apk /system/etc/theme/");
-				mTW.write(0x9f1a, 1, 0, "cp -rf /system/etc/theme/public/theme.apk /data/tw/theme/");
-			}
-			mTW.write(0x9f1a, 3, 0, "chmod 755 /system/etc/theme/theme.apk");
-			mTW.write(0x9f1a, 3, 0, "chmod -R 777 /data/tw/theme");
-			mTW.write(0x9f1a, 3, 0, "mount -o remount,ro /");
-			mTW.write(0x9f1a, 3, 0, "sync");
-		}
-	}
-
-	@Override
-	public void onConfigurationChanged(Configuration newConfig) {
-		boolean isH = newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE;
-//		mAirPanel.onConfigurationChanged(isH);
-
-		super.onConfigurationChanged(newConfig);
-
-		Log.d(TAG, "onConfigurationChanged:" + "newConfig:"+newConfig);
-		if(TextUtils.equals(SystemProperties.get("persist.tw.forcepip","0"), "1") && mTW != null){
-			final String isPip = SystemProperties.get("sys.df.desktop");
-//			ComponentName cnPip = Configuration.getPipComponentName();
-//			if(cnPip != null && TextUtils.equals(cnPip.getPackageName(), "com.nng.igo.primong.igoworld")){
-//				mTW.write(0x9f1a, 1, 0, "kill "+getAppPid(this, "com.nng.igo.primong.igoworld"));
-//			}
-		}
-	}
-
-	private int getAppPid(Context context, String packname){
-		ActivityManager am = (ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);
-		List<ActivityManager.RunningAppProcessInfo> mRunningProcess = am.getRunningAppProcesses();
-		int pid=-1;
-
-		for (ActivityManager.RunningAppProcessInfo amProcess : mRunningProcess){
-			if(amProcess.processName.equals(packname)){
-				pid=amProcess.pid;
-				Log.d(TAG,"packname:"+packname+" pid:"+pid);
-				break;
-			}
-		}
-		return pid;
-	}
-	/**
-	 * 焦点临时丢失，音乐流临时静音
-	 * @param mute
-	 */
-	public void transientMuteMusic(boolean mute) {
-		if (mute) {
-			switch(mSource) {
-				case 0x01://radio
-					mTW.write(0x0308,0x01);
-					break;
-				case 0x03://music
-					mTW.write(0x9e03, 11);
-					break;
-				case 0x04:
-					mTW.write(0x9e04, 11);
-					break;
-				case 0x08://bt
-					mTW.write(0x9e08, 11);
-					break;
-				case 0x09://video
-					mTW.write(0x9e09, 11);
-					break;
-			}
-		}else {
-			switch(mSource) {
-				case 0x01://radio
-					mTW.write(0x0308,0x00);
-					break;
-				case 0x03://music
-					mTW.write(0x9e03, 12);
-					break;
-				case 0x04:
-					mTW.write(0x9e04, 12);
-					break;
-				case 0x08://bt
-					mTW.write(0x9e08, 12);
-					break;
-				case 0x09://video
-					mTW.write(0x9e09, 12);
-					break;
-			}
-		}
-
-	}
-	public void sendStatusBarBroadcast(int visibility, int homePressed){
-		final Intent intent=new Intent();
-		intent.setAction("com.android.statusstate");
-		intent.putExtra("statusbar_visibility",visibility);
-		intent.putExtra("statusbar_presshome",homePressed);
-		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
-		intent.setComponent(
-				new ComponentName("com.rayan.rayanquickbase3","com.rayan.rayanquickbase3.receivers.StatusBarConfigReceiver"));
-		sendBroadcast(intent);
-	}
-	public void sendPannelKeyBroadcast(String state){//media - navi
-		final Intent intent=new Intent();
-		intent.setAction("com.android.keystate");
-		intent.putExtra("keystate",state);
-		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
-		intent.setComponent(
-				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.PanelKeysReceiver"));
-		sendBroadcast(intent);
-	}
-	public void sendPannelKeyBroadcastTest(String state){//media - navi
-
-		final Intent intent=new Intent();
-		intent.setAction("com.hooshafzar.uart");
-		intent.putExtra("Status_Type","DoorStatus");
-		intent.putExtra("fr","0");
-		intent.putExtra("fl","1");
-		intent.putExtra("rr","0");
-		intent.putExtra("rl","1");
-		intent.putExtra("h","1");
-		intent.putExtra("t","0");
-		intent.putExtra("s","0");
-		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
-		intent.setComponent(
-				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.CarInfoReceiver"));
-		sendBroadcast(intent);
-
-		new Handler().postDelayed(new Runnable() {
-			@Override
-			public void run() {
-				final Intent intent=new Intent();
-				intent.setAction("com.hooshafzar.uart");
-				intent.putExtra("Status_Type","DoorStatus");
-				intent.putExtra("fr","0");
-				intent.putExtra("fl","1");
-				intent.putExtra("rr","1");
-				intent.putExtra("rl","0");
-				intent.putExtra("h","0");
-				intent.putExtra("t","0");
-				intent.putExtra("s","1");
-				intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
-				intent.setComponent(
-						new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.CarInfoReceiver"));
-				sendBroadcast(intent);
-			}
-		},3000);
-	}
-	public void sendAUXBroadcast(int state){
-		final Intent intent=new Intent();
+	public void sendAUXBroadcast(int state) {
+		final Intent intent = new Intent();
 		intent.setAction("com.android.auxstate");
-		intent.putExtra("auxconnection",state);
+		intent.putExtra("auxconnection", state);
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.AUXReceiver"));
+				new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.AUXReceiver"));
 		sendBroadcast(intent);
 		intent.setComponent(
-				new ComponentName("com.tw.rayanaux2","com.tw.rayanaux2.receivers.AUXReceiver"));
+				new ComponentName("com.tw.rayanaux2", "com.tw.rayanaux2.receivers.AUXReceiver"));
 		sendBroadcast(intent);
 	}
 
-	public void sendBrakeBroadcast(int brakeState){//1:engaged - 0:not engaged
-		final Intent intent=new Intent();
-		Log.i("tw_brake","sendBrakeBroadcast "+brakeState);
+	public void sendBrakeBroadcast(int brakeState) {//1:engaged - 0:not engaged
+		final Intent intent = new Intent();
+		Log.i("tw_brake", "sendBrakeBroadcast " + brakeState);
 		intent.setAction("com.hooshafzar.BrakeState");
-		intent.putExtra("brakestate",brakeState);
+		intent.putExtra("brakestate", brakeState);
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.BrakeStateReceiver"));
+				new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.BrakeStateReceiver"));
 		sendBroadcast(intent);
 //		intent.setComponent(
 //				new ComponentName("com.hooshafzar.videoplayer.shahin","shahin.lasuak.receivers.BrakeStateReceiver"));
 //		sendBroadcast(intent);
 	}
 
-	public void sendLockScreenBroadcast(){
-		final Intent intent=new Intent();
+	public void sendLockScreenBroadcast() {
+		final Intent intent = new Intent();
 		intent.setAction("com.android.lockscreen.start");
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.StartLockScreen"));
+				new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.StartLockScreen"));
 		sendBroadcast(intent);
 
 		intent.setAction("com.android.lockscreen.stop");
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.hooshafzar.shahinlockscreen","com.hooshafzar.shahinlockscreen.receivers.StopLockScreen"));
+				new ComponentName("com.hooshafzar.shahinlockscreen", "com.hooshafzar.shahinlockscreen.receivers.StopLockScreen"));
 		sendBroadcast(intent);
 	}
 
-
-
-	public void sendVolumeLevelBroadcast(int level,boolean eq){
-		final Intent intent=new Intent();
+	public void sendVolumeLevelBroadcast(int level, boolean eq) {
+		final Intent intent = new Intent();
 		intent.setAction("com.android.level");
-		intent.putExtra("level",level);
+		intent.putExtra("level", level);
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.hooshafzar.shahineq","com.hooshafzar.shahineq.receivers.VolumeLevelReceiver"));
+				new ComponentName("com.hooshafzar.shahineq", "com.hooshafzar.shahineq.receivers.VolumeLevelReceiver"));
 		sendBroadcast(intent);
-		if(!eq){
+		if (!eq) {
 			intent.setComponent(
-					new ComponentName("com.tw.bt","com.tw.bt.receivers.VolumeLevelReceiver"));
+					new ComponentName("com.tw.bt", "com.tw.bt.receivers.VolumeLevelReceiver"));
 			sendBroadcast(intent);
 
 			intent.setComponent(
-					new ComponentName("com.hooshafzar.launcher2","com.hooshafzar.launcher2.receivers.VolumeLevelReceiver"));
+					new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.VolumeLevelReceiver"));
 			sendBroadcast(intent);
 
 		}
 
 	}
 
-	private void copyToPrivApp(){//rayan copyToPrivApp
+	private void copyToPrivApp() {//rayan copyToPrivApp
 		Toast.makeText(this, "copyToPrivApp", Toast.LENGTH_SHORT).show();
 		try {
 			File twDefaultDir = new File("/system/priv-app/SystemUI/");
-			if(!twDefaultDir.exists()){
-				mTW.write(0x9f1a,1,0,"mkdir -p " + "/system/priv-app/SystemUI");
-				mTW.write(0x9f1a,1,0,"chmod 755 /system/priv-app/SystemUI");
+			if (!twDefaultDir.exists()) {
+				mTW.write(0x9f1a, 1, 0, "mkdir -p " + "/system/priv-app/SystemUI");
+				mTW.write(0x9f1a, 1, 0, "chmod 755 /system/priv-app/SystemUI");
 
 				new Thread(new Runnable() {
 					@Override
 					public void run() {
 						try {
 							mTW.write(0x9f1a, 3, 0, "cp /SystemUI/SystemUI.apk /system/priv-app/SystemUI/SystemUI.apk");
-							mTW.write(0x9f1a,1,0,"chmod 755 /system/priv-app/SystemUI");
+							mTW.write(0x9f1a, 1, 0, "chmod 755 /system/priv-app/SystemUI");
 						} catch (Exception e) {
-							Log.e(TAG,"copyThemeToDefaultDir:"+e.getLocalizedMessage());
+							Log.e(TAG, "copyThemeToDefaultDir:" + e.getLocalizedMessage());
 						}
 					}
 				}).start();
@@ -8795,6 +7907,698 @@ public class TWService extends Service {
 			// TODO: handle exception
 		}
 
+	}
+
+	public void setBroadcastReceivers() {
+
+		mReceiver = new BroadcastReceiver() {
+			public void onReceive(Context context, Intent intent) {
+				String action = intent.getAction();
+
+				if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action) || UsbManager.ACTION_USB_ACCESSORY_ATTACHED.equals(action)) {
+
+					Intent intent0 = new Intent();
+
+					Log.i("HAMEDHAMEDHAMED", "======= mReverse :" + mReverse + " mPasswordPage :" + mPasswordPage + " usbBroadcastIsAllowed :" + usbBroadcastIsAllowed + " getSavedForgroundAppPackage() :" + getSavedForgroundAppPackage());
+					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || (getSavedForgroundAppPackage().equals("com.hooshafzar.launcher2") || getSavedForgroundAppPackage().equals("com.lasuak.kvplayer"))))) {
+
+						if (intent0 != null) {
+							intent0.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+							intent0.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
+//                    intent.setComponent(new ComponentName("com.rayan.videoplayerquick", "com.rayan.videoplayerquick.MainActivity"));
+							intent0.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
+							try {
+								startActivity(intent0);
+							} catch (Exception e) {
+								e.printStackTrace();
+							}
+						}
+
+					} else if (mPasswordPage != 0) {
+//						Toast.makeText(context, "show music after password page", Toast.LENGTH_SHORT).show();
+					} else if (mReverse != 0) {
+//						Toast.makeText(context, "show music after reverse page", Toast.LENGTH_SHORT).show();
+					}
+
+//					Toast.makeText(context, "ACTION_USB_DEVICE_ATTACHED", Toast.LENGTH_SHORT).show();
+				} else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action) || UsbManager.ACTION_USB_ACCESSORY_DETACHED.equals(action)) {
+					UsbDevice device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+					if (device != null) {
+						try {
+							ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+							activityManager.forceStopPackage("com.lasuak.kvplayer");
+						} catch (Exception e) {
+							throw new RuntimeException(e);
+						}
+//						activityManager.forceStopPackage("com.example.saipa");
+					}
+
+//					Toast.makeText(context, "ACTION_USB_DEVICE_DETACHED", Toast.LENGTH_SHORT).show();
+
+				}
+			}
+		};
+
+		IntentFilter filter = new IntentFilter();
+		filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
+		filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
+
+		registerReceiver(mReceiver, filter);
+
+	}
+
+	public void playBeep() {
+
+
+		if (beepIsAllowed && TWApp.keyBeepIsActive == 1) {
+			beepIsAllowed = false;
+
+			int systemBeepIsActive = SystemProperties.getInt("persist.touch.beep", 255);
+
+			if (systemBeepIsActive == 1) {
+				mAudioManager.playSoundEffect(AudioManager.FX_KEY_CLICK, 1f);
+			} else if (systemBeepIsActive == 0) {
+				handler.removeCallbacks(runnable); // Cancel any pending runnables
+
+				runnable = new Runnable() {
+					@Override
+					public void run() {
+						mTW.write(0x0104, 0x00, 1);
+						new Handler().postDelayed(new Runnable() {
+							@Override
+							public void run() {
+								mAudioManager.playSoundEffect(AudioManager.FX_KEY_CLICK, 1f);
+								new Handler().postDelayed(new Runnable() {
+									@Override
+									public void run() {
+										mTW.write(0x0104, 0x00, 0);
+									}
+								}, 10);
+							}
+						}, 50);
+					}
+				};
+
+				handler.post(runnable); // Delay execution by 1 second
+			}
+
+
+		}
+
+		//=============debounce================
+		new Handler().postDelayed(new Runnable() {
+			@Override
+			public void run() {
+				beepIsAllowed = true;
+			}
+		}, 500);
+
+
+	}
+
+	private class FRadarView {
+		private final WindowManager mWindowManager;
+		private final LayoutParams mLayoutParams;
+		private final View mView;
+		private final RadarView mRV;
+		private boolean isShow = false;
+		private boolean isManualClose = false;
+
+		public FRadarView() {
+			mView = ((LayoutInflater) getSystemService(LAYOUT_INFLATER_SERVICE)).inflate(R.layout.radar, null);
+			mRV = mView.findViewById(R.id.radar_rv);
+			mView.findViewById(R.id.radar_back).setOnClickListener(new OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					if (TWTW.mModel == 0x10 || TWTW.mModel == 0x12 || TWTW.mModel == 0x13) {
+						mTW.ssWrite(0xc6, 0x01, 0x00);
+					} else {
+						mTW.write(0x0507, 0x00);
+					}
+					isManualClose = true;
+					hide();
+				}
+			});
+			mView.findViewById(R.id.radar_voice).setOnClickListener(new OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					if (TWTW.mModel == 0x10 || TWTW.mModel == 0x12 || TWTW.mModel == 0x13) {
+						mTW.ssWrite(0xc6, 0x00, (mRadarVoice == 1) ? 0x00 : 0x01);
+					} else if (TWTW.mModel == 0x11 || TWTW.mModel == 0x16) {
+						mTW.ssWrite(0xc6, 0xab, (mRadarVoice == 1) ? 0x00 : 0x01);
+					}
+				}
+			});
+			mRV.setR(-15, 10, 2);
+			mRV.setPercent(70);
+			mRV.setAngle(240, -30);
+
+			mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+			mLayoutParams = new LayoutParams(668, 400, 0, 0,
+					LayoutParams.TYPE_PHONE,
+					LayoutParams.FLAG_NOT_TOUCH_MODAL,
+					PixelFormat.RGBA_8888);
+		}
+
+		public void setVoice(int level) {
+			((ImageView) mView.findViewById(R.id.radar_voice)).getDrawable().setLevel(level);
+		}
+
+		public void setVoiceVisibility(int visibility) {
+			mView.findViewById(R.id.radar_voice).setVisibility(visibility);
+		}
+
+		public void setFRadar(int l, int cl, int cr, int r) {
+			mRV.setFRadar(l, cl, cr, r);
+			mRV.invalidate();
+		}
+
+		public void setRRadar(int l, int cl, int cr, int r) {
+			mRV.setRRadar(l, cl, cr, r);
+			mRV.invalidate();
+		}
+
+		public void show() {
+			boolean isFRadar = Settings.System.getInt(getContentResolver(), "SYSTEM_FRADAR", 0) != 0
+					|| Settings.System.getInt(getContentResolver(), "SYSTEM_FRONT_FRADAR", 0) != 0;
+			if (!isFRadar && !isShow && !isManualClose) {
+				isShow = true;
+				mWindowManager.addView(mView, mLayoutParams);
+			}
+		}
+
+		public void hide() {
+			if (isShow) {
+				mWindowManager.removeView(mView);
+				isShow = false;
+			}
+		}
+
+		public boolean getShow() {
+			return isShow;
+		}
+
+		public void setRefresh() {
+			isManualClose = false;
+		}
+	}
+
+	private class ButtonView {
+		private final WindowManager mWindowManager;
+		private final LayoutParams mLayoutParams;
+		private final View mView;
+		private boolean isShow = false;
+
+		public ButtonView() {
+			mView = ((LayoutInflater) getSystemService(LAYOUT_INFLATER_SERVICE)).inflate(R.layout.button, null);
+			mView.findViewById(R.id.button_home).setOnClickListener(new OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					hide();
+					mTW.write(0x8201, 0x01, 0x10);
+				}
+			});
+			mView.findViewById(R.id.button_menu).setOnClickListener(new OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					hide();
+					mTW.write(0x8201, 0x01, 0x51);
+				}
+			});
+			mView.findViewById(R.id.button_menu).setOnLongClickListener(new OnLongClickListener() {
+				@Override
+				public boolean onLongClick(View v) {
+					hide();
+					mTW.write(0x8201, 0x02, 0x51);
+					return true;
+				}
+			});
+			mView.findViewById(R.id.button_back).setOnClickListener(new OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					mTW.write(0x8201, 0x01, 0x12);
+					mHandler.removeMessages(BV_HIDE);
+					mHandler.sendEmptyMessageDelayed(BV_HIDE, 3000);
+				}
+			});
+			mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+			mLayoutParams = new LayoutParams(142, 360, 0, 15,
+					LayoutParams.TYPE_PHONE,
+					LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE,
+					PixelFormat.RGBA_8888);
+			mLayoutParams.gravity = Gravity.LEFT | Gravity.TOP;
+		}
+
+		public void show() {
+			if (!isShow) {
+				isShow = true;
+				mWindowManager.addView(mView, mLayoutParams);
+			}
+		}
+
+		public void hide() {
+			if (isShow) {
+				mWindowManager.removeView(mView);
+				isShow = false;
+			}
+		}
+	}
+
+	private class DoorView {
+		private final WindowManager mWindowManager;
+		private final LayoutParams mLayoutParams;
+		private final View mView;
+		private boolean isShow = false;
+		private int mDoor = 0;
+		private boolean cF = false, cB = false, cL = false, cR = false;
+
+		public DoorView() {
+			mView = ((LayoutInflater) getSystemService(LAYOUT_INFLATER_SERVICE)).inflate(R.layout.door, null);
+			mView.setOnClickListener(new OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					hide();
+				}
+			});
+			mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+			mLayoutParams = new LayoutParams(316, 316, 0, 0,
+					LayoutParams.TYPE_PHONE,
+					LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE,
+					PixelFormat.RGBA_8888);
+		}
+
+		private void showDoor() {
+			if (Settings.System.getInt(getApplicationContext().getContentResolver(), "LEFT_RIGHT_SEAT", 0) == 0) {
+				if ((mDoor & 0x01) == 0x01) {
+					mView.findViewById(R.id.door_fl).setVisibility(View.VISIBLE);
+				} else {
+					mView.findViewById(R.id.door_fl).setVisibility(View.GONE);
+				}
+				if ((mDoor & 0x02) == 0x02) {
+					mView.findViewById(R.id.door_fr).setVisibility(View.VISIBLE);
+				} else {
+					mView.findViewById(R.id.door_fr).setVisibility(View.GONE);
+				}
+			} else {
+				if ((mDoor & 0x01) == 0x01) {
+					mView.findViewById(R.id.door_fr).setVisibility(View.VISIBLE);
+				} else {
+					mView.findViewById(R.id.door_fr).setVisibility(View.GONE);
+				}
+				if ((mDoor & 0x02) == 0x02) {
+					mView.findViewById(R.id.door_fl).setVisibility(View.VISIBLE);
+				} else {
+					mView.findViewById(R.id.door_fl).setVisibility(View.GONE);
+				}
+			}
+			if ((mDoor & 0x04) == 0x04) {
+				mView.findViewById(R.id.door_bl).setVisibility(View.VISIBLE);
+			} else {
+				mView.findViewById(R.id.door_bl).setVisibility(View.GONE);
+			}
+			if ((mDoor & 0x08) == 0x08) {
+				mView.findViewById(R.id.door_br).setVisibility(View.VISIBLE);
+			} else {
+				mView.findViewById(R.id.door_br).setVisibility(View.GONE);
+			}
+			((ImageView) mView.findViewById(R.id.door_b)).getDrawable().setLevel((mDoor >> 4) & 0x03);
+			show();
+		}
+
+		private void setDoor(boolean fl, boolean fr, boolean bl, boolean br, boolean b, boolean f) {
+			int config = Settings.System.getInt(getContentResolver(), "SYSTEM_DOOR", 0);
+			if ((config & 0x01) == 0x01) cF = true;
+			if ((config & 0x02) == 0x02) cB = true;
+			if ((config & 0x04) == 0x04) cL = true;
+			if ((config & 0x08) == 0x08) cR = true;
+			if (cF) {
+				boolean t = fl;
+				fl = fr;
+				fr = t;
+			}
+			if (cB) {
+				boolean t = bl;
+				bl = br;
+				br = t;
+			}
+			if (cL) {
+				boolean t = fl;
+				fl = bl;
+				bl = t;
+			}
+			if (cR) {
+				boolean t = fr;
+				fr = br;
+				br = t;
+			}
+			int door = 0;
+			if (fl) door |= 0x01;
+			if (fr) door |= 0x02;
+			if (bl) door |= 0x04;
+			if (br) door |= 0x08;
+			if (b) door |= 0x10;
+			if (f) door |= 0x20;
+			if (mDoor != door) {
+				mDoor = door;
+				if (door == 0) {
+					if (TWTW.mCType == 1) {
+						hide();
+					} else if (TWTW.mCType == 2) {
+						mHandler.removeMessages(DOOR_HIDE);
+						mHandler.sendEmptyMessageDelayed(DOOR_HIDE, 1000);
+					} else {
+						hide();
+					}
+				} else {
+					if (TWTW.mCType == 1) {
+						showDoor();
+					} else if (TWTW.mCType == 2) {
+						mHandler.removeMessages(DOOR_HIDE);
+						showDoor();
+					} else {
+						showDoor();
+					}
+				}
+			}
+		}
+
+		public void setDoor1(int door) {
+			boolean fl = false, fr = false, bl = false, br = false, b = false, f = false;
+			if ((door & 0x80) == 0x80) fl = true;
+			if ((door & 0x40) == 0x40) fr = true;
+			if ((door & 0x20) == 0x20) bl = true;
+			if ((door & 0x10) == 0x10) br = true;
+			if ((door & 0x08) == 0x08) b = true;
+			if ((door & 0x04) == 0x04) f = true;
+			setDoor(fl, fr, bl, br, b, f);
+		}
+
+		public void setDoor2(int door) {
+			boolean fl = false, fr = false, bl = false, br = false, b = false, f = false;
+			if ((door & 0x80) == 0x80) fr = true;
+			if ((door & 0x40) == 0x40) fl = true;
+			if ((door & 0x20) == 0x20) br = true;
+			if ((door & 0x10) == 0x10) bl = true;
+			if ((door & 0x08) == 0x08) b = true;
+			if ((door & 0x04) == 0x04) f = true;
+			setDoor(fl, fr, bl, br, b, f);
+		}
+
+		public void setDoor3(int door) {
+			boolean fl = false, fr = false, bl = false, br = false, b = false, f = false;
+			if ((door & 0x01) == 0x01) fl = true;
+			if ((door & 0x02) == 0x02) fr = true;
+			if ((door & 0x04) == 0x04) bl = true;
+			if ((door & 0x08) == 0x08) br = true;
+			if ((door & 0x10) == 0x10) b = true;
+			if ((door & 0x20) == 0x20) f = true;
+			setDoor(fl, fr, bl, br, b, f);
+		}
+
+		public void setDoor4(int door) {
+			boolean fl = false, fr = false, bl = false, br = false, b = false, f = false;
+			if ((door & 0x80) == 0x80) fr = true;
+			if ((door & 0x40) == 0x40) fl = true;
+			if ((door & 0x20) == 0x20) br = true;
+			if ((door & 0x10) == 0x10) bl = true;
+			if ((door & 0x08) == 0x08) b = true;
+			if (!fl && ((door & 0x01) == 0x01)) fl = true;
+			if (!fr && !br && !bl && ((door & 0x02) == 0x02)) fr = true;
+			setDoor(fl, fr, bl, br, b, f);
+		}
+
+		private void show() {
+			isDoor = Settings.System.getInt(getContentResolver(), "SYSTEM_DOOR2", 0) == 0;
+			if (isDoor && !isShow && !isZt360) {
+				isShow = true;
+				mWindowManager.addView(mView, mLayoutParams);
+			}
+		}
+
+		private void hide() {
+			if (isShow) {
+				mWindowManager.removeView(mView);
+				isShow = false;
+			}
+		}
+	}
+
+	private final class ServiceHandler extends Handler {
+		public ServiceHandler(Looper looper) {
+			super(looper);
+		}
+
+		@Override
+		public void handleMessage(Message msg) {
+
+			Log.i("CHECKALLMESSAGES", "msg.what = " + msg.what + " - " + "msg.arg1 = " + msg.arg1 + " - " + "msg.arg2 = " + msg.arg2);
+
+			Intent intent = (Intent) msg.obj;
+			if (intent.getAction().equals(Intent.ACTION_MEDIA_UNMOUNTED)) {
+				String path = intent.getData().getPath();
+				if (path.equals("/mnt/sdcard")) {
+					mTW.write(0x9e1f, 3, 0);
+				} else if (path.startsWith("/storage/extsd")) {
+					mTW.write(0x9e1f, 1, 0, path.substring(9));
+				} else if (path.startsWith("/storage/usb")) {
+					mTW.write(0x9e1f, 2, 0, path.substring(9));
+				}
+			} else if (intent.getAction().equals(Intent.ACTION_MEDIA_MOUNTED)) {
+				String path = intent.getData().getPath();
+				if (msg.what < 0 || new File(path).canRead()) {
+					if (path.equals("/mnt/sdcard")) {
+						path += "/iNand";
+						new File(path).mkdir();
+					} else if (path.startsWith("/storage/usb") || path.startsWith("/storage/extsd")) {
+						Log.e(TAG, "ACTION_MEDIA_MOUNTED:" + path);
+						//carplay update
+						File sdCarplaySvcFile = new File(path + "/CPbox/sdCarplaySvc");
+						if (sdCarplaySvcFile.exists()) {
+							mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
+							mTW.write(0x9f1a, 3, 0, "cp " + path + "/CPbox/sdCarplaySvc /system/bin/");
+							mTW.write(0x9f1a, 1, 0, "chown root.root /system/bin/sdCarplaySvc");
+							mTW.write(0x9f1a, 3, 0, "chmod 755 " + "/system/bin/sdCarplaySvc");
+							mTW.write(0x9f1a, 3, 0, "sync");
+							mTW.write(0x9f1a, 3, 0, "cp " + path + "/CPbox/sdCarplaySvc  " + path + "/CPbox/sdCarplaySvc_updatecomplete");
+							try {
+								Intent it = buildFactorySettingIntent(AUTO_REBOOT_DELAY, path);
+								startActivity(it);
+							} catch (Exception e) {
+								Log.e(TAG, "ACTION_MEDIA_MOUNTED:" + e.getMessage());
+							}
+						} else {
+							try {
+								File disableAutoUpdateFile = new File(path + DISABLE_AUTO_UPDATE_FILE_NAME);
+								File disableAutoImportFile = new File(path + DISABLE_AUTO_IMPORT_FILE_NAME);
+								File autoRebootByUpdateBoot = new File(path + AUTO_REBOOT_BY_UPDATE_BOOT);
+
+								Log.d(TAG, "path:disableAutoUpdateFile:" + disableAutoUpdateFile.getAbsolutePath() + " exists:" + disableAutoUpdateFile.exists());
+								Log.d(TAG, "path:disableAutoImportFile:" + disableAutoImportFile.getAbsolutePath() + " exists:" + disableAutoImportFile.exists());
+								Log.d(TAG, "path:autoRebootByUpdateBoot:" + autoRebootByUpdateBoot.getAbsolutePath() + " exists:" + autoRebootByUpdateBoot.exists());
+
+								String deviceCid = getDeviceCid();
+								String saveCid = getCidFromFilePath(path + "/deviceid");
+
+								Log.d(TAG, "ACTION_MEDIA_MOUNTED:" + "deviceCid:" + deviceCid + " saveCid:" + saveCid);
+
+								if (new File(path + "/deviceid").exists() && !TextUtils.equals(deviceCid, saveCid)) {
+									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoUpdateFile.getAbsolutePath());
+									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoImportFile.getAbsolutePath());
+									mTW.write(0x9f1a, 3, 0, "rm " + autoRebootByUpdateBoot.getAbsolutePath());
+									mTW.write(0x9f1a, 3, 0, "rm " + path + "/deviceid");
+								}
+
+								if (disableAutoUpdateFile.exists() && disableAutoImportFile.exists()) {//既不执行自动升级也不执行自动导入,删除
+									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoUpdateFile.getAbsolutePath());
+									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoImportFile.getAbsolutePath());
+								} else if (!disableAutoUpdateFile.exists() && disableAutoImportFile.exists()) {//仅有禁止自动导入文件(表示自动导入完成，并且不执行自动升级)
+									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoImportFile.getAbsolutePath());
+								} else if (disableAutoUpdateFile.exists() && !disableAutoImportFile.exists()) {//仅有禁止自动升级文件(表示自动升级完成,需要执行自动导入)
+									//先判断有没有升级过boot，如果有升级过boot,则需要先重启一下,目的是为了解决升级boot需要重启两次屏才能正常显示的问题
+									if (autoRebootByUpdateBoot.exists()) {
+										mTW.write(0x9f1a, 3, 0, "rm " + autoRebootByUpdateBoot.getAbsolutePath());
+										mTW.write(0x9f1a, 3, 0, "sync");
+										//跳转到CarSetting,CarSetting执行自动重启的功能
+										try {
+											Intent it = buildFactorySettingIntent(AUTO_REBOOT_DELAY, path);
+											startActivity(it);
+										} catch (Exception e) {
+											Log.e(TAG, "ACTION_MEDIA_MOUNTED:" + e.getMessage());
+										}
+									} else {
+										File cfg = new File(path + "/t5q.cfg");
+										if (cfg.exists() && cfg.isFile() && cfg.canRead()) {//如果U盘存在导入文件，则执行自动导入
+											copyFiles = true;
+											try {
+												Intent it = buildFactorySettingIntent(AUTO_IMPORT_CFG, path);
+												startActivity(it);
+											} catch (Exception e) {
+												Intent it = buildFactorySettingIntent(-1, null);
+//											startActivityAsUser(it, UserHandle.CURRENT);
+											}
+										} else {//如果U盘不存在导入文件,则删除禁止自动升级的标志文件
+											mTW.write(0x9f1a, 3, 0, "rm " + disableAutoUpdateFile.getAbsolutePath());
+										}
+									}
+								} else {
+									//1.先判断有没有自动复制的文件夹(xxx-e1a1)，有就打开CarSetting,CarSetting会在自动复制完成后看有没有xxx-e1a1-0文件,有就执行自动升级
+									//2.如果没有自动复制的文件夹(xxx-e1a1),就执行自动导入
+									File cp = new File(path + "/t5q-e1a1");
+									Log.d(TAG, "path:cpDirPath:" + cp.getAbsolutePath() + " exists:" + cp.exists());
+									if (cp.exists() && cp.isDirectory() && cp.canRead()) {//自动升级(ts10-e1a1文件夹用于自动复制,如果ts10-e1a1-0存在，会在自动复制完成后执行自动升级)
+										copyFiles = true;
+										try {
+											Intent it = buildFactorySettingIntent(COPY_FILE_AND_UPDATE_SYSTEM, path);
+											startActivity(it);
+										} catch (Exception e) {
+											Intent it = buildFactorySettingIntent(COPY_FILE_AND_UPDATE_SYSTEM, path);
+//										startActivityAsUser(it, UserHandle.CURRENT);
+										}
+									} else {//自动导入
+										File cfg = new File(path + "/t5q.cfg");
+										Log.d(TAG, "path:cfg file path:" + cfg.getAbsolutePath() + " exists:" + cfg.exists());
+
+										if (cfg.exists() && cfg.isFile() && cfg.canRead()) {
+											copyFiles = true;
+											try {
+												Intent it = buildFactorySettingIntent(AUTO_IMPORT_CFG, path);
+												startActivity(it);
+											} catch (Exception e) {
+												Intent it = buildFactorySettingIntent(-1, null);
+//											startActivityAsUser(it, UserHandle.CURRENT);
+											}
+										}
+									}
+								}
+							} catch (Exception e) {
+							}
+						}
+					}
+				}
+				new MediaScan().scanMedia(path);
+				mMediaScanCount++;
+				if (path.startsWith("/mnt/sdcard")) {
+					mTW.write(0x9e1f, 3, 1);
+				} else if (path.startsWith("/storage/extsd")) {
+					mTW.write(0x9e1f, 1, 1, path.substring(9));
+				} else if (path.startsWith("/storage/usb")) {
+					mTW.write(0x9e1f, 2, 1, path.substring(9));
+				}
+				startResumeMusic(path, 2000);
+				if (mActivity == 0) {
+					switch (mSource) {
+						case 0x03: {
+
+							if ((!isTvd360())//not 360
+									|| (isnotAutostart360())//360 not auto start
+							) {
+								mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x29), 2000);
+								if (isStartNavi) {
+									mHandler.removeMessages(START_NAVI);
+									mHandler.sendEmptyMessageDelayed(START_NAVI, 5000);
+								} else if (isStartRecorder) {
+									mHandler.removeMessages(START_RECORDER);
+									mHandler.sendEmptyMessageDelayed(START_RECORDER, 5000);
+								}
+							}
+							break;
+						}
+						case 0x09: {
+							if ((!isTvd360())//not 360
+									|| (isnotAutostart360())//360 not auto start
+							) {
+								mHandler.sendMessageDelayed(mHandler.obtainMessage(0x8201, 0x01, 0x2c), 2000);
+								if (isStartNavi) {
+									mHandler.removeMessages(START_NAVI);
+									mHandler.sendEmptyMessageDelayed(START_NAVI, 5000);
+								} else if (isStartRecorder) {
+									mHandler.removeMessages(START_RECORDER);
+									mHandler.sendEmptyMessageDelayed(START_RECORDER, 5000);
+								}
+							}
+							break;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private class UIView {
+		private WindowManager mWindowManager;
+		private LayoutParams mLayoutParams;
+		private TextView mView;
+		private boolean isShow = false;
+		private boolean isLockShow = false;
+
+		public UIView() {
+			this(false);
+		}
+
+		public UIView(boolean ui) {
+			if (!isLockShow) {
+				mView = new TextView(TWService.this);
+				mView.setGravity(Gravity.CENTER);
+				String s = null;
+				try {
+					s = getString(ui ? R.string.language_ui : R.string.ui);
+				} catch (Exception e) {
+				}
+				if (s == null || s.length() == 0) {
+					s = "UI unauthorized, please contact the supplier";
+				}
+				mView.setText(s);
+				mView.setTextColor(0xffff0000);
+				mView.setBackgroundResource(R.drawable.panel_background);
+				mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+				mLayoutParams = new LayoutParams(
+						LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
+						LayoutParams.TYPE_PHONE,
+						LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
+						PixelFormat.RGBA_8888);
+				mLayoutParams.gravity = Gravity.TOP;
+			}
+		}
+
+		public UIView(String s, int size) {
+			mView = new TextView(TWService.this);
+			mView.setGravity(Gravity.CENTER);
+			mView.setText(s);
+			mView.setTextColor(0xffff0000);
+			mView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+			mView.setBackgroundResource(R.drawable.panel_background);
+			mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+			mLayoutParams = new LayoutParams(
+					LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
+					LayoutParams.TYPE_PHONE,
+					LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
+					PixelFormat.RGBA_8888);
+			mLayoutParams.gravity = Gravity.TOP;
+		}
+
+		public void lock(boolean lock) {
+			isLockShow = lock;
+		}
+
+		public void set(String s) {
+			if (isShow) {
+				mView.setText(s);
+			}
+		}
+
+		public void hide() {
+			if (isShow) {
+				mWindowManager.removeView(mView);
+				isShow = false;
+			}
+		}
+
+		public void show() {
+			if (!isShow) {
+				isShow = true;
+				mWindowManager.addView(mView, mLayoutParams);
+			}
+		}
 	}
 
 
@@ -8847,132 +8651,87 @@ public class TWService extends Service {
 //		}
 //	}
 
+	private class DotView {
+		private final WindowManager mWindowManager;
+		private final LayoutParams mLayoutParams;
+		private final TextView mView;
+		private boolean isShow = false;
 
-	public static void powerOffDevice(Context context) {
-		PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-		if (powerManager != null) {
-			try {
-				powerManager.shutdown(true,null,false); // Pass null to initiate a reboot without specifying a reason
-			} catch (Exception e) {
-				Log.e(TAG, "Failed to power off device", e);
+		public DotView(String s, int size) {
+			mView = new TextView(TWService.this);
+			mView.setGravity(Gravity.CENTER);
+			mView.setText(s);
+			mView.setTextColor(0xffff0000);
+			mView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size);
+			mView.setBackgroundResource(R.drawable.dot);
+			mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+			mLayoutParams = new LayoutParams(
+					LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
+					LayoutParams.TYPE_PHONE,
+					LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
+					PixelFormat.RGBA_8888);
+			mLayoutParams.gravity = Gravity.BOTTOM | Gravity.LEFT;
+		}
+
+		public void show() {
+			if (isShow) {
+				mWindowManager.removeView(mView);
+				isShow = false;
+			} else {
+				isShow = true;
+				mWindowManager.addView(mView, mLayoutParams);
 			}
-		} else {
-			Log.e(TAG, "Failed to get PowerManager instance");
 		}
 	}
 
 
 	BroadcastReceiver mReceiver;
 
-	public void setBroadcastReceivers() {
+	private class TAView {
+		private final WindowManager mWindowManager;
+		private final LayoutParams mLayoutParams;
+		private final View mView;
+		private ImageView mImageView;
+		private boolean isShow = false;
 
-		mReceiver = new BroadcastReceiver() {
-			public void onReceive(Context context, Intent intent) {
-				String action = intent.getAction();
+		public TAView() {
+			mView = ((LayoutInflater) getSystemService(LAYOUT_INFLATER_SERVICE)).inflate(R.layout.ta_layout, null);
+			mView.findViewById(R.id.img_ta).setOnClickListener(new OnClickListener() {
 
-				if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action) || UsbManager.ACTION_USB_ACCESSORY_ATTACHED.equals(action)) {
-
-					Intent intent0 = new Intent();
-
-					Log.i("HAMEDHAMEDHAMED","======= mReverse :"+mReverse+" mPasswordPage :"+mPasswordPage+" usbBroadcastIsAllowed :"+usbBroadcastIsAllowed+" getSavedForgroundAppPackage() :"+getSavedForgroundAppPackage());
-					if (mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || (getSavedForgroundAppPackage().equals("com.hooshafzar.launcher2")||getSavedForgroundAppPackage().equals("com.lasuak.kvplayer")))) {
-
-						if (intent0 != null) {
-							intent0.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-							intent0.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
-//                    intent.setComponent(new ComponentName("com.rayan.videoplayerquick", "com.rayan.videoplayerquick.MainActivity"));
-							intent0.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
-							try {
-								startActivity(intent0);
-							} catch (Exception e) {
-								e.printStackTrace();
-							}
-						}
-
-					}else if(mPasswordPage != 0){
-//						Toast.makeText(context, "show music after password page", Toast.LENGTH_SHORT).show();
-					}else if(mReverse != 0){
-//						Toast.makeText(context, "show music after reverse page", Toast.LENGTH_SHORT).show();
-					}
-
-//					Toast.makeText(context, "ACTION_USB_DEVICE_ATTACHED", Toast.LENGTH_SHORT).show();
-				} else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action) || UsbManager.ACTION_USB_ACCESSORY_DETACHED.equals(action)) {
-					UsbDevice device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
-					if (device != null) {
-						try {
-							ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-							activityManager.forceStopPackage("com.lasuak.kvplayer");
-						} catch (Exception e) {
-							throw new RuntimeException(e);
-						}
-//						activityManager.forceStopPackage("com.example.saipa");
-					}
-
-//					Toast.makeText(context, "ACTION_USB_DEVICE_DETACHED", Toast.LENGTH_SHORT).show();
-
+				@Override
+				public void onClick(View v) {
+					mTW.write(0x0404, 0x01, 0);
+					hide();
 				}
-			}
-		};
-
-		IntentFilter filter = new IntentFilter();
-		filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
-		filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
-
-		registerReceiver(mReceiver, filter);
-
-	}
-
-
-	private Handler handler = new Handler();
-	private Runnable runnable;
-    private boolean beepIsAllowed = true ;
-	public void playBeep(){
-
-
-		if(beepIsAllowed && TWApp.keyBeepIsActive==1) {
-			beepIsAllowed = false ;
-
-			int systemBeepIsActive = SystemProperties.getInt("persist.touch.beep", 255);
-
-			if(systemBeepIsActive==1){
-				mAudioManager.playSoundEffect(AudioManager.FX_KEY_CLICK, 1f);
-			}else if(systemBeepIsActive==0){
-				handler.removeCallbacks(runnable); // Cancel any pending runnables
-
-				runnable = new Runnable() {
-					@Override
-					public void run() {
-						mTW.write(0x0104, 0x00, 1);
-						new Handler().postDelayed(new Runnable() {
-							@Override
-							public void run() {
-								mAudioManager.playSoundEffect(AudioManager.FX_KEY_CLICK, 1f);
-								new Handler().postDelayed(new Runnable() {
-									@Override
-									public void run() {
-										mTW.write(0x0104, 0x00, 0);
-									}
-								}, 10);
-							}
-						}, 50);
-					}
-				};
-
-				handler.post(runnable); // Delay execution by 1 second
-			}
-
-
+			});
+			mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+			mLayoutParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT,
+					0, 0,
+					LayoutParams.TYPE_PHONE,
+					LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE,
+					PixelFormat.RGBA_8888);
 		}
 
-		//=============debounce================
-		new Handler().postDelayed(new Runnable() {
-			@Override
-			public void run() {
-				beepIsAllowed = true ;
+		public void show() {
+			if (!isShow) {
+				isShow = true;
+				mWindowManager.addView(mView, mLayoutParams);
 			}
-		},500);
+		}
 
-
+		public void hide() {
+			if (isShow) {
+				mWindowManager.removeView(mView);
+				isShow = false;
+			}
+		}
 	}
+
+
+	private final Handler handler = new Handler();
+	private Runnable runnable;
+
+
+
 
 }
