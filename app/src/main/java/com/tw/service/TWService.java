@@ -471,7 +471,7 @@ public class TWService extends Service {
 							}
 							mHandler.removeMessages(NET_MSG_DELAYED);
 							if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
-								killPackages(true);
+								killPackages(true,false);
 							mTW.write(0x0202, 0x08, 0);
 							Log.i(TAG, "+SLEEP3");
 							net_arg1 = 0;
@@ -491,8 +491,10 @@ public class TWService extends Service {
 						//mBrake = !(msg.arg1 == 0);
 						mBrake = (msg.arg1 == 0);
 
-						sendBrakeBroadcast(msg.arg1);
+						sendBrakeBroadcast(mBrake);
 
+						Log.i("TWService","brake state changed : "+mBrake);//mBrake = > 0 : brake engaged - 1 : brake not engaged
+//						Log.i("TWService","brake state changed msg.arg2 : "+msg.arg2);//mBrake = > 0 : brake engaged - 1 : brake not engaged
 						break;
 //					case YOUTUBE:
 //						if("com.google.android.youtube".equals(getTopApplication(getApplication()))  && !mBrake && !windowWaning && SystemProperties.getInt("sys.tw.forcepip", 0) != 1){
@@ -698,7 +700,7 @@ public class TWService extends Service {
 							mCpuhotView.show();
 							mCpuhotView.lock(true);
 						}
-						killPackages(false);
+						killPackages(false,false);
 						break;
 					case CPUTOHOT_END:
 						if (mCputmpView != null) {
@@ -754,7 +756,8 @@ public class TWService extends Service {
 						generateTextViews("0x9f10 and msR " + mSR + " shutdownTime " + mShutdownTime + " msg.arg2 " + msg.arg2);
 						if (mSR != 0x01) break;//kaicer add for ACC ON not send 20211217
 						if (mShutdownTime < msg.arg2) {
-							mShutdownTime = msg.arg2;
+//							mShutdownTime = msg.arg2;
+							mShutdownTime = 0;
 							Log.i(TAG, "SHUTDOWN:" + mShutdownTime);
 							mHandler.removeMessages(SHUTDOWN);
 							mHandler.sendEmptyMessageDelayed(SHUTDOWN, mShutdownTime);
@@ -1381,8 +1384,10 @@ public class TWService extends Service {
 							case 0x81://rayan_acc time
 
 //								generateTextViews("acc time received");
-								killRecentTasks(false);
-								killPackages(false);
+								killRecentTasks(false,false);
+								killPackages(false,false);
+
+								Log.i("killRecentTasks","line : 1389");
 								break;
 							case 0x74://rayan_password page
 
@@ -1392,7 +1397,10 @@ public class TWService extends Service {
 								} else if (msg.arg1 == 1) { // password page is open
 									mPasswordPage = 1;
 									Log.i("TWService---", "mPasswordPage = 1");
-									killRecentTasks(false);
+									killRecentTasks(false,false);
+
+									Log.i("killRecentTasks","line : 1402");
+
 								}
 
 								break;
@@ -1521,7 +1529,7 @@ public class TWService extends Service {
 								//InteractionController.sendKey(KeyEvent.KEYCODE_BACK, 0);
 								onBack();
 								break;
-							case 0x13: {
+							case 0x13: {//rayan_next
 								// next
 								if (ShortCutKeyCheck(msg.arg1, msg.arg2)) break;
 								switch (mSource) {
@@ -1549,8 +1557,9 @@ public class TWService extends Service {
 									case 0x02:
 										mTW.write(REQUEST_DVD, 0x1e);
 										break;
-									case 0x03:
-										mTW.write(0x9e03, 3);
+									case 0x03://rayan_next_music
+										sendMusicNextPrevBroadcast(true);
+//										mTW.write(0x9e03, 3);
 										break;
 									case 0x0a:
 									case 0x04:
@@ -1596,7 +1605,7 @@ public class TWService extends Service {
 										break;
 								}
 								break;
-							case 0x15: {
+							case 0x15: {//rayan_prev
 								// prev
 								if (ShortCutKeyCheck(msg.arg1, msg.arg2)) break;
 								switch (mSource) {
@@ -1624,8 +1633,9 @@ public class TWService extends Service {
 									case 0x02:
 										mTW.write(REQUEST_DVD, 0x1c);
 										break;
-									case 0x03:
-										mTW.write(0x9e03, 4);
+									case 0x03://rayan_prev_music
+										sendMusicNextPrevBroadcast(true);
+//										mTW.write(0x9e03, 4);
 										break;
 									case 0x0a:
 									case 0x04:
@@ -1734,8 +1744,8 @@ public class TWService extends Service {
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/BluetoothShahin-release-1.4.4.apk /system/priv-app/BluetoothShahin-release-1.4.4.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/FileProvider-armeabi-v7a-release.apk /system/priv-app/FileProvider-armeabi-v7a-release.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Launcher.apk /system/priv-app/Launcher.apk");
-//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Shahin-TW-service-1.7.apk /system/priv-app/Shahin-TW-service-1.7.apk");
-//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/UartService-release-1.6.1.apk /system/priv-app/UartService-release-1.6.1.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk2/Shahin-TW-service-1.9.apk /system/priv-app/Shahin-TW-service-1.9.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk2/UartService-release-1.6.1.apk /system/priv-app/UartService-release-1.6.1.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp mnt/sdcard/apk/BluetoothShahin-release-1.4.5.apk /system/priv-app/BluetoothShahin-release-1.4.5.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp mnt/sdcard/apk/app-armeabi-v7a-release.apk /system/priv-app/app-armeabi-v7a-release.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp data/app/org.Faradid.Inav-9kEPcCkZHP3VBMXn_REi9g /mnt/sdcard/apk/test");
@@ -1743,7 +1753,7 @@ public class TWService extends Service {
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/BluetoothShahin-release-1.4.5.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/app-armeabi-v7a-release.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Launcher.apk");
-//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service-1.7.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service-1.9.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/UartService-release-1.6.1.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/UartService.apk");
 //
@@ -2268,7 +2278,9 @@ public class TWService extends Service {
 								String packageName2 = null;
 								if (mSource == 0x03)
 									mTW.write(0x9f00, 0x03, 0, null);
-								killRecentTasks(true);
+								killRecentTasks(true,false);
+								Log.i("killRecentTasks","line : 2279");
+
 								try {
 									br = new BufferedReader(new FileReader("/data/tw/navi_name"));
 									packageName2 = br.readLine();
@@ -3064,6 +3076,9 @@ public class TWService extends Service {
 			}
 		}
 	};
+
+
+
 	private final BroadcastReceiver mTimeReceiver = new BroadcastReceiver() {
 		@Override
 		public void onReceive(Context context, Intent intent) {
@@ -3779,7 +3794,9 @@ public class TWService extends Service {
 				AFChange(false);
 				InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PLAY, 0);
 			} else if (intent.getAction().equals(YZS_CLOSE)) {
-				killRecentTasks(intent.getStringExtra("packageName"), true);
+				killRecentTasks(intent.getStringExtra("packageName"), true,false);
+				Log.i("killRecentTasks","line : 3792");
+
 				//mActivityManager.forceStopPackage(intent.getStringExtra("packageName"));
 			} else if (intent.getAction().equals(YZS_ACTION)) {
 				try {
@@ -5073,11 +5090,13 @@ public class TWService extends Service {
 										mShutdownTime = 0;
 										mTW.write(0x9f10, 0, (sleepMode & 0x03) == 0x03 ? 7000 : 3000);
 										sleep(mSource, false);
-										killRecentTasks(true);
+//										killRecentTasks(true);//rayan_gap
+										Log.i("killRecentTasks","line : 5088");
+
 										mTW.write(0x9f1a, 2);
 										SystemProperties.set("sys.tw.forcepip", "0");
-										if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
-											killPackages(true);
+//										if (SystemProperties.getInt("persist.tw.kill", 0) == 0)//rayan_gap
+//											killPackages(true);
 									} else {
 										Log.e(TAG, "BUGBUG");
 									}
@@ -5140,16 +5159,21 @@ public class TWService extends Service {
 
 											sendBroadcast(new Intent(YZS_DO_SHUTDOWN));
 											sleep(sleepSource, false);
-											killRecentTasks(true);
+											killRecentTasks(true,false);
+											Log.i("killRecentTasks","line : 5157");
+
 											mTW.write(0x9f1a, 2);
 											if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
-												killPackages(false);
+												killPackages(false,false);
 										} else if (mSR == 0x01) {
 											Log.i(TAG, "+SLEEP4");
 											mSR = 0x02;
 										} else {
 											Log.e(TAG, "BUGBUG");
 										}
+
+										killRecentTasks(true,false);//rayan_gap
+
 										mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/gtp/usbpower 0");
 										mTW.write(0x9f1a, 1, 0, "rwrite /sys/power/state off");
 										mHandler.removeMessages(NET_MSG_DELAYED);
@@ -5175,7 +5199,7 @@ public class TWService extends Service {
 											Log.i(TAG, "netRun=" + netRun);
 										}
 										if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
-											killPackages(true);
+											killPackages(true,false);
 										Log.i(TAG, "+SLEEP");
 										mTW.write(0x0202, 0x04);
 										bSleep = true;
@@ -5630,8 +5654,11 @@ public class TWService extends Service {
 
 
         //===========================rayan kill apps on startup=========================
-		killRecentTasks(false);
-		killPackages(false);
+		killRecentTasks(false,true);
+		killPackages(false,true);
+
+		Log.i("killRecentTasks","line : 5651");
+
 
 
 //		Toast.makeText(this, "source : "+mSource, Toast.LENGTH_LONG).show();
@@ -6202,7 +6229,7 @@ public class TWService extends Service {
 		}
 	}
 
-	private void killRecentTasks(boolean keepForground) {
+	private void killRecentTasks(boolean keepForground,boolean firstBoot) {
 		BufferedReader brCustomPip = null;
 		String pckCustomPip = null;
 		try {
@@ -6260,7 +6287,7 @@ public class TWService extends Service {
 						|| "com.tw.caratinfo".equals(packageName)
 						|| "com.hooshafzar.uart".equals(packageName) //rayan
 						|| "com.hooshafzar.fp".equals(packageName) //rayan
-						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
+//						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
 						|| "com.google.android.apps.maps".equals(packageName)//rayan
 						|| packageName.startsWith("com.iflytek.inputmethod")
 						|| packageName.startsWith("com.sohu.inputmethod")
@@ -6272,7 +6299,9 @@ public class TWService extends Service {
 					continue;
 				}
 
-
+				if(!firstBoot && packageName.contains("org.rajman.neshan.traffic.tehran.navigator")){//rayan
+					continue;
+				}
 //				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
 //					continue;
 //				}
@@ -6286,7 +6315,7 @@ public class TWService extends Service {
 
 	private boolean isNavi = false;
 
-	private void killRecentTasks(String _packageName, boolean keepForground) {
+	private void killRecentTasks(String _packageName, boolean keepForground,boolean firstBoot) {
 		if (homeInfo == null) {
 			homeInfo = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).resolveActivityInfo(getPackageManager(), 0);
 		}
@@ -6330,7 +6359,7 @@ public class TWService extends Service {
 						|| "com.tw.caratinfo".equals(packageName)
 						|| "com.hooshafzar.uart".equals(packageName) //rayan
 						|| "com.hooshafzar.fp".equals(packageName) //rayan
-						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
+//						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
 						|| "com.google.android.apps.maps".equals(packageName)//rayan
 						|| packageName.startsWith("com.iflytek.inputmethod")
 						|| packageName.startsWith("com.sohu.inputmethod")
@@ -6341,6 +6370,9 @@ public class TWService extends Service {
 					continue;
 				}
 
+				if(!firstBoot && packageName.contains("org.rajman.neshan.traffic.tehran.navigator")){//rayan
+					continue;
+				}
 //				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
 //					continue;
 //				}
@@ -6383,7 +6415,7 @@ public class TWService extends Service {
 				Settings.Secure.LOCATION_MODE, mode);
 	}
 
-	private void killPackages(boolean keepForground) {
+	private void killPackages(boolean keepForground,boolean firstBoot) {
 		List<PackageInfo> pkgList = getPackageManager().getInstalledPackages(0);
 		if (pkgList != null) for (PackageInfo pkg : pkgList) {
 			try {
@@ -6479,7 +6511,7 @@ public class TWService extends Service {
 				if (packageName.equals("cn.kuwo.kwmusiccar")) continue;
 				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp"))
 					continue;
-				if (packageName.equals("org.rajman.neshan.traffic.tehran.navigator") || packageName.equals("com.google.android.apps.maps"))
+				if (!firstBoot && (packageName.equals("org.rajman.neshan.traffic.tehran.navigator") || packageName.equals("com.google.android.apps.maps")))
 					continue;
 
 //				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
@@ -7833,7 +7865,8 @@ public class TWService extends Service {
 		sendBroadcast(intent);
 	}
 
-	public void sendBrakeBroadcast(int brakeState) {//1:engaged - 0:not engaged
+	public void sendBrakeBroadcast(boolean brakeSt) {// 0 : brake engaged - 1 : brake not engaged
+		int brakeState = (brakeSt) ? 1:0;
 		final Intent intent = new Intent();
 		Log.i("tw_brake", "sendBrakeBroadcast " + brakeState);
 		intent.setAction("com.hooshafzar.BrakeState");
@@ -7881,6 +7914,23 @@ public class TWService extends Service {
 
 		}
 
+	}
+
+
+	private void sendMusicNextPrevBroadcast(boolean next) {
+		final Intent intent = new Intent();
+		intent.setAction("com.hooshafzar.ACTION_MEDIA_STATE");
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+		intent.setComponent(
+				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.StartLockScreen"));
+
+		if(next){
+			intent.putExtra("nextPrevState", "next");
+		}else{
+			intent.putExtra("nextPrevState", "prev");
+		}
+
+		sendBroadcast(intent);
 	}
 
 	private void copyToPrivApp() {//rayan copyToPrivApp

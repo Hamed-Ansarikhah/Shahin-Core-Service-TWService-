@@ -127,8 +127,20 @@ public class VolumePanel extends Handler {
 			@Override
 			public void onProgressChanged(SeekBar seekBar, int progress,
 					boolean fromUser) {
+
+//                Log.d(TAG, "onProgressChanged: " + progress + " fromUser: " + fromUser);
 				if(fromUser){
+                    lastLevel = progress;
+                    if(progress>0){
+                        mSmallStreamIcon.setImageResource(R.drawable.ic_speaker2);
+                        mMute = false ;
+                    }else{
+                        mSmallStreamIcon.setImageResource(R.drawable.ic_mute2);
+                        mMute = true ;
+                    }
 					mTWUtil.write(0x0203, 0x01, progress);
+
+                    postVolumeChanged(progress,30);
 				}
 				updateREMOVE_VIEW();
 			}
@@ -154,6 +166,7 @@ public class VolumePanel extends Handler {
         onShowVolumeChanged(level, max);
         removeMessages(MSG_FREE_RESOURCES);
         sendMessageDelayed(obtainMessage(MSG_FREE_RESOURCES), FREE_DELAY);
+
     }
 
     public boolean isViewShow = false;
