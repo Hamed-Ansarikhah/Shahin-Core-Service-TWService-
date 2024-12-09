@@ -114,6 +114,7 @@ public class TWService extends Service {
 	private int mCall = 0;
 	private int mActivity = 0;
 	private int mLevel = 0, mMax = 0;
+	private float normalizeVolumeRatio =4f/3f;
 	public static WeakReference<TWService> instance;
 	private int mSR = 0;
 	private boolean isSystemNavi = false;
@@ -1634,7 +1635,7 @@ public class TWService extends Service {
 										mTW.write(REQUEST_DVD, 0x1c);
 										break;
 									case 0x03://rayan_prev_music
-										sendMusicNextPrevBroadcast(true);
+										sendMusicNextPrevBroadcast(false);
 //										mTW.write(0x9e03, 4);
 										break;
 									case 0x0a:
@@ -1734,17 +1735,20 @@ public class TWService extends Service {
 
 								sendPannelKeyBroadcast("navi");
 
+
+
+
 //								mTW.write(0x0104, 0x00, 1);
 //								SystemProperties.set("persist.touch.beep","1");
 //								Settings.System.putInt(getContentResolver(), "sound_effects_enabled", 1);
 
 								//=====================hamed_copy bootanim====================
 //								mTW.write(0x9f1a, 1, 0, "mount -o rw,remount /");
-//								mTW.write(0x9f1a, 1, 0, "cp /init.usb.configfs.rc /mnt/sdcard/init.usb.configfs.rc");
+//								mTW.write(0x9f1a, 1, 0, "cp /data/data/org.rajman.neshan.traffic.tehran.navigator/ /mnt/sdcard/apk/");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/BluetoothShahin-release-1.4.4.apk /system/priv-app/BluetoothShahin-release-1.4.4.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/FileProvider-armeabi-v7a-release.apk /system/priv-app/FileProvider-armeabi-v7a-release.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk/Launcher.apk /system/priv-app/Launcher.apk");
-//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk2/Shahin-TW-service-1.9.apk /system/priv-app/Shahin-TW-service-1.9.apk");
+//								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk3/Shahin-TW-service-2.1.apk /system/priv-app/Shahin-TW-service-2.1.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp /mnt/sdcard/apk2/UartService-release-1.6.1.apk /system/priv-app/UartService-release-1.6.1.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp mnt/sdcard/apk/BluetoothShahin-release-1.4.5.apk /system/priv-app/BluetoothShahin-release-1.4.5.apk");
 //								mTW.write(0x9f1a, 1, 0, "cp mnt/sdcard/apk/app-armeabi-v7a-release.apk /system/priv-app/app-armeabi-v7a-release.apk");
@@ -1753,9 +1757,10 @@ public class TWService extends Service {
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/BluetoothShahin-release-1.4.5.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/app-armeabi-v7a-release.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Launcher.apk");
-//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service-1.9.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/Shahin-TW-service-2.1.apk");
 //								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/UartService-release-1.6.1.apk");
-//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/UartService.apk");
+//								mTW.write(0x9f1a, 3, 0, "chmod 755 /system/priv-app/com.tw.eq_936a");
+//								mTW.write(0x9f1a, 3, 0, "chmod 644 /data/data/org.rajman.neshan.traffic.tehran.navigator/");
 //
 //								mTW.write(0x9f1a, 1, 0, "mount -o ro,remount /");
 
@@ -2707,10 +2712,16 @@ public class TWService extends Service {
 //								);
 
 
+						//mLevel = msg.arg1 & 0x7fffffff;//rayan
 						mLevel = msg.arg1 & 0x7fffffff;
+						mLevel = Math.round((float)mLevel*normalizeVolumeRatio);
+
+						Log.i("VolumePanel", "mLevel = " + mLevel+" - msg.arg1 = "+msg.arg1);
 
 						boolean mute = (msg.arg1 & 0x80000000) == 0x80000000;
-						mMax = msg.arg2 & 0x7fffffff;
+//						mMax = msg.arg2 & 0x7fffffff;//rayan
+						mMax = 40 ;
+
 						boolean hide = (msg.arg2 & 0x80000000) == 0x80000000;
 
 
@@ -7922,7 +7933,7 @@ public class TWService extends Service {
 		intent.setAction("com.hooshafzar.ACTION_MEDIA_STATE");
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.StartLockScreen"));
+				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.MediaStateReceiver"));
 
 		if(next){
 			intent.putExtra("nextPrevState", "next");
@@ -7970,7 +7981,8 @@ public class TWService extends Service {
 					Intent intent0 = new Intent();
 
 					Log.i("HAMEDHAMEDHAMED", "======= mReverse :" + mReverse + " mPasswordPage :" + mPasswordPage + " usbBroadcastIsAllowed :" + usbBroadcastIsAllowed + " getSavedForgroundAppPackage() :" + getSavedForgroundAppPackage());
-					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || (getSavedForgroundAppPackage().equals("com.hooshafzar.launcher2") || getSavedForgroundAppPackage().equals("com.lasuak.kvplayer"))))) {
+//					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || (getSavedForgroundAppPackage().equals("com.hooshafzar.launcher2") || getSavedForgroundAppPackage().equals("com.lasuak.kvplayer"))))) {
+					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || ( getSavedForgroundAppPackage().equals("com.lasuak.kvplayer"))))) {
 
 						if (intent0 != null) {
 							intent0.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

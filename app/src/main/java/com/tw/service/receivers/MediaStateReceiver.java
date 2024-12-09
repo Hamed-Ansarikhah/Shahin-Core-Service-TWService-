@@ -32,7 +32,9 @@ public class MediaStateReceiver extends BroadcastReceiver {
                         }
                         break;
                     case "video":
-                        twService.get().mTW.write(40465, 192, isPlaying ? 9 : 137);
+                        if (twService != null) {
+                            twService.get().mTW.write(40465, 192, isPlaying ? 9 : 137);
+                        }
                         break;
                 }
             } catch (Exception e) {

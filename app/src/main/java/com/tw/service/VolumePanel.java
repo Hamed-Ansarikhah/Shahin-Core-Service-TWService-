@@ -104,9 +104,11 @@ public class VolumePanel extends Handler {
 //                mSmallStreamIcon.setImageResource(mMute ? R.drawable.ic_mute2 : R.drawable.ic_speaker2);
                 if(mMute){
                     lastLevel = getmLevel();
-                    onVolumeChanged(0,30);
+//                    onVolumeChanged(0,30);
+                    onVolumeChanged(0,40);
                 }else{
-                    onVolumeChanged(lastLevel,30);
+//                    onVolumeChanged(lastLevel,30);
+                    onVolumeChanged(lastLevel,40);
                 }
 			}
 		});
@@ -138,9 +140,12 @@ public class VolumePanel extends Handler {
                         mSmallStreamIcon.setImageResource(R.drawable.ic_mute2);
                         mMute = true ;
                     }
-					mTWUtil.write(0x0203, 0x01, progress);
+//					mTWUtil.write(0x0203, 0x01, progress);//rayan
+                    float f = 3f / 4f;
+					mTWUtil.write(0x0203, 0x01, Math.round((float) progress*f));
 
-                    postVolumeChanged(progress,30);
+//                    postVolumeChanged(progress,30);
+                    postVolumeChanged(progress,40);
 				}
 				updateREMOVE_VIEW();
 			}
@@ -155,6 +160,7 @@ public class VolumePanel extends Handler {
             mSmallStreamIcon.setVisibility(View.VISIBLE);
             mSmallStreamIcon.setImageResource(mMute ? R.drawable.ic_mute2 : R.drawable.ic_speaker2);
 
+            Log.d(TAG, "postVolumeChanged: " + level + " max: " + max);
     }
 
     /**
@@ -167,6 +173,7 @@ public class VolumePanel extends Handler {
         removeMessages(MSG_FREE_RESOURCES);
         sendMessageDelayed(obtainMessage(MSG_FREE_RESOURCES), FREE_DELAY);
 
+        Log.d(TAG, "onVolumeChanged: " + level + " max: " + max);
     }
 
     public boolean isViewShow = false;
@@ -174,7 +181,7 @@ public class VolumePanel extends Handler {
         level &= 0x7fffffff;
         setSmallIcon(level);
         if(level == 0) {
-	        mMessage.setText("");
+	        mMessage.setText("0");
         } else {
 	        mMessage.setText("" + level);
         }
@@ -193,6 +200,8 @@ public class VolumePanel extends Handler {
         mToast.setDuration(MToast.LENGTH_SHORT);
         mToast.setGravity(Gravity.TOP, 0, 0);
         mToast.show();*/
+
+        Log.d(TAG, "onShowVolumeChanged: " + level + " max: " + max);
     }
     
     private void updateREMOVE_VIEW(){
