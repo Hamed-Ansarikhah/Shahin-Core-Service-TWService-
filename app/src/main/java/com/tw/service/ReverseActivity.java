@@ -436,7 +436,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 								mLreverse2.setVisibility(View.VISIBLE);
 							}*/
 							if(Settings.System.getInt(getContentResolver(), "SYSTEM_LINE2", 0) != 0) {
-								rl_reverse3.setVisibility(View.VISIBLE);
+//								rl_reverse3.setVisibility(View.VISIBLE);rayan
 								reversingRulerState=1;
 							}else{
 								reversingRulerState=0;
@@ -508,7 +508,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 									mLreverse2.setVisibility(View.VISIBLE);
 								}*/
 								if(Settings.System.getInt(getContentResolver(), "SYSTEM_LINE2", 0) != 0) {
-									rl_reverse3.setVisibility(View.VISIBLE);
+//									rl_reverse3.setVisibility(View.VISIBLE);//rayan
 									reversingRulerState=1;
 								}else{
 									reversingRulerState=0;
@@ -1283,7 +1283,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	private void showCamera_settings(){
     	if(mCamera_settings.getVisibility()==View.GONE){
-    		mCamera_settings.setVisibility(View.VISIBLE);
+    	//	mCamera_settings.setVisibility(View.VISIBLE);rayan
     	}else{
     		if(mCameraView.isShow){
     			mCameraView.hide();		
@@ -1543,8 +1543,8 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 					case R.id.reversing_ruler_line:
 						if (reversingRulerState==0) {
 							reversingRulerState=1;			
-							rl_reverse3.setVisibility(View.VISIBLE);
-							mView.findViewById(R.id.reversing_ruler_line_settings).setVisibility(View.VISIBLE);						
+//							rl_reverse3.setVisibility(View.VISIBLE);rayan
+//							mView.findViewById(R.id.reversing_ruler_line_settings).setVisibility(View.VISIBLE);	rayan
 						}else {
 							reversingRulerState=0;
 							rl_reverse3.setVisibility(View.GONE);

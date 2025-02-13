@@ -1734,10 +1734,7 @@ public class TWService extends Service {
 								}
 
 								sendPannelKeyBroadcast("navi");
-
-
-
-
+								Log.i("TWService","FirstBoot Removed");
 //								mTW.write(0x0104, 0x00, 1);
 //								SystemProperties.set("persist.touch.beep","1");
 //								Settings.System.putInt(getContentResolver(), "sound_effects_enabled", 1);
@@ -5064,6 +5061,7 @@ public class TWService extends Service {
 							Log.d("HAMEDHAMEDHAMED", "what=" + Integer.toHexString(what) + "arg1=" + Integer.toHexString(arg1) + "arg2=" + Integer.toHexString(arg2));
 							Log.d("HAMEDHAMEDHAMED", "mSR=" + mSR);
 							Log.d("HAMEDHAMEDHAMED", "mSource=" + mSource);
+//							Log.d("HAMEDHAMEDHAMED", "getTopApplication() =" + getTopApplication(getApplicationContext()));
 							switch (arg1) {
 								case 0x01: {
 									generateTextViews("0x8202 or 0x0202 arg1 0x01 received");
@@ -5722,6 +5720,7 @@ public class TWService extends Service {
 //		}
 
 		switch (savedForgroundAppPackage) {
+
 //			case "org.rajman.neshan.traffic.tehran.navigator"://neshan
 //			case "com.google.android.apps.maps"://google
 			case "net.easyconn"://easy conn
@@ -5751,6 +5750,8 @@ public class TWService extends Service {
 				runByPackage(savedForgroundAppPackage);
 				return;
 			case "com.hooshafzar.carinformation"://carinfo
+				runByPackage("com.hooshafzar.carinformation");
+				return;
 			case "com.hooshafzar.imageplayer.shahin"://imageplayer
 			case "com.rejowan.pdfreaderpro"://user manual
 			case "com.hooshafzar.shahineq"://equlizer
@@ -8006,12 +8007,21 @@ public class TWService extends Service {
 				} else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action) || UsbManager.ACTION_USB_ACCESSORY_DETACHED.equals(action)) {
 					UsbDevice device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
 					if (device != null) {
+						//stop music player
 						try {
 							ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
 							activityManager.forceStopPackage("com.lasuak.kvplayer");
 						} catch (Exception e) {
 							throw new RuntimeException(e);
 						}
+						//stop video player
+						try {
+							ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+							activityManager.forceStopPackage("com.hooshafzar.videoplayer.shahin");
+						} catch (Exception e) {
+							throw new RuntimeException(e);
+						}
+
 //						activityManager.forceStopPackage("com.example.saipa");
 					}
 
