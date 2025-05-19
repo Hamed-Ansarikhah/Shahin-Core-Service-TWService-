@@ -180,7 +180,7 @@
     <string name="warning_360must9930">Please upgrade the BOOT of TP9930</string>
     <string name="warning_360must2856">Please upgrade the BOOT of TP2856</string>
     <string name="warning_360nodata">The camera have no data, please check your machine!</string>
-    <string name="warning_cpuhot">"The machine's CPU is too hot, please check your machine!"</string>
+    <string name="warning_cpuhot">"The machine's CPU is too hot, Please contact Multimedia Support!"</string>
     <string name="warning_camera6timeout">"Camera error, please wait for the camera to restart"</string>
     <string name="camera_frame">Frame</string>
     <string name="camera_title_camera">Camera</string>

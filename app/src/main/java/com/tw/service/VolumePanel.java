@@ -18,6 +18,7 @@ package com.tw.service;
 
 import android.content.Context;
 import android.graphics.PixelFormat;
+import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Message;
 import android.util.Log;
@@ -35,6 +36,10 @@ import android.widget.SeekBar;
 import android.widget.SeekBar.OnSeekBarChangeListener;
 import android.widget.TextView;
 import android.tw.john.TWUtil;
+
+import androidx.core.content.res.ResourcesCompat;
+
+import java.util.Locale;
 
 public class VolumePanel extends Handler {
     private static final String TAG = "VolumePanel";
@@ -70,6 +75,14 @@ public class VolumePanel extends Handler {
 
     public int lastLevel = 0 ;
 
+//    public int mMax = 30 ;
+    public int mMax = TWApp.volumeMax ;
+
+    //	private float normalizeVolumeRatio =4f/3f;
+    private float normalizeVolumeRatio =1;
+
+    private Typeface mTypeface;
+
     public int getmLevel() {
         return mLevel.getProgress();
     }
@@ -95,6 +108,11 @@ public class VolumePanel extends Handler {
         mAdditionalMessage =
                 (TextView) view.findViewById(R.id.additional_message);
         mSmallStreamIcon = (ImageView) view.findViewById(R.id.other_stream_icon);
+
+
+
+
+
         mSmallStreamIcon.setOnClickListener(new OnClickListener() {				
 			@Override
 			public void onClick(View v) {
@@ -105,10 +123,10 @@ public class VolumePanel extends Handler {
                 if(mMute){
                     lastLevel = getmLevel();
 //                    onVolumeChanged(0,30);
-                    onVolumeChanged(0,40);
+                    onVolumeChanged(0,mMax);
                 }else{
 //                    onVolumeChanged(lastLevel,30);
-                    onVolumeChanged(lastLevel,40);
+                    onVolumeChanged(lastLevel,mMax);
                 }
 			}
 		});
@@ -141,11 +159,12 @@ public class VolumePanel extends Handler {
                         mMute = true ;
                     }
 //					mTWUtil.write(0x0203, 0x01, progress);//rayan
-                    float f = 3f / 4f;
+//                    float f = 3f / 4f;
+                    float f = 1f/normalizeVolumeRatio;
 					mTWUtil.write(0x0203, 0x01, Math.round((float) progress*f));
 
 //                    postVolumeChanged(progress,30);
-                    postVolumeChanged(progress,40);
+                    postVolumeChanged(progress,mMax);
 				}
 				updateREMOVE_VIEW();
 			}
@@ -161,6 +180,13 @@ public class VolumePanel extends Handler {
             mSmallStreamIcon.setImageResource(mMute ? R.drawable.ic_mute2 : R.drawable.ic_speaker2);
 
             Log.d(TAG, "postVolumeChanged: " + level + " max: " + max);
+
+            setDefaultTypeface();
+        try {
+            mMessage.setTypeface(mTypeface);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
@@ -253,6 +279,15 @@ public class VolumePanel extends Handler {
             	}
             	break;
             }
+        }
+    }
+
+
+    private void setDefaultTypeface() {
+        if (!Locale.getDefault().getLanguage().contains("en")) {
+            mTypeface = ResourcesCompat.getFont(mContext, R.font.bkoodb);
+        } else {
+            mTypeface = Typeface.SANS_SERIF;
         }
     }
 }

@@ -19,5 +19,6 @@
     <string name="bt_music">"موسیقی بلوتوث"</string>
     <string name="please_input_password">Please input \npassword</string>
     <string name="to_avoid_accidents_please_do_not_operate_the_machine_during_driving">To avoid \naccidents, please \ndo not operate the \nmachine during \ndriving.</string>
+    <string name="warning_cpuhot">"دمای پردازنده بسیار بالاست ، لطفا با پشتیبانی مولتی مدیا تماس بگیرید!"</string>
 
 </resources>

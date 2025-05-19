@@ -22,6 +22,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.PixelFormat;
+import android.graphics.Point;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
 import android.location.Location;
@@ -54,6 +55,7 @@ import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
+import android.text.method.ScrollingMovementMethod;
 import android.tw.john.InteractionController;
 import android.tw.john.TWUtil;
 import android.util.Log;
@@ -114,7 +116,8 @@ public class TWService extends Service {
 	private int mCall = 0;
 	private int mActivity = 0;
 	private int mLevel = 0, mMax = 0;
-	private float normalizeVolumeRatio =4f/3f;
+//	private float normalizeVolumeRatio =4f/3f;
+	private float normalizeVolumeRatio =1;
 	public static WeakReference<TWService> instance;
 	private int mSR = 0;
 	private boolean isSystemNavi = false;
@@ -263,6 +266,10 @@ public class TWService extends Service {
 
 	private int mLockScreen = 0;
 
+	//===================temperature========================
+	public int overHeatLimit = 115 ;
+	public boolean showTMP = false ;
+	public boolean showTextViews = true ;
 
 	//=================rayan_bootanimation==================
 	private boolean SHOW_BOOT_ANIMATION = false;
@@ -423,7 +430,13 @@ public class TWService extends Service {
 		@Override
 		public void handleMessage(Message msg) {
 			try {
+
 				Log.i("CHECKALLMESSAGES", "msg.what = " + msg.what + " - " + "msg.arg1 = " + msg.arg1 + " - " + "msg.arg2 = " + msg.arg2);
+//				String objMsg = "NULL";
+//				if(msg.obj != null){
+//					objMsg = msg.obj.toString();
+//				}
+//				Log.i("CHECKALLMESSAGES", "msg.what = " + msg.what + " - " + "msg.arg1 = " + msg.arg1 + " - " + "msg.arg2 = " + msg.arg2+" - " + "msg.obj = " + objMsg);
 
 				switch (msg.what) {
 
@@ -1560,6 +1573,7 @@ public class TWService extends Service {
 										break;
 									case 0x03://rayan_next_music
 										sendMusicNextPrevBroadcast(true);
+										sendVideoNextPrevBroadcast(true);
 //										mTW.write(0x9e03, 3);
 										break;
 									case 0x0a:
@@ -1636,6 +1650,7 @@ public class TWService extends Service {
 										break;
 									case 0x03://rayan_prev_music
 										sendMusicNextPrevBroadcast(false);
+										sendVideoNextPrevBroadcast(false);
 //										mTW.write(0x9e03, 4);
 										break;
 									case 0x0a:
@@ -2717,7 +2732,9 @@ public class TWService extends Service {
 
 						boolean mute = (msg.arg1 & 0x80000000) == 0x80000000;
 //						mMax = msg.arg2 & 0x7fffffff;//rayan
-						mMax = 40 ;
+						//rayan_volume
+//						mMax = 40 ;
+						mMax = TWApp.volumeMax ;
 
 						boolean hide = (msg.arg2 & 0x80000000) == 0x80000000;
 
@@ -4771,61 +4788,64 @@ public class TWService extends Service {
     int counter = 1;
 
     private void generateTextViews(String identification) {
-//       new Handler(Looper.getMainLooper()).post(() -> {
-//            if (mt == null) {
-//				mt = new TextView(this);
-//				mt.setGravity(Gravity.CENTER | Gravity.TOP);
-//				mt.setText(counter + " " + identification);
-//				mt.setTextColor(0xffff0000);
-//				mt.setBackgroundResource(R.drawable.panel_background);
-//				if (mWindowManager == null)
-//					mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-//				Point point = new Point();
-//				mWindowManager.getDefaultDisplay().getSize(point);
-//				LayoutParams mLayoutParams = new LayoutParams(
-//						LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
-//						LayoutParams.TYPE_PHONE,
-//						LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
-//						PixelFormat.RGBA_8888);
-//				mLayoutParams.gravity = Gravity.TOP | Gravity.CENTER;
-//				mLayoutParams.horizontalMargin = 8;
-//				mLayoutParams.verticalMargin = 8;
-//				int centerX = point.x / 2;
-//				int centerY = point.y / 2;
-//				mLayoutParams.x = centerX - (mt.getWidth() / 2);
-//				mLayoutParams.y = centerY - (mt.getHeight() / 2);
-//
-//// Set a maximum height for the TextView to make it scrollable
-//				mLayoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
-////				mt.setMaxHeight(200); // Set a maximum height in pixels
-//
-//				mt.setMovementMethod(new ScrollingMovementMethod());
-//
-//				mt.setClickable(true);
-//				mt.setFocusable(true);
-//
-//// Scroll to the last line automatically
-//
-//				mWindowManager.addView(mt, mLayoutParams);
-//
-//            } else {
-//                counter++;
+		if (showTextViews){
+			new Handler(Looper.getMainLooper()).post(() -> {
+				if (mt == null) {
+					mt = new TextView(this);
+					mt.setGravity(Gravity.CENTER | Gravity.TOP);
+					mt.setText(counter + " " + identification);
+					mt.setTextColor(0xffff0000);
+					mt.setBackgroundResource(R.drawable.panel_background);
+					if (mWindowManager == null)
+						mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+					Point point = new Point();
+					mWindowManager.getDefaultDisplay().getSize(point);
+					LayoutParams mLayoutParams = new LayoutParams(
+							LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0, 0,
+							LayoutParams.TYPE_PHONE,
+							LayoutParams.FLAG_NOT_TOUCH_MODAL | LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE,
+							PixelFormat.RGBA_8888);
+					mLayoutParams.gravity = Gravity.TOP | Gravity.CENTER;
+					mLayoutParams.horizontalMargin = 8;
+					mLayoutParams.verticalMargin = 8;
+					int centerX = point.x / 2;
+					int centerY = point.y / 2;
+					mLayoutParams.x = centerX - (mt.getWidth() / 2);
+					mLayoutParams.y = centerY - (mt.getHeight() / 2);
+
+// Set a maximum height for the TextView to make it scrollable
+					mLayoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
+//				mt.setMaxHeight(200); // Set a maximum height in pixels
+
+					mt.setMovementMethod(new ScrollingMovementMethod());
+
+					mt.setClickable(true);
+					mt.setFocusable(true);
+
+// Scroll to the last line automatically
+
+					mWindowManager.addView(mt, mLayoutParams);
+
+				} else {
+					counter++;
 //                mt.append("\n " + counter + " " + identification);
-//
-//				mt.post(new Runnable() {
-//					@Override
-//					public void run() {
-//						int scrollAmount = mt.getLayout().getLineTop(mt.getLineCount()) - mt.getHeight();
-//						if (scrollAmount > 0) {
-//							mt.scrollTo(0, scrollAmount);
-//						} else {
-//							mt.scrollTo(0, 0);
-//						}
-//					}
-//				});
-//            }
-//            Log.i(TAG, "generateTextViews: " + counter + " " + identification);
-//        });
+					mt.setText("\n " + counter + " " + identification);
+
+					mt.post(new Runnable() {
+						@Override
+						public void run() {
+							int scrollAmount = mt.getLayout().getLineTop(mt.getLineCount()) - mt.getHeight();
+							if (scrollAmount > 0) {
+								mt.scrollTo(0, scrollAmount);
+							} else {
+								mt.scrollTo(0, 0);
+							}
+						}
+					});
+				}
+				Log.i(TAG, "generateTextViews: " + counter + " " + identification);
+			});
+	}
 	}
 
 	private void changeSenderAcc(int on) {
@@ -5061,6 +5081,8 @@ public class TWService extends Service {
 							Log.d("HAMEDHAMEDHAMED", "what=" + Integer.toHexString(what) + "arg1=" + Integer.toHexString(arg1) + "arg2=" + Integer.toHexString(arg2));
 							Log.d("HAMEDHAMEDHAMED", "mSR=" + mSR);
 							Log.d("HAMEDHAMEDHAMED", "mSource=" + mSource);
+
+//							generateTextViews("test msr = "+mSR);
 //							Log.d("HAMEDHAMEDHAMED", "getTopApplication() =" + getTopApplication(getApplicationContext()));
 							switch (arg1) {
 								case 0x01: {
@@ -5390,6 +5412,7 @@ public class TWService extends Service {
 								}
 								case 0x06:
 								case 0x0a:
+									generateTextViews("CPU TMP : "+getCpuTemp()+"\n"+"GPU TMP : "+getGpuTemp()+"\n"+"VE TMP : "+getVeTemp()+"\n"+"DDR TMP : "+getDdrTemp());
 									//                          String x = "0x" + Integer.toHexString(arg1);
 									//                           generateTextViews("0x8202 or 0x0202 arg1 " + x + " received");
 //									Log.i("twtwtw","mTW.write(0x0202, 0x06, mSR) 0x0a");
@@ -5415,12 +5438,14 @@ public class TWService extends Service {
 										if ("1".equals(SystemProperties.get("persist.service.cpuhotwarning.enable", "0"))) {
 											//Log.d(TAG,"CPU temp:"+tmp);
 											if (cpuHot) {
-												if (tmp <= 120) {
+//												if (tmp <= 120) {
+												if (tmp <= overHeatLimit) {
 													mHandler.sendEmptyMessageDelayed(CPUTOHOT_END, 100);
 													cpuHot = false;
 												}
 											} else {
-												if (tmp >= 123) {
+//												if (tmp >= 123) {
+												if (tmp >= overHeatLimit+3) {//Hysteresis
 													mHandler.sendEmptyMessageDelayed(CPUTOHOT_START, 100);
 													cpuHot = true;
 												} else {
@@ -7934,7 +7959,27 @@ public class TWService extends Service {
 		intent.setAction("com.hooshafzar.ACTION_MEDIA_STATE");
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.MediaStateReceiver"));
+				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.MediaStateReceiver"));//music player
+//		intent.setComponent(
+//				new ComponentName("com.hooshafzar.videoplayer.shahin", "shahin.lasuak.kvplayer.receivers.MediaStateReceiver"));//video player
+
+		if(next){
+			intent.putExtra("nextPrevState", "next");
+		}else{
+			intent.putExtra("nextPrevState", "prev");
+		}
+
+		sendBroadcast(intent);
+	}
+
+	private void sendVideoNextPrevBroadcast(boolean next) {
+		final Intent intent = new Intent();
+		intent.setAction("com.hooshafzar.ACTION_MEDIA_STATE");
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+//		intent.setComponent(
+//				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.MediaStateReceiver"));//music player
+		intent.setComponent(
+				new ComponentName("com.hooshafzar.videoplayer.shahin", "shahin.lasuak.kvplayer.receivers.MediaStateReceiver"));//video player
 
 		if(next){
 			intent.putExtra("nextPrevState", "next");

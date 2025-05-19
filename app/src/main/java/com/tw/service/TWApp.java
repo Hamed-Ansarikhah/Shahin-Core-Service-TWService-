@@ -10,6 +10,9 @@ public class TWApp extends Application {
 
 	public static int reverseVolume = 50 ;
 
+	public static int volumeMax = 40 ;
+
+
 	public static final int saina = 0;
 	public static final int quick = 1;
 	public static final int sp100Sd = 2;
