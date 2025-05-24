@@ -268,8 +268,7 @@ public class TWService extends Service {
 
 	//===================temperature========================
 	public int overHeatLimit = 115 ;
-	public boolean showTMP = false ;
-	public boolean showTextViews = true ;
+	public boolean showTextViews = false ;
 
 	//=================rayan_bootanimation==================
 	private boolean SHOW_BOOT_ANIMATION = false;
