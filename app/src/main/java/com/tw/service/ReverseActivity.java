@@ -1170,98 +1170,205 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		}
 	}
 
+
+
 	private void updateSensorImage(ImageView sensorView, int imageResource, int distance) {
 		sensorView.setImageResource(imageResource);
-		if (distance <= 30) {
+
+		// Get current blinking state with hysteresis
+		boolean shouldBlink = getShouldBlink(distance);
+
+		// Only start/stop blinking if state has changed to avoid animation glitches
+		if (shouldBlink && !previousBlinkingState) {
 			startBlinkingAnimation(sensorView);
-		} else {
+		} else if (!shouldBlink && previousBlinkingState) {
 			stopBlinkingAnimation(sensorView);
 		}
+
+		previousBlinkingState = shouldBlink;
 	}
 
 	private void startBlinkingAnimation(ImageView sensorView) {
-		Animation anim = new AlphaAnimation(0.0f, 1.0f);
-		anim.setDuration(800); // Set the blinking time
-		anim.setRepeatMode(Animation.RESTART);
+		// Correct blinking animation: fully visible to fully invisible
+		Animation anim = new AlphaAnimation(1.0f, 0.0f);
+		anim.setDuration(500); // 1" blink period with 50% duty cycle = 500ms on/off
+		anim.setRepeatMode(Animation.REVERSE);
 		anim.setRepeatCount(Animation.INFINITE);
 		sensorView.startAnimation(anim);
 	}
 
 	private void stopBlinkingAnimation(ImageView sensorView) {
 		sensorView.clearAnimation();
+		sensorView.setAlpha(1.0f); // Ensure full visibility when not blinking
 	}
+
 	private int getLeftImageResource(int distance) {
-		// Calculate range between 1 and 15, incrementing by one
-		int range = Math.min(Math.max((distance + 9) / 10, 1), 15); // Ensure range between 1 and 15
-		switch (range) {
+		// Determine which segment should be active based on distance
+		int activeSegment = getActiveSegment(distance);
+
+		switch (activeSegment) {
+			case 0:
+				return R.drawable.rear_l6; // No segments active (no detection or >150cm)
 			case 1:
-				return R.drawable.rear_l1;
+				return R.drawable.rear_l1; // Segment 1 only (0-25cm, Red-Blink)
 			case 2:
-				return R.drawable.rear_l2;
+				return R.drawable.rear_l1; // Segment 2 only (25-50cm, Red)
 			case 3:
-				return R.drawable.rear_l3;
+				return R.drawable.rear_l2; // Segments 1-2 (50-75cm, Yellow)
 			case 4:
-				return R.drawable.rear_l4;
+				return R.drawable.rear_l3; // Segments 1-3 (75-100cm, Yellow)
 			case 5:
-				return R.drawable.rear_l5;
+				return R.drawable.rear_l4; // Segments 1-4 (100-125cm, Green)
 			case 6:
-				return R.drawable.rear_l6;
+				return R.drawable.rear_l5; // Segments 1-5 (125-150cm, Green)
 			case 7:
-				return R.drawable.rear_l7;
-			case 8:
-				return R.drawable.rear_l8;
-			case 9:
-				return R.drawable.rear_l9;
-			case 10:
-				return R.drawable.rear_l10;
-			case 11:
-				return R.drawable.rear_l11;
-			case 12:
-				return R.drawable.rear_l12;
-			case 13:
-				return R.drawable.rear_l13;
-			case 14:
-				return R.drawable.rear_l14;
+				return R.drawable.rear_l6; // All 6 segments (>150cm, Green)
 			default:
-				return R.drawable.rear_l15; // Default image resource
+				return R.drawable.rear_l6; // Default to no segments
 		}
 	}
 
 	private int getRightImageResource(int distance) {
-		// Calculate range between 1 and 15, incrementing by one
-		int range = Math.min(Math.max((distance + 9) / 10, 1), 15); // Ensure range between 1 and 15
-		switch (range) {
+		// Determine which segment should be active based on distance
+		int activeSegment = getActiveSegment(distance);
+
+		switch (activeSegment) {
+			case 0:
+				return R.drawable.rear_l6; // No segments active (no detection or >150cm)
 			case 1:
-				return R.drawable.rear_r1;
+				return R.drawable.rear_r1; // Segment 1 only (0-25cm, Red-Blink)
 			case 2:
-				return R.drawable.rear_r2;
+				return R.drawable.rear_r1; // Segment 2 only (25-50cm, Red)
 			case 3:
-				return R.drawable.rear_r3;
+				return R.drawable.rear_r2; // Segments 1-2 (50-75cm, Yellow)
 			case 4:
-				return R.drawable.rear_r4;
+				return R.drawable.rear_r3; // Segments 1-3 (75-100cm, Yellow)
 			case 5:
-				return R.drawable.rear_r5;
+				return R.drawable.rear_r4; // Segments 1-4 (100-125cm, Green)
 			case 6:
-				return R.drawable.rear_r6;
+				return R.drawable.rear_r5; // Segments 1-5 (125-150cm, Green)
 			case 7:
-				return R.drawable.rear_r7;
-			case 8:
-				return R.drawable.rear_r8;
-			case 9:
-				return R.drawable.rear_r9;
-			case 10:
-				return R.drawable.rear_r10;
-			case 11:
-				return R.drawable.rear_r11;
-			case 12:
-				return R.drawable.rear_r12;
-			case 13:
-				return R.drawable.rear_r13;
-			case 14:
-				return R.drawable.rear_r14;
+				return R.drawable.rear_r6; // All 6 segments (>150cm, Green)
 			default:
-				return R.drawable.rear_r15; // Default image resource
+				return R.drawable.rear_r6; // Default to no segments
 		}
+	}
+
+	// Store previous states for hysteresis
+	private int previousActiveSegment = 0;
+	private boolean previousBlinkingState = false;
+
+	private int getActiveSegment(int distance) {
+		int newActiveSegment;
+
+		if (distance <= 0) {
+			newActiveSegment = 0; // No detection
+		} else if (distance <= 25) {
+			newActiveSegment = 1; // 0-25cm: Segment 1 Red-Blink
+		} else if (distance <= 50) {
+			newActiveSegment = 2; // 25-50cm: Segment 2 Red
+		} else if (distance <= 75) {
+			newActiveSegment = 3; // 50-75cm: Segments 1-2 Yellow
+		} else if (distance <= 100) {
+			newActiveSegment = 4; // 75-100cm: Segments 1-3 Yellow
+		} else if (distance <= 125) {
+			newActiveSegment = 5; // 100-125cm: Segments 1-4 Green
+		} else if (distance <= 150) {
+			newActiveSegment = 6; // 125-150cm: Segments 1-5 Green
+		} else {
+			newActiveSegment = 7; // >150cm: All 6 segments Green
+		}
+
+		// Apply ±2cm hysteresis for changing range
+		if (Math.abs(newActiveSegment - previousActiveSegment) > 0) {
+			// Check if the change is significant enough (±2cm equivalent)
+			// Only update if we're crossing a clear threshold
+			boolean shouldUpdate = false;
+
+			if (newActiveSegment > previousActiveSegment) {
+				// Distance is decreasing (higher segment number), apply lower threshold
+				if (distance <= getSegmentLowerThreshold(newActiveSegment)) {
+					shouldUpdate = true;
+				}
+			} else if (newActiveSegment < previousActiveSegment) {
+				// Distance is increasing (lower segment number), apply upper threshold
+				if (distance >= getSegmentUpperThreshold(previousActiveSegment)) {
+					shouldUpdate = true;
+				}
+			}
+
+			if (shouldUpdate) {
+				previousActiveSegment = newActiveSegment;
+			} else {
+				newActiveSegment = previousActiveSegment; // Keep previous state
+			}
+		} else {
+			previousActiveSegment = newActiveSegment;
+		}
+
+		return newActiveSegment;
+	}
+
+	private int getSegmentLowerThreshold(int segmentLevel) {
+		// Lower threshold with -2cm hysteresis
+		switch (segmentLevel) {
+			case 1: return 23; // 25-2 (Red-Blink)
+			case 2: return 48; // 50-2 (Red)
+			case 3: return 73; // 75-2 (Yellow)
+			case 4: return 98; // 100-2 (Yellow)
+			case 5: return 123; // 125-2 (Green)
+			case 6: return 148; // 150-2 (Green)
+			case 7: return 148; // >150 (Green all)
+			default: return 0;
+		}
+	}
+
+	private int getSegmentUpperThreshold(int segmentLevel) {
+		// Upper threshold with +2cm hysteresis
+		switch (segmentLevel) {
+			case 1: return 27; // 25+2 (Red-Blink)
+			case 2: return 52; // 50+2 (Red)
+			case 3: return 77; // 75+2 (Yellow)
+			case 4: return 102; // 100+2 (Yellow)
+			case 5: return 127; // 125+2 (Green)
+			case 6: return 152; // 150+2 (Green)
+			case 7: return Integer.MAX_VALUE; // >150 (Green all)
+			default: return Integer.MAX_VALUE;
+		}
+	}
+
+	private boolean getShouldBlink(int distance) {
+		boolean newBlinkingState;
+
+		// Blinking should only be active in 0-25cm range (Red-Blink)
+		if (distance > 0 && distance <= 25) {
+			newBlinkingState = true;
+		} else {
+			newBlinkingState = false;
+		}
+
+		// Apply hysteresis for blinking state
+		if (newBlinkingState != previousBlinkingState) {
+			boolean shouldUpdate = false;
+
+			if (newBlinkingState && !previousBlinkingState) {
+				// Entering blink zone (distance decreasing), use lower threshold
+				if (distance <= 23) { // 25-2cm hysteresis
+					shouldUpdate = true;
+				}
+			} else if (!newBlinkingState && previousBlinkingState) {
+				// Exiting blink zone (distance increasing), use upper threshold
+				if (distance >= 27) { // 25+2cm hysteresis
+					shouldUpdate = true;
+				}
+			}
+
+			if (!shouldUpdate) {
+				newBlinkingState = previousBlinkingState; // Keep previous state
+			}
+		}
+
+		return newBlinkingState;
 	}
 
 	private void setReverseVolume() {

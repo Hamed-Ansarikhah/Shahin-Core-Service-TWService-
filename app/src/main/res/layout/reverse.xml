@@ -1444,7 +1444,7 @@
             android:layout_height="600dp"
             android:contentDescription="sensor rear left"
             android:paddingTop="120dp"
-            android:src="@drawable/rear_l15"
+            android:src="@drawable/rear_l6"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -1454,7 +1454,7 @@
             android:layout_height="600dp"
             android:contentDescription="sensor rear right"
             android:paddingTop="120dp"
-            android:src="@drawable/rear_r15"
+            android:src="@drawable/rear_r6"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
