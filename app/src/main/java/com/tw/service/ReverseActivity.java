@@ -1,7 +1,5 @@
 package com.tw.service;
 
-import static android.security.KeyStore.getApplicationContext;
-
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -1013,8 +1011,8 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 						ivRRSensor.setImageResource(rightImageResource);
 
 
-						updateSensorImage(ivRLSensor, leftImageResource, leftDistance);
-						updateSensorImage(ivRRSensor, rightImageResource, rightDistance);
+						updateLeftSensorImage(ivRLSensor, leftImageResource, leftDistance);
+						updateRightSensorImage(ivRRSensor, rightImageResource, rightDistance);
 					}
 
 				});
@@ -1172,23 +1170,49 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 
 
-	private void updateSensorImage(ImageView sensorView, int imageResource, int distance) {
-		sensorView.setImageResource(imageResource);
+	private void updateLeftSensorImage(ImageView sensorView, int imageResource, int distance) {
+		runOnUiThread(() -> {
+			sensorView.setImageResource(imageResource);
+
+		});
 
 		// Get current blinking state with hysteresis
-		boolean shouldBlink = getShouldBlink(distance);
+		boolean shouldBlink = getShouldBlinkLeft(distance);
 
-		// Only start/stop blinking if state has changed to avoid animation glitches
-		if (shouldBlink && !previousBlinkingState) {
-			startBlinkingAnimation(sensorView);
-		} else if (!shouldBlink && previousBlinkingState) {
-			stopBlinkingAnimation(sensorView);
+//		 Only start/stop blinking if state has changed to avoid animation glitches
+		if (shouldBlink && !previousBlinkingStateLeft) {
+			startBlinkingAnimationLeft(sensorView);
+		} else if (!shouldBlink && previousBlinkingStateLeft) {
+			stopBlinkingAnimationLeft(sensorView);
 		}
 
-		previousBlinkingState = shouldBlink;
+		previousBlinkingStateLeft = shouldBlink;
+	}
+	private void updateRightSensorImage(ImageView sensorView, int imageResource, int distance) {
+		sensorView.setImageResource(imageResource);
+
+//		 Get current blinking state with hysteresis
+		boolean shouldBlink = getShouldBlinkRight(distance);
+
+		// Only start/stop blinking if state has changed to avoid animation glitches
+		if (shouldBlink && !previousBlinkingStateRight) {
+			startBlinkingAnimationRight(sensorView);
+		} else if (!shouldBlink && previousBlinkingStateRight) {
+			stopBlinkingAnimationRight(sensorView);
+		}
+
+		previousBlinkingStateRight = shouldBlink;
 	}
 
-	private void startBlinkingAnimation(ImageView sensorView) {
+	private void startBlinkingAnimationLeft(ImageView sensorView) {
+		// Correct blinking animation: fully visible to fully invisible
+		Animation anim = new AlphaAnimation(1.0f, 0.0f);
+		anim.setDuration(500); // 1" blink period with 50% duty cycle = 500ms on/off
+		anim.setRepeatMode(Animation.REVERSE);
+		anim.setRepeatCount(Animation.INFINITE);
+		sensorView.startAnimation(anim);
+	}
+	private void startBlinkingAnimationRight(ImageView sensorView) {
 		// Correct blinking animation: fully visible to fully invisible
 		Animation anim = new AlphaAnimation(1.0f, 0.0f);
 		anim.setDuration(500); // 1" blink period with 50% duty cycle = 500ms on/off
@@ -1197,14 +1221,19 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		sensorView.startAnimation(anim);
 	}
 
-	private void stopBlinkingAnimation(ImageView sensorView) {
+	private void stopBlinkingAnimationLeft(ImageView sensorView) {
+		sensorView.clearAnimation();
+		sensorView.setAlpha(1.0f); // Ensure full visibility when not blinking
+	}
+	private void stopBlinkingAnimationRight(ImageView sensorView) {
 		sensorView.clearAnimation();
 		sensorView.setAlpha(1.0f); // Ensure full visibility when not blinking
 	}
 
 	private int getLeftImageResource(int distance) {
 		// Determine which segment should be active based on distance
-		int activeSegment = getActiveSegment(distance);
+		int activeSegment = getLeftActiveSegment(distance);
+		Log.i("Segment","left :"+activeSegment);
 
 		switch (activeSegment) {
 			case 0:
@@ -1230,11 +1259,12 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	private int getRightImageResource(int distance) {
 		// Determine which segment should be active based on distance
-		int activeSegment = getActiveSegment(distance);
+		int activeSegment = getRightActiveSegment(distance);
+		Log.i("Segment","right :"+activeSegment);
 
 		switch (activeSegment) {
 			case 0:
-				return R.drawable.rear_l6; // No segments active (no detection or >150cm)
+				return R.drawable.rear_r6; // No segments active (no detection or >150cm)
 			case 1:
 				return R.drawable.rear_r1; // Segment 1 only (0-25cm, Red-Blink)
 			case 2:
@@ -1255,89 +1285,109 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 	}
 
 	// Store previous states for hysteresis
-	private int previousActiveSegment = 0;
-	private boolean previousBlinkingState = false;
+	private boolean previousBlinkingStateLeft = false;
+	private boolean previousBlinkingStateRight = false;
 
-	private int getActiveSegment(int distance) {
+
+	int previousRightDistance = 0;
+
+	private int getRightActiveSegment(int distance) {
+
 		int newActiveSegment;
 
-		if (distance <= 0) {
-			newActiveSegment = 0; // No detection
-		} else if (distance <= 25) {
-			newActiveSegment = 1; // 0-25cm: Segment 1 Red-Blink
-		} else if (distance <= 50) {
-			newActiveSegment = 2; // 25-50cm: Segment 2 Red
-		} else if (distance <= 75) {
-			newActiveSegment = 3; // 50-75cm: Segments 1-2 Yellow
-		} else if (distance <= 100) {
-			newActiveSegment = 4; // 75-100cm: Segments 1-3 Yellow
-		} else if (distance <= 125) {
-			newActiveSegment = 5; // 100-125cm: Segments 1-4 Green
-		} else if (distance <= 150) {
-			newActiveSegment = 6; // 125-150cm: Segments 1-5 Green
-		} else {
-			newActiveSegment = 7; // >150cm: All 6 segments Green
-		}
-
-		// Apply ±2cm hysteresis for changing range
-		if (Math.abs(newActiveSegment - previousActiveSegment) > 0) {
-			// Check if the change is significant enough (±2cm equivalent)
-			// Only update if we're crossing a clear threshold
-			boolean shouldUpdate = false;
-
-			if (newActiveSegment > previousActiveSegment) {
-				// Distance is decreasing (higher segment number), apply lower threshold
-				if (distance <= getSegmentLowerThreshold(newActiveSegment)) {
-					shouldUpdate = true;
-				}
-			} else if (newActiveSegment < previousActiveSegment) {
-				// Distance is increasing (lower segment number), apply upper threshold
-				if (distance >= getSegmentUpperThreshold(previousActiveSegment)) {
-					shouldUpdate = true;
-				}
-			}
-
-			if (shouldUpdate) {
-				previousActiveSegment = newActiveSegment;
+		if(distance>=previousRightDistance){
+			if (distance <= 0) {
+				newActiveSegment = 0; // No detection
+			} else if (distance <= 27) {
+				newActiveSegment = 1; // 0-25cm: Segment 1 Red-Blink
+			} else if (distance <= 52) {
+				newActiveSegment = 2; // 25-50cm: Segment 2 Red
+			} else if (distance <= 77) {
+				newActiveSegment = 3; // 50-75cm: Segments 1-2 Yellow
+			} else if (distance <= 102) {
+				newActiveSegment = 4; // 75-100cm: Segments 1-3 Yellow
+			} else if (distance <= 127) {
+				newActiveSegment = 5; // 100-125cm: Segments 1-4 Green
+			} else if (distance <= 150) {
+				newActiveSegment = 6; // 125-150cm: Segments 1-5 Green
 			} else {
-				newActiveSegment = previousActiveSegment; // Keep previous state
+				newActiveSegment = 7; // >150cm: All 6 segments Green
 			}
-		} else {
-			previousActiveSegment = newActiveSegment;
+		}else{
+			if (distance <= 0) {
+				newActiveSegment = 0; // No detection
+			} else if (distance <= 23) {
+				newActiveSegment = 1; // 0-25cm: Segment 1 Red-Blink
+			} else if (distance <= 48) {
+				newActiveSegment = 2; // 25-50cm: Segment 2 Red
+			} else if (distance <= 73) {
+				newActiveSegment = 3; // 50-75cm: Segments 1-2 Yellow
+			} else if (distance <= 98) {
+				newActiveSegment = 4; // 75-100cm: Segments 1-3 Yellow
+			} else if (distance <= 123) {
+				newActiveSegment = 5; // 100-125cm: Segments 1-4 Green
+			} else if (distance <= 148) {
+				newActiveSegment = 6; // 125-150cm: Segments 1-5 Green
+			} else {
+				newActiveSegment = 7; // >150cm: All 6 segments Green
+			}
 		}
 
+		previousRightDistance = distance ;
 		return newActiveSegment;
 	}
 
-	private int getSegmentLowerThreshold(int segmentLevel) {
-		// Lower threshold with -2cm hysteresis
-		switch (segmentLevel) {
-			case 1: return 23; // 25-2 (Red-Blink)
-			case 2: return 48; // 50-2 (Red)
-			case 3: return 73; // 75-2 (Yellow)
-			case 4: return 98; // 100-2 (Yellow)
-			case 5: return 123; // 125-2 (Green)
-			case 6: return 148; // 150-2 (Green)
-			case 7: return 148; // >150 (Green all)
-			default: return 0;
+	int previousLeftDistance = 0;
+
+	private int getLeftActiveSegment(int distance) {
+
+		int newActiveSegment;
+
+		if(distance>=previousLeftDistance){
+			if (distance <= 0) {
+				newActiveSegment = 0; // No detection
+			} else if (distance <= 27) {
+				newActiveSegment = 1; // 0-25cm: Segment 1 Red-Blink
+			} else if (distance <= 52) {
+				newActiveSegment = 2; // 25-50cm: Segment 2 Red
+			} else if (distance <= 77) {
+				newActiveSegment = 3; // 50-75cm: Segments 1-2 Yellow
+			} else if (distance <= 102) {
+				newActiveSegment = 4; // 75-100cm: Segments 1-3 Yellow
+			} else if (distance <= 127) {
+				newActiveSegment = 5; // 100-125cm: Segments 1-4 Green
+			} else if (distance <= 150) {
+				newActiveSegment = 6; // 125-150cm: Segments 1-5 Green
+			} else {
+				newActiveSegment = 7; // >150cm: All 6 segments Green
+			}
+		}else{
+			if (distance <= 0) {
+				newActiveSegment = 0; // No detection
+			} else if (distance <= 23) {
+				newActiveSegment = 1; // 0-25cm: Segment 1 Red-Blink
+			} else if (distance <= 48) {
+				newActiveSegment = 2; // 25-50cm: Segment 2 Red
+			} else if (distance <= 73) {
+				newActiveSegment = 3; // 50-75cm: Segments 1-2 Yellow
+			} else if (distance <= 98) {
+				newActiveSegment = 4; // 75-100cm: Segments 1-3 Yellow
+			} else if (distance <= 123) {
+				newActiveSegment = 5; // 100-125cm: Segments 1-4 Green
+			} else if (distance <= 148) {
+				newActiveSegment = 6; // 125-150cm: Segments 1-5 Green
+			} else {
+				newActiveSegment = 7; // >150cm: All 6 segments Green
+			}
 		}
+
+		previousLeftDistance = distance ;
+		return newActiveSegment;
 	}
 
-	private int getSegmentUpperThreshold(int segmentLevel) {
-		// Upper threshold with +2cm hysteresis
-		switch (segmentLevel) {
-			case 1: return 27; // 25+2 (Red-Blink)
-			case 2: return 52; // 50+2 (Red)
-			case 3: return 77; // 75+2 (Yellow)
-			case 4: return 102; // 100+2 (Yellow)
-			case 5: return 127; // 125+2 (Green)
-			case 6: return 152; // 150+2 (Green)
-			case 7: return Integer.MAX_VALUE; // >150 (Green all)
-			default: return Integer.MAX_VALUE;
-		}
-	}
 
-	private boolean getShouldBlink(int distance) {
+
+	private boolean getShouldBlinkLeft(int distance) {
 		boolean newBlinkingState;
 
 		// Blinking should only be active in 0-25cm range (Red-Blink)
@@ -1348,23 +1398,57 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		}
 
 		// Apply hysteresis for blinking state
-		if (newBlinkingState != previousBlinkingState) {
+		if (newBlinkingState != previousBlinkingStateLeft) {
 			boolean shouldUpdate = false;
 
-			if (newBlinkingState && !previousBlinkingState) {
+			if (newBlinkingState && !previousBlinkingStateLeft) {
 				// Entering blink zone (distance decreasing), use lower threshold
 				if (distance <= 23) { // 25-2cm hysteresis
 					shouldUpdate = true;
 				}
-			} else if (!newBlinkingState && previousBlinkingState) {
+			} else if (!newBlinkingState && previousBlinkingStateLeft) {
 				// Exiting blink zone (distance increasing), use upper threshold
-				if (distance >= 27) { // 25+2cm hysteresis
+				if (distance > 27) { // 25+2cm hysteresis
 					shouldUpdate = true;
 				}
 			}
 
 			if (!shouldUpdate) {
-				newBlinkingState = previousBlinkingState; // Keep previous state
+				newBlinkingState = previousBlinkingStateLeft; // Keep previous state
+			}
+		}
+
+		return newBlinkingState;
+	}
+
+	private boolean getShouldBlinkRight(int distance) {
+		boolean newBlinkingState;
+
+		// Blinking should only be active in 0-25cm range (Red-Blink)
+		if (distance > 0 && distance <= 25) {
+			newBlinkingState = true;
+		} else {
+			newBlinkingState = false;
+		}
+
+		// Apply hysteresis for blinking state
+		if (newBlinkingState != previousBlinkingStateRight) {
+			boolean shouldUpdate = false;
+
+			if (newBlinkingState && !previousBlinkingStateRight) {
+				// Entering blink zone (distance decreasing), use lower threshold
+				if (distance <= 23) { // 25-2cm hysteresis
+					shouldUpdate = true;
+				}
+			} else if (!newBlinkingState && previousBlinkingStateRight) {
+				// Exiting blink zone (distance increasing), use upper threshold
+				if (distance > 27) { // 25+2cm hysteresis
+					shouldUpdate = true;
+				}
+			}
+
+			if (!shouldUpdate) {
+				newBlinkingState = previousBlinkingStateRight; // Keep previous state
 			}
 		}
 

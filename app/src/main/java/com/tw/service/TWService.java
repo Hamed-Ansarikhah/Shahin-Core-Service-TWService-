@@ -1544,6 +1544,14 @@ public class TWService extends Service {
 								break;
 							case 0x13: {//rayan_next
 								// next
+
+								sendMusicNextPrevBroadcast(true);
+
+								String forgroundPackage = getTopApplication(getApplicationContext());
+								if(forgroundPackage.equals("com.hooshafzar.videoplayer.shahin")){
+									sendVideoNextPrevBroadcast(true);
+								}
+
 								if (ShortCutKeyCheck(msg.arg1, msg.arg2)) break;
 								switch (mSource) {
 									case 0x00:
@@ -1571,8 +1579,8 @@ public class TWService extends Service {
 										mTW.write(REQUEST_DVD, 0x1e);
 										break;
 									case 0x03://rayan_next_music
-										sendMusicNextPrevBroadcast(true);
-										sendVideoNextPrevBroadcast(true);
+//										sendMusicNextPrevBroadcast(true);
+//										sendVideoNextPrevBroadcast(true);
 //										mTW.write(0x9e03, 3);
 										break;
 									case 0x0a:
@@ -1621,6 +1629,13 @@ public class TWService extends Service {
 								break;
 							case 0x15: {//rayan_prev
 								// prev
+								sendMusicNextPrevBroadcast(false);
+
+								String forgroundPackage = getTopApplication(getApplicationContext());
+								if(forgroundPackage.equals("com.hooshafzar.videoplayer.shahin")){
+									sendVideoNextPrevBroadcast(false);
+								}
+
 								if (ShortCutKeyCheck(msg.arg1, msg.arg2)) break;
 								switch (mSource) {
 									case 0x00:
@@ -1648,8 +1663,8 @@ public class TWService extends Service {
 										mTW.write(REQUEST_DVD, 0x1c);
 										break;
 									case 0x03://rayan_prev_music
-										sendMusicNextPrevBroadcast(false);
-										sendVideoNextPrevBroadcast(false);
+//										sendMusicNextPrevBroadcast(false);
+//										sendVideoNextPrevBroadcast(false);
 //										mTW.write(0x9e03, 4);
 										break;
 									case 0x0a:
@@ -7968,6 +7983,7 @@ public class TWService extends Service {
 			intent.putExtra("nextPrevState", "prev");
 		}
 
+		Log.i("TWService","sendMusicNextPrevBroadcast");
 		sendBroadcast(intent);
 	}
 
