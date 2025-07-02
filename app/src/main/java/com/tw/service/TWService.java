@@ -1548,7 +1548,8 @@ public class TWService extends Service {
 								sendMusicNextPrevBroadcast(true);
 
 								String forgroundPackage = getTopApplication(getApplicationContext());
-								if(forgroundPackage.equals("com.hooshafzar.videoplayer.shahin")){
+//								if(forgroundPackage.equals("com.hooshafzar.videoplayer.shahin")){
+								if(forgroundPackage.equals("com.hooshafzar.videoplayer")){
 									sendVideoNextPrevBroadcast(true);
 								}
 
@@ -1632,7 +1633,8 @@ public class TWService extends Service {
 								sendMusicNextPrevBroadcast(false);
 
 								String forgroundPackage = getTopApplication(getApplicationContext());
-								if(forgroundPackage.equals("com.hooshafzar.videoplayer.shahin")){
+//								if(forgroundPackage.equals("com.hooshafzar.videoplayer.shahin")){
+								if(forgroundPackage.equals("com.hooshafzar.videoplayer")){
 									sendVideoNextPrevBroadcast(false);
 								}
 
@@ -5798,7 +5800,8 @@ public class TWService extends Service {
 				runByPackage(savedForgroundAppPackage);
 
 				return;
-			case "com.hooshafzar.videoplayer.shahin"://videoplayer
+//			case "com.hooshafzar.videoplayer.shahin"://videoplayer
+			case "com.hooshafzar.videoplayer"://videoplayer
 
 				runByPackage(savedForgroundAppPackage);
 //				sendPannelKeyBroadcast("video");
@@ -7994,7 +7997,8 @@ public class TWService extends Service {
 //		intent.setComponent(
 //				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.MediaStateReceiver"));//music player
 		intent.setComponent(
-				new ComponentName("com.hooshafzar.videoplayer.shahin", "shahin.lasuak.kvplayer.receivers.MediaStateReceiver"));//video player
+//				new ComponentName("com.hooshafzar.videoplayer.shahin", "shahin.lasuak.kvplayer.receivers.MediaStateReceiver"));//video player
+				new ComponentName("com.hooshafzar.videoplayer", "com.hooshafzar.videoplayer.receivers.MediaStateReceiver"));//video player
 
 		if(next){
 			intent.putExtra("nextPrevState", "next");
@@ -8077,7 +8081,8 @@ public class TWService extends Service {
 						//stop video player
 						try {
 							ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-							activityManager.forceStopPackage("com.hooshafzar.videoplayer.shahin");
+//							activityManager.forceStopPackage("com.hooshafzar.videoplayer.shahin");
+							activityManager.forceStopPackage("com.hooshafzar.videoplayer");
 						} catch (Exception e) {
 							throw new RuntimeException(e);
 						}

@@ -52,7 +52,8 @@ public class SettingsReceiver extends BroadcastReceiver {
                 //music
                 Runtime.getRuntime().exec("pm clear " + "com.lasuak.kvplayer");
                 //video
-                Runtime.getRuntime().exec("pm clear " + "com.hooshafzar.videoplayer.shahin");
+//                Runtime.getRuntime().exec("pm clear " + "com.hooshafzar.videoplayer.shahin");
+                Runtime.getRuntime().exec("pm clear " + "com.hooshafzar.videoplayer");
                 //gallery
                 Runtime.getRuntime().exec("pm clear " + "com.hooshafzar.imageplayer.shahin");
                 //EQ
