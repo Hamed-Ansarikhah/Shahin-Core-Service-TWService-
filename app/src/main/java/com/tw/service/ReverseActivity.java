@@ -1004,15 +1004,30 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 						int leftDistance = dataModel.getRearLeftSensorDistanceMeasurement();
 						int rightDistance = dataModel.getRearRightSensorDistanceMeasurement();
 
-						int leftImageResource = getLeftImageResource(leftDistance);
-						int rightImageResource = getRightImageResource(rightDistance);
 
-						ivRLSensor.setImageResource(leftImageResource);
-						ivRRSensor.setImageResource(rightImageResource);
+						if(dataModel.getSensorEnableStatus()==1) {
+							if(dataModel.getRearLeftSensorState()==0){
+								int leftImageResource = getLeftImageResource(leftDistance);
+								ivRLSensor.setImageResource(leftImageResource);
+								updateLeftSensorImage(ivRLSensor, leftImageResource, leftDistance);
+							}else{
+								ivRLSensor.setImageResource(R.drawable.rear_left_disable);
+							}
+
+							if(dataModel.getRearRightSensorState()==0){
+								int rightImageResource = getRightImageResource(rightDistance);
+								ivRRSensor.setImageResource(rightImageResource);
+								updateRightSensorImage(ivRRSensor, rightImageResource, rightDistance);
+							}else{
+								ivRRSensor.setImageResource(R.drawable.rear_right_disable);
+							}
 
 
-						updateLeftSensorImage(ivRLSensor, leftImageResource, leftDistance);
-						updateRightSensorImage(ivRRSensor, rightImageResource, rightDistance);
+
+						}else{
+							ivRLSensor.setImageResource(R.drawable.rear_r0);
+							ivRRSensor.setImageResource(R.drawable.rear_l0);
+						}
 					}
 
 				});
@@ -1296,25 +1311,25 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		int newActiveSegment;
 
 		if(distance>=previousRightDistance){
-			if (distance <= 0) {
+			if (distance < 0) {
 				newActiveSegment = 0; // No detection
-			} else if (distance <= 27) {
+			} else if (distance < 27) {
 				newActiveSegment = 1; // 0-25cm: Segment 1 Red-Blink
-			} else if (distance <= 52) {
+			} else if (distance < 52) {
 				newActiveSegment = 2; // 25-50cm: Segment 2 Red
-			} else if (distance <= 77) {
+			} else if (distance < 77) {
 				newActiveSegment = 3; // 50-75cm: Segments 1-2 Yellow
-			} else if (distance <= 102) {
+			} else if (distance < 102) {
 				newActiveSegment = 4; // 75-100cm: Segments 1-3 Yellow
-			} else if (distance <= 127) {
+			} else if (distance < 127) {
 				newActiveSegment = 5; // 100-125cm: Segments 1-4 Green
-			} else if (distance <= 150) {
+			} else if (distance < 152) {
 				newActiveSegment = 6; // 125-150cm: Segments 1-5 Green
 			} else {
 				newActiveSegment = 7; // >150cm: All 6 segments Green
 			}
 		}else{
-			if (distance <= 0) {
+			if (distance < 0) {
 				newActiveSegment = 0; // No detection
 			} else if (distance <= 23) {
 				newActiveSegment = 1; // 0-25cm: Segment 1 Red-Blink
@@ -1344,25 +1359,25 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		int newActiveSegment;
 
 		if(distance>=previousLeftDistance){
-			if (distance <= 0) {
+			if (distance < 0) {
 				newActiveSegment = 0; // No detection
-			} else if (distance <= 27) {
+			} else if (distance < 27) {
 				newActiveSegment = 1; // 0-25cm: Segment 1 Red-Blink
-			} else if (distance <= 52) {
+			} else if (distance < 52) {
 				newActiveSegment = 2; // 25-50cm: Segment 2 Red
-			} else if (distance <= 77) {
+			} else if (distance < 77) {
 				newActiveSegment = 3; // 50-75cm: Segments 1-2 Yellow
-			} else if (distance <= 102) {
+			} else if (distance < 102) {
 				newActiveSegment = 4; // 75-100cm: Segments 1-3 Yellow
-			} else if (distance <= 127) {
+			} else if (distance < 127) {
 				newActiveSegment = 5; // 100-125cm: Segments 1-4 Green
-			} else if (distance <= 150) {
+			} else if (distance < 152) {
 				newActiveSegment = 6; // 125-150cm: Segments 1-5 Green
 			} else {
 				newActiveSegment = 7; // >150cm: All 6 segments Green
 			}
 		}else{
-			if (distance <= 0) {
+			if (distance < 0) {
 				newActiveSegment = 0; // No detection
 			} else if (distance <= 23) {
 				newActiveSegment = 1; // 0-25cm: Segment 1 Red-Blink
@@ -1391,7 +1406,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		boolean newBlinkingState;
 
 		// Blinking should only be active in 0-25cm range (Red-Blink)
-		if (distance > 0 && distance <= 25) {
+		if (distance >= 0 && distance <= 25) {
 			newBlinkingState = true;
 		} else {
 			newBlinkingState = false;
@@ -1408,7 +1423,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 				}
 			} else if (!newBlinkingState && previousBlinkingStateLeft) {
 				// Exiting blink zone (distance increasing), use upper threshold
-				if (distance > 27) { // 25+2cm hysteresis
+				if (distance >= 27) { // 25+2cm hysteresis
 					shouldUpdate = true;
 				}
 			}
@@ -1425,7 +1440,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		boolean newBlinkingState;
 
 		// Blinking should only be active in 0-25cm range (Red-Blink)
-		if (distance > 0 && distance <= 25) {
+		if (distance >= 0 && distance <= 25) {
 			newBlinkingState = true;
 		} else {
 			newBlinkingState = false;
@@ -1442,7 +1457,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 				}
 			} else if (!newBlinkingState && previousBlinkingStateRight) {
 				// Exiting blink zone (distance increasing), use upper threshold
-				if (distance > 27) { // 25+2cm hysteresis
+				if (distance >= 27) { // 25+2cm hysteresis
 					shouldUpdate = true;
 				}
 			}

@@ -1005,19 +1005,21 @@ public class TWService extends Service {
 					}
 					case 0x0104: {
 
-						Log.i("HAMEDHAMEDHAMED===", "0x0104");
 						byte[] obj = (byte[]) msg.obj;
 						soudPriority = obj[3];
 						int speed = obj[4];
 						if (speedAudio != speed) {
 							speedAudio = speed;
 							speedMode();
+							Log.i("HAMEDHAMEDHAMED", "speed = "+speed);
 						}
 						reverseMute = obj[2];
 						if (SystemProperties.getInt("persist.touch.beep", 255) != obj[0]) {
 							SystemProperties.set("persist.touch.beep", String.valueOf(obj[0]));
 							Settings.System.putInt(getContentResolver(), "sound_effects_enabled", obj[0] == 0 ? 0 : 1);
 						}
+
+						Log.i("HAMEDHAMEDHAMED", "speed = "+speedAudio);
 						break;
 					}
 					case 0x0106: {
@@ -2278,10 +2280,10 @@ public class TWService extends Service {
 										intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 										intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
 										startActivity(intent);
-										sendStatusBarBroadcast(0, -1);
+//										sendStatusBarBroadcast(0, -1);
 									}
 								} catch (Exception e) {
-									sendStatusBarBroadcast(1, -1);
+//									sendStatusBarBroadcast(1, -1);
 									e.printStackTrace();
 								}
 								// help
@@ -5099,7 +5101,15 @@ public class TWService extends Service {
 							Log.d("HAMEDHAMEDHAMED", "mSource=" + mSource);
 
 //							generateTextViews("test msr = "+mSR);
-//							Log.d("HAMEDHAMEDHAMED", "getTopApplication() =" + getTopApplication(getApplicationContext()));
+							String topApp = getTopApplication(getApplicationContext());
+							if(topApp.toLowerCase().contains("org.rajman.neshan.traffic.tehran.navigator")||
+									topApp.toLowerCase().contains("com.google.android.apps.maps")){
+								sendStatusBarBroadcast(1);
+							}else{
+								sendStatusBarBroadcast(0);
+							}
+
+							Log.d("HAMEDHAMEDHAMED", "getTopApplication() =" + getTopApplication(getApplicationContext()));
 							switch (arg1) {
 								case 0x01: {
 									generateTextViews("0x8202 or 0x0202 arg1 0x01 received");
@@ -5817,12 +5827,12 @@ public class TWService extends Service {
 				return;
 			case "com.hooshafzar.shahinlockscreen"://lockscreen
 
-				final Intent intent0 = new Intent();
-				intent0.setAction("com.android.lockscreen.start");
-				intent0.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
-				intent0.setComponent(
-						new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.StartLockScreen"));
-				sendBroadcast(intent0);
+//				final Intent intent0 = new Intent();
+//				intent0.setAction("com.android.lockscreen.start");
+//				intent0.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+//				intent0.setComponent(
+//						new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.StartLockScreen"));
+//				sendBroadcast(intent0);
 
 				return;
 
@@ -5899,58 +5909,74 @@ public class TWService extends Service {
 	final Object mScreenshotLock = new Object();
 	ServiceConnection mScreenshotConnection = null;
 
-	private void speedMode() {
+//	private void speedMode() {//rayan
+//		//if(autoTime || (brakeMode == 3) || (speedAudio != 0)) {
+//		if (mLocationListener == null) {
+//			mLocationListener = new LocationListener() {
+//				@Override
+//				public void onLocationChanged(Location location) {
+//					autoTime = Settings.Global.getInt(getContentResolver(), Settings.Global.AUTO_TIME, 1) != 0;
+//					if (autoTime) {
+//						AlarmManager al = (AlarmManager) getSystemService(ALARM_SERVICE);
+//						//autoTime = false;
+//						al.setTime(location.getTime());
+//						//speedMode();
+//					} else {
+//							/*
+//							float speed = location.getSpeed();
+//							if(mSpeed != speed) {
+//								mSpeed = speed;
+//								mTW.write(0x0208, (int)mSpeed);
+//							}*/
+//					}
+//					float speed = location.getSpeed();
+//					if (mSpeed != speed) {
+//						mSpeed = speed;
+//						if (mTW != null)
+//							mTW.write(0x0208, (int) mSpeed);
+//					}
+//
+//					Log.i("HAMEDHAMEDHAMED", "speedMode = "+speed);
+//
+//				}
+//
+//				@Override
+//				public void onProviderDisabled(String provider) {
+//				}
+//
+//				@Override
+//				public void onProviderEnabled(String provider) {
+//				}
+//
+//				@Override
+//				public void onStatusChanged(String provider, int status, Bundle extras) {
+//				}
+//			};
+//			LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
+//			if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+//				lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, mLocationListener);
+//			}
+//		}
+//		/*
+//		} else {
+//			if(mLocationListener != null) {
+//				((LocationManager)getSystemService(LOCATION_SERVICE)).removeUpdates(mLocationListener);
+//				mLocationListener = null;
+//			}
+//		}*/
+//	}
+
+
+	private void speedMode() {//rayan
 		//if(autoTime || (brakeMode == 3) || (speedAudio != 0)) {
-		if (mLocationListener == null) {
-			mLocationListener = new LocationListener() {
-				@Override
-				public void onLocationChanged(Location location) {
-					autoTime = Settings.Global.getInt(getContentResolver(), Settings.Global.AUTO_TIME, 1) != 0;
-					if (autoTime) {
-						AlarmManager al = (AlarmManager) getSystemService(ALARM_SERVICE);
-						//autoTime = false;
-						al.setTime(location.getTime());
-						//speedMode();
-					} else {
-							/*
-							float speed = location.getSpeed();
-							if(mSpeed != speed) {
-								mSpeed = speed;
-								mTW.write(0x0208, (int)mSpeed);
-							}*/
-					}
-					float speed = location.getSpeed();
-					if (mSpeed != speed) {
-						mSpeed = speed;
-						if (mTW != null)
-							mTW.write(0x0208, (int) mSpeed);
-					}
-				}
+//		float speed = location.getSpeed();
+//		if (mSpeed != speed) {
+//			mSpeed = speed;
+//			if (mTW != null)
+//				mTW.write(0x0208, (int) mSpeed);
+//		}
 
-				@Override
-				public void onProviderDisabled(String provider) {
-				}
-
-				@Override
-				public void onProviderEnabled(String provider) {
-				}
-
-				@Override
-				public void onStatusChanged(String provider, int status, Bundle extras) {
-				}
-			};
-			LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
-			if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-				lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, mLocationListener);
-			}
-		}
-		/*
-		} else {
-			if(mLocationListener != null) {
-				((LocationManager)getSystemService(LOCATION_SERVICE)).removeUpdates(mLocationListener);
-				mLocationListener = null;
-			}
-		}*/
+//		Log.i("HAMEDHAMEDHAMED", "speedMode = "+speed);
 	}
 
 	private void takeScreenshot() {
@@ -7821,16 +7847,16 @@ public class TWService extends Service {
 
 	}
 
-	public void sendStatusBarBroadcast(int visibility, int homePressed) {
-		final Intent intent = new Intent();
-		intent.setAction("com.android.statusstate");
-		intent.putExtra("statusbar_visibility", visibility);
-		intent.putExtra("statusbar_presshome", homePressed);
-		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
-		intent.setComponent(
-				new ComponentName("com.rayan.rayanquickbase3", "com.rayan.rayanquickbase3.receivers.StatusBarConfigReceiver"));
-		sendBroadcast(intent);
-	}
+//	public void sendStatusBarBroadcast(int visibility, int homePressed) {
+//		final Intent intent = new Intent();
+//		intent.setAction("com.android.statusstate");
+//		intent.putExtra("statusbar_visibility", visibility);
+//		intent.putExtra("statusbar_presshome", homePressed);
+//		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+//		intent.setComponent(
+//				new ComponentName("com.rayan.rayanquickbase3", "com.rayan.rayanquickbase3.receivers.StatusBarConfigReceiver"));
+//		sendBroadcast(intent);
+//	}
 
 	public void sendPannelKeyBroadcast(String state) {//media - navi
 		final Intent intent = new Intent();
@@ -7842,43 +7868,7 @@ public class TWService extends Service {
 		sendBroadcast(intent);
 	}
 
-	public void sendPannelKeyBroadcastTest(String state) {//media - navi
 
-		final Intent intent = new Intent();
-		intent.setAction("com.hooshafzar.uart");
-		intent.putExtra("Status_Type", "DoorStatus");
-		intent.putExtra("fr", "0");
-		intent.putExtra("fl", "1");
-		intent.putExtra("rr", "0");
-		intent.putExtra("rl", "1");
-		intent.putExtra("h", "1");
-		intent.putExtra("t", "0");
-		intent.putExtra("s", "0");
-		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
-		intent.setComponent(
-				new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.CarInfoReceiver"));
-		sendBroadcast(intent);
-
-		new Handler().postDelayed(new Runnable() {
-			@Override
-			public void run() {
-				final Intent intent = new Intent();
-				intent.setAction("com.hooshafzar.uart");
-				intent.putExtra("Status_Type", "DoorStatus");
-				intent.putExtra("fr", "0");
-				intent.putExtra("fl", "1");
-				intent.putExtra("rr", "1");
-				intent.putExtra("rl", "0");
-				intent.putExtra("h", "0");
-				intent.putExtra("t", "0");
-				intent.putExtra("s", "1");
-				intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
-				intent.setComponent(
-						new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.CarInfoReceiver"));
-				sendBroadcast(intent);
-			}
-		}, 3000);
-	}
 
 	/**
 	 * @param componentName
@@ -8005,6 +7995,21 @@ public class TWService extends Service {
 		}else{
 			intent.putExtra("nextPrevState", "prev");
 		}
+
+		sendBroadcast(intent);
+	}
+
+
+	private void sendStatusBarBroadcast(int showLocation) {
+		Log.i("sendStatusBarBroadcast","showLocation : "+showLocation);
+		final Intent intent = new Intent();
+		intent.setAction("com.statusBar.UPDATE_LOCATION");
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+//		intent.setComponent(
+//				new ComponentName("com.hooshafzar.videoplayer", "com.hooshafzar.videoplayer.receivers.MediaStateReceiver"));//video player
+
+		intent.putExtra("LOCATION_STATE", showLocation);
+
 
 		sendBroadcast(intent);
 	}
