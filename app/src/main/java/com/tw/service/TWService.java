@@ -1,5 +1,7 @@
 package com.tw.service;
 
+import static com.tw.service.utils.TopAppHandler.getTopApplication;
+
 import android.app.ActivityManager;
 import android.app.ActivityManager.RunningTaskInfo;
 import android.app.ActivityManagerNative;
@@ -1271,7 +1273,8 @@ public class TWService extends Service {
 											.putExtra("reverse", mReverse));
 							} catch (Exception e) {
 							}
-							if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
+//							if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
+							if (mReverse != 0  || mLockScreen != 0) {
 								setBL("bl_lock");
 								mHandler.removeMessages(0x909);
 							} else if (mCall == 0) {
@@ -2757,7 +2760,7 @@ public class TWService extends Service {
 						boolean hide = (msg.arg2 & 0x80000000) == 0x80000000;
 
 
-						if (!hide) {
+						if (!hide && (mPasswordPage == 0)) {
 							if (!hideVolume) {
 								playBeep();
 								if (mute) {
@@ -3255,20 +3258,20 @@ public class TWService extends Service {
 		}
 	}
 
-	public static String getTopApplication(Context context) {
-		String packageName = "";
-		ActivityManager manager = ((ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE));
-        List<ActivityManager.RunningAppProcessInfo> pis = manager.getRunningAppProcesses();
-        ActivityManager.RunningAppProcessInfo topAppProcess = pis.get(0);
-		Log.i("getTopApplication", "getTopApplication :" + topAppProcess.processName);
-
-        if (topAppProcess != null && topAppProcess.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
-            packageName = topAppProcess.processName;
-			Log.i("getTopApplication", "packageName :" + packageName);
-        }
-        return packageName;
-
-	}
+//	public static String getTopApplication(Context context) {
+//		String packageName = "";
+//		ActivityManager manager = ((ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE));
+//        List<ActivityManager.RunningAppProcessInfo> pis = manager.getRunningAppProcesses();
+//        ActivityManager.RunningAppProcessInfo topAppProcess = pis.get(0);
+//		Log.i("getTopApplication", "getTopApplication :" + topAppProcess.processName);
+//
+//        if (topAppProcess != null && topAppProcess.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND) {
+//            packageName = topAppProcess.processName;
+//			Log.i("getTopApplication", "packageName :" + packageName);
+//        }
+//        return packageName;
+//
+//	}
 
 	public static int getClientID() {
 		if (mTW != null) return mTW.write(0xfff1);
@@ -4720,7 +4723,8 @@ public class TWService extends Service {
 		mHandler.removeMessages(GOTO_FORWARD);
 		if ((Settings.System.getInt(getContentResolver(), "SYSTEM_FOWARD_SWITCH", 0) != 0)//reverse end goto forward
 				&& (TWTW.mTvdtype != 0) && (TWTW.mTvdtype < 4)) {
-			if ((mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) && (rev == 0)) {
+//			if ((mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) && (rev == 0)) {
+			if ((mReverse != 0 || mLockScreen != 0) && (rev == 0)) {
 				{
 					isTopYoutube = false;
 					mHandler.sendEmptyMessageDelayed(GOTO_FORWARD, 500);
@@ -5110,6 +5114,8 @@ public class TWService extends Service {
 							}
 
 							Log.d("HAMEDHAMEDHAMED", "getTopApplication() =" + getTopApplication(getApplicationContext()));
+//							Log.i("HAMEDHAMEDHAMED", "Top app : getRuningPackageName : " + getRuningPackageName());
+
 							switch (arg1) {
 								case 0x01: {
 									generateTextViews("0x8202 or 0x0202 arg1 0x01 received");
@@ -7960,6 +7966,15 @@ public class TWService extends Service {
 
 	}
 
+//	private void sendMediaCommandBroadcast(String targetPackage, String targetClass, String extraKey, String extraValue) {
+//		final Intent intent = new Intent("com.hooshafzar.ACTION_MEDIA_STATE");
+//		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+//		intent.setComponent(new ComponentName(targetPackage, targetClass));
+//		intent.putExtra(extraKey, extraValue);
+//
+//		Log.i("TWService", "Sending media command broadcast to " + targetPackage + " with extra: " + extraKey + "=" + extraValue);
+//		sendBroadcast(intent);
+//	}
 
 	private void sendMusicNextPrevBroadcast(boolean next) {
 		final Intent intent = new Intent();

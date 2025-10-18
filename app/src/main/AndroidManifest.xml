@@ -28,6 +28,9 @@
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+
+
     <application
         android:name=".TWApp"
         android:icon="@drawable/ic_launcher"
@@ -155,6 +158,15 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="com.hooshafzar.ACTION_MEDIA_STATE" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".receivers.TireStatusReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.tw.service.TIRE_STATUS" />
             </intent-filter>
         </receiver>
 

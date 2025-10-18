@@ -30,6 +30,10 @@ public class TWApp extends Application {
 	public static  int carManufacturer = 0;
 
 	public static  int keyBeepIsActive = 0;
+    public static boolean tpmsErrStateFL = false;
+	public static boolean tpmsErrStateFR = false;
+	public static boolean tpmsErrStateRL = false;
+	public static boolean tpmsErrStateRR = false;
 //    public static String systemPassword = "111111";
 //	public static boolean isPassWordEntered = false;
 

@@ -162,6 +162,10 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	private ImageView car_top_view;
 
+	private ImageView tires_red_fl;
+	private ImageView tires_red_fr;
+	private ImageView tires_red_rl;
+	private ImageView tires_red_rr;
 
 
 	private ImageView ivFrontLeftDoor_closed;
@@ -965,6 +969,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 				serviceConnection.setCallback(new IECUServiceCallbackInterface.Stub() {
 					@Override
 					public void onNewData(String data) {
+
 					}
 
 					@Override
@@ -973,10 +978,20 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 					@Override
 					public void onNewTireState(String data) {
+
 					}
 
 					@Override
 					public void onNewTPMSState(String data) {
+						runOnUiThread(() -> {
+
+							new Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+								setRedTiresVisibility(TWApp.tpmsErrStateFL,tires_red_fl);
+								setRedTiresVisibility(TWApp.tpmsErrStateFR,tires_red_fr);
+								setRedTiresVisibility(TWApp.tpmsErrStateRL,tires_red_rl);
+								setRedTiresVisibility(TWApp.tpmsErrStateRR,tires_red_rr);
+							}, 500);
+						});
 					}
 
 					@Override
@@ -1047,6 +1062,11 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		ivTrunkDoor = (ImageView) findViewById(R.id.iv_trunk_door);
 		ivSunroofDoor = (ImageView) findViewById(R.id.iv_sunroof_door);
 		car_top_view = (ImageView) findViewById(R.id.car_top_view);
+
+		tires_red_fl = (ImageView) findViewById(R.id.tires_red_fl);
+		tires_red_fr = (ImageView) findViewById(R.id.tires_red_fr);
+		tires_red_rl = (ImageView) findViewById(R.id.tires_red_rl);
+		tires_red_rr = (ImageView) findViewById(R.id.tires_red_rr);
 
 		setSources();
 
@@ -1172,6 +1192,11 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 			setDoorVisibility(data.getDoorAjarTalgt(), ivTrunkDoor);
 			setDoorVisibility(data.getDoorAjarHood(), ivHoodDoor);
 			setDoorVisibility(data.getDoorAjarSunrf() == 0 ? 1 : 0, ivSunroofDoor);
+
+//			setRedTiresVisibility(TWApp.tpmsErrStateFL,tires_red_fl);
+//			setRedTiresVisibility(TWApp.tpmsErrStateFR,tires_red_fr);
+//			setRedTiresVisibility(TWApp.tpmsErrStateRL,tires_red_rl);
+//			setRedTiresVisibility(TWApp.tpmsErrStateRR,tires_red_rr);
 		});
 	}
 
@@ -1180,6 +1205,14 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 			doorView.setVisibility(View.GONE);
 		} else {
 			doorView.setVisibility(View.VISIBLE);
+		}
+	}
+
+	private void setRedTiresVisibility(boolean tireErrStatus, View tireView) {
+		if (tireErrStatus) {
+			tireView.setVisibility(View.VISIBLE);
+		} else {
+			tireView.setVisibility(View.INVISIBLE);
 		}
 	}
 
