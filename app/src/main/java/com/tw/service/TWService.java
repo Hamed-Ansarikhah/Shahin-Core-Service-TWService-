@@ -1550,12 +1550,15 @@ public class TWService extends Service {
 							case 0x13: {//rayan_next
 								// next
 
-								sendMusicNextPrevBroadcast(true);
+
 
 								String forgroundPackage = getTopApplication(getApplicationContext());
 //								if(forgroundPackage.equals("com.hooshafzar.videoplayer.shahin")){
 								if(forgroundPackage.equals("com.hooshafzar.videoplayer")){
 									sendVideoNextPrevBroadcast(true);
+								}else if((!forgroundPackage.equals("com.tw.radio")) &&
+										(!forgroundPackage.equals("com.tw.rayanaux2"))){
+									sendMusicNextPrevBroadcast(true);
 								}
 
 								if (ShortCutKeyCheck(msg.arg1, msg.arg2)) break;
@@ -1635,12 +1638,14 @@ public class TWService extends Service {
 								break;
 							case 0x15: {//rayan_prev
 								// prev
-								sendMusicNextPrevBroadcast(false);
 
 								String forgroundPackage = getTopApplication(getApplicationContext());
 //								if(forgroundPackage.equals("com.hooshafzar.videoplayer.shahin")){
 								if(forgroundPackage.equals("com.hooshafzar.videoplayer")){
 									sendVideoNextPrevBroadcast(false);
+								}else if((!forgroundPackage.equals("com.tw.radio")) &&
+										(!forgroundPackage.equals("com.tw.rayanaux2"))){
+									sendMusicNextPrevBroadcast(false);
 								}
 
 								if (ShortCutKeyCheck(msg.arg1, msg.arg2)) break;
@@ -5789,13 +5794,15 @@ public class TWService extends Service {
 //				mTW.write(0x8201, 0x01, 0x21);//radio
 				runByPackage(savedForgroundAppPackage);
 				return;
-			case "com.lasuak.kvplayer"://music
+//			case "com.lasuak.kvplayer"://music
+			case "com.hooshafzar.musicplayer"://music
 				Intent intent = new Intent();
 				if (intent != null) {
 					intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 					intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
 //                    intent.setComponent(new ComponentName("com.rayanfans.quick_music", "com.rayanfans.quick_music.MainActivity"));
-					intent.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
+//					intent.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
+					intent.setComponent(new ComponentName("com.hooshafzar.musicplayer", "com.hooshafzar.musicplayer.MainActivity"));
 					try {
 						startActivity(intent);
 					} catch (Exception e) {
@@ -7981,7 +7988,8 @@ public class TWService extends Service {
 		intent.setAction("com.hooshafzar.ACTION_MEDIA_STATE");
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
-				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.MediaStateReceiver"));//music player
+//				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.MediaStateReceiver"));//music player
+				new ComponentName("com.hooshafzar.musicplayer", "com.hooshafzar.musicplayer.receivers.MediaStateReceiver"));//music player
 //		intent.setComponent(
 //				new ComponentName("com.hooshafzar.videoplayer.shahin", "shahin.lasuak.kvplayer.receivers.MediaStateReceiver"));//video player
 
@@ -8067,13 +8075,15 @@ public class TWService extends Service {
 
 					Log.i("HAMEDHAMEDHAMED", "======= mReverse :" + mReverse + " mPasswordPage :" + mPasswordPage + " usbBroadcastIsAllowed :" + usbBroadcastIsAllowed + " getSavedForgroundAppPackage() :" + getSavedForgroundAppPackage());
 //					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || (getSavedForgroundAppPackage().equals("com.hooshafzar.launcher2") || getSavedForgroundAppPackage().equals("com.lasuak.kvplayer"))))) {
-					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || ( getSavedForgroundAppPackage().equals("com.lasuak.kvplayer"))))) {
+//					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || ( getSavedForgroundAppPackage().equals("com.lasuak.kvplayer"))))) {
+					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || ( getSavedForgroundAppPackage().equals("com.hooshafzar.musicplayer"))))) {
 
 						if (intent0 != null) {
 							intent0.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 							intent0.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
 //                    intent.setComponent(new ComponentName("com.rayan.videoplayerquick", "com.rayan.videoplayerquick.MainActivity"));
-							intent0.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
+//							intent0.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
+							intent0.setComponent(new ComponentName("com.hooshafzar.musicplayer", "com.hooshafzar.musicplayer.MainActivity"));
 							try {
 								startActivity(intent0);
 							} catch (Exception e) {
@@ -8094,7 +8104,8 @@ public class TWService extends Service {
 						//stop music player
 						try {
 							ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-							activityManager.forceStopPackage("com.lasuak.kvplayer");
+//							activityManager.forceStopPackage("com.lasuak.kvplayer");
+							activityManager.forceStopPackage("com.hooshafzar.musicplayer");
 						} catch (Exception e) {
 							throw new RuntimeException(e);
 						}
