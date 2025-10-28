@@ -265,6 +265,7 @@ public class TWService extends Service {
 	private InputStream mDvrInputClient = null;
 
 	private int mPasswordPage = 0;
+	private boolean mPowerMode = false;
 
 	private int mLockScreen = 0;
 
@@ -274,6 +275,9 @@ public class TWService extends Service {
 
 	//=================rayan_bootanimation==================
 	private boolean SHOW_BOOT_ANIMATION = false;
+
+	private final Handler handler = new Handler();
+	private Runnable runnable;
 	final Runnable mScreenshotTimeout = new Runnable() {
 		@Override
 		public void run() {
@@ -1302,6 +1306,7 @@ public class TWService extends Service {
 								break;
 							case 0x03:
 								// mute
+
 								break;
 							case 0x04:
 								// power
@@ -1393,11 +1398,15 @@ public class TWService extends Service {
                                     }
                                     mTW.write(0x0301, (1 << 7) | (1 << 6), 0);
                                 }*/
-								if (msg.arg1 == 0) {
+
+
+/*								if (msg.arg1 == 0) {
 									muteSpeech(false);
 								} else if (msg.arg1 == 1) {
 									muteSpeech(true);
-								}
+								}*/
+
+								powerMode(!mPowerMode,true);
 								break;
 							case 0x81://rayan_acc time
 
@@ -1538,7 +1547,7 @@ public class TWService extends Service {
 							case 0x12:
 								playBeep();
 								// back
-								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
+								if (mReverse != 0 || mPasswordPage != 0) {
 									break;
 								}
 								if (/*(soudPriority != 2) && */((msg.arg1 & 0x0a) != 0x00)) {
@@ -2466,7 +2475,7 @@ public class TWService extends Service {
 												continue;
 											}
 										}
-										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp"))
+										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp") || packageName.equals("com.hooshafzar.shahinlockscreen"))
 											continue;
 										Log.d("hamedhamed", "killPackages1=" + packageName);
 										mActivityManager.forceStopPackage(packageName);
@@ -2686,7 +2695,7 @@ public class TWService extends Service {
 							case 0x72: { //rayan_lockscreen dvr
 
 								playBeep();
-								if (mReverse != 0 || mPasswordPage != 0) {
+								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
 
@@ -2754,9 +2763,11 @@ public class TWService extends Service {
 						mLevel = msg.arg1 & 0x7fffffff;
 						mLevel = Math.round((float)mLevel*normalizeVolumeRatio);
 
-						Log.i("VolumePanel", "mLevel = " + mLevel+" - msg.arg1 = "+msg.arg1);
 
 						boolean mute = (msg.arg1 & 0x80000000) == 0x80000000;
+
+						Log.i("VolumePanel", "mLevel = " + mLevel+" - msg.arg1 = "+msg.arg1+"msg.arg2 = "+msg.arg2+" - mute = "+mute);
+
 //						mMax = msg.arg2 & 0x7fffffff;//rayan
 						//rayan_volume
 //						mMax = 40 ;
@@ -2765,7 +2776,7 @@ public class TWService extends Service {
 						boolean hide = (msg.arg2 & 0x80000000) == 0x80000000;
 
 
-						if (!hide && (mPasswordPage == 0)) {
+						if (!hide && (mPasswordPage == 0) &&(mLockScreen ==0)) {
 							if (!hideVolume) {
 								playBeep();
 								if (mute) {
@@ -4470,7 +4481,7 @@ public class TWService extends Service {
 				) {
 					continue;
 				}
-				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp"))
+				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp") || packageName.equals("com.hooshafzar.shahinlockscreen"))
 					continue;
 				Log.d("hamedhamed", "killPackages2=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
@@ -5116,6 +5127,9 @@ public class TWService extends Service {
 								sendStatusBarBroadcast(1);
 							}else{
 								sendStatusBarBroadcast(0);
+							}
+							if(!topApp.toLowerCase().contains("com.hooshafzar.shahinlockscreen") && (mPowerMode || mLockScreen == 1)){
+								powerMode(false,false);
 							}
 
 							Log.d("HAMEDHAMEDHAMED", "getTopApplication() =" + getTopApplication(getApplicationContext()));
@@ -6380,6 +6394,7 @@ public class TWService extends Service {
 						|| "com.tw.caratinfo".equals(packageName)
 						|| "com.hooshafzar.uart".equals(packageName) //rayan
 						|| "com.hooshafzar.fp".equals(packageName) //rayan
+						|| "com.hooshafzar.shahinlockscreen".equals(packageName) //rayan
 //						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
 						|| "com.google.android.apps.maps".equals(packageName)//rayan
 						|| packageName.startsWith("com.iflytek.inputmethod")
@@ -6452,6 +6467,7 @@ public class TWService extends Service {
 						|| "com.tw.caratinfo".equals(packageName)
 						|| "com.hooshafzar.uart".equals(packageName) //rayan
 						|| "com.hooshafzar.fp".equals(packageName) //rayan
+						|| "com.hooshafzar.shahinlockscreen".equals(packageName) //rayan
 //						|| "org.rajman.neshan.traffic.tehran.navigator".equals(packageName)//rayan
 						|| "com.google.android.apps.maps".equals(packageName)//rayan
 						|| packageName.startsWith("com.iflytek.inputmethod")
@@ -6602,7 +6618,7 @@ public class TWService extends Service {
 					}
 				}
 				if (packageName.equals("cn.kuwo.kwmusiccar")) continue;
-				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp"))
+				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp") || packageName.equals("com.hooshafzar.shahinlockscreen"))
 					continue;
 				if (!firstBoot && (packageName.equals("org.rajman.neshan.traffic.tehran.navigator") || packageName.equals("com.google.android.apps.maps")))
 					continue;
@@ -8896,10 +8912,42 @@ public class TWService extends Service {
 	}
 
 
-	private final Handler handler = new Handler();
-	private Runnable runnable;
 
 
+
+	public void powerMode(boolean lock,boolean brodcast){
+		if (!lock) {
+			muteSpeech(false);
+//			transientMuteMusic(false);
+			mLockScreen = 0;
+			mPowerMode = false;
+
+			if(brodcast) {
+				final Intent intent = new Intent();
+				intent.setAction("com.android.lockscreen.stop");
+				intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+				intent.setComponent(
+						new ComponentName("com.hooshafzar.shahinlockscreen", "com.hooshafzar.shahinlockscreen.receivers.StopLockScreen"));
+				sendBroadcast(intent);
+			}
+		} else{
+			muteSpeech(true);
+//			transientMuteMusic(true);
+
+			mLockScreen = 1;
+			mPowerMode = true;
+
+			if(brodcast) {
+				final Intent intent = new Intent();
+				intent.setAction("com.android.lockscreen.start");
+				intent.putExtra("POWERMODE", true);
+				intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+				intent.setComponent(
+						new ComponentName("com.hooshafzar.launcher2", "com.hooshafzar.launcher2.receivers.StartLockScreen"));
+				sendBroadcast(intent);
+			}
+		}
+	}
 
 
 }

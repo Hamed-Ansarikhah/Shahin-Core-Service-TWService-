@@ -170,6 +170,15 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name=".receivers.PowerModeReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.tw.service.POWER_MODE" />
+            </intent-filter>
+        </receiver>
+po
 
 
 
