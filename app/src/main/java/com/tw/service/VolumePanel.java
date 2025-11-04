@@ -16,7 +16,9 @@
 package com.tw.service;
 
 
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.os.Handler;
@@ -162,7 +164,7 @@ public class VolumePanel extends Handler {
 //                    float f = 3f / 4f;
                     float f = 1f/normalizeVolumeRatio;
 					mTWUtil.write(0x0203, 0x01, Math.round((float) progress*f));
-
+                    sendVolumeLevelBroadcast(mContext,Math.round((float) progress*f));
 //                    postVolumeChanged(progress,30);
                     postVolumeChanged(progress,mMax);
 				}
@@ -288,6 +290,34 @@ public class VolumePanel extends Handler {
             mTypeface = ResourcesCompat.getFont(mContext, R.font.bkoodb);
         } else {
             mTypeface = Typeface.SANS_SERIF;
+        }
+    }
+
+    public void sendVolumeLevelBroadcast(Context ctx ,int level) {
+        final Intent intent = new Intent();
+        intent.setAction("com.android.level");
+        intent.putExtra("level", level);
+        intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+        intent.setComponent(
+                new ComponentName("com.hooshafzar.shahineq", "com.hooshafzar.shahineq.receivers.VolumeLevelReceiver"));
+        ctx.sendBroadcast(intent);
+    }
+
+    public void hide() {
+        // Check if the view is actually showing before trying to remove it
+        if (isViewShow) {
+            try {
+                // Remove any pending messages that would try to remove the view again
+                removeMessages(REMOVE_VIEW);
+                // Directly remove the view from the WindowManager
+                mWindowManager.removeView(mView);
+                // Update the state flag
+                isViewShow = false;
+                Log.d(TAG, "VolumePanel hidden programmatically.");
+            } catch (Exception e) {
+                // Log the error in case the view was already removed by another process
+                Log.e(TAG, "Error while trying to hide VolumePanel", e);
+            }
         }
     }
 }

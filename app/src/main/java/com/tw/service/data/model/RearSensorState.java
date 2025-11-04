@@ -31,7 +31,9 @@ public class RearSensorState {
     }
 
     public int getSensorEnableStatus() {
-        return sensorEnableStatus;
+        //=======================Mr Shahid zadeh changes====================
+//        return sensorEnableStatus;
+        return 1;
     }
 
     public void setSensorEnableStatus(int sensorEnableStatus) {

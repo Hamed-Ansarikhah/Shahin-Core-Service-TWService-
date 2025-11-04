@@ -2774,7 +2774,8 @@ public class TWService extends Service {
 						mMax = TWApp.volumeMax ;
 
 						boolean hide = (msg.arg2 & 0x80000000) == 0x80000000;
-
+						Log.i("twService","hide : "+hide);
+						Log.i("twService","msg.arg2 = "+msg.arg2);
 
 						if (!hide && (mPasswordPage == 0) &&(mLockScreen ==0)) {
 							if (!hideVolume) {
@@ -8919,6 +8920,16 @@ public class TWService extends Service {
 		if (!lock) {
 			muteSpeech(false);
 //			transientMuteMusic(false);
+			new Handler().postDelayed(new Runnable() {
+				@Override
+				public void run() {
+					if((getTopApplication(instance.get()).equals("com.hooshafzar.videoplayer"))){
+						sendVideoPlayPauseBroadcast(true,instance.get());//pauseVideo
+					}
+
+				}
+			},1000);
+
 			mLockScreen = 0;
 			mPowerMode = false;
 
@@ -8926,6 +8937,7 @@ public class TWService extends Service {
 				final Intent intent = new Intent();
 				intent.setAction("com.android.lockscreen.stop");
 				intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+				intent.putExtra("POWERMODESTOP", true);
 				intent.setComponent(
 						new ComponentName("com.hooshafzar.shahinlockscreen", "com.hooshafzar.shahinlockscreen.receivers.StopLockScreen"));
 				sendBroadcast(intent);
@@ -8933,6 +8945,8 @@ public class TWService extends Service {
 		} else{
 			muteSpeech(true);
 //			transientMuteMusic(true);
+			sendVideoPlayPauseBroadcast(false, instance.get());//pauseVideo
+			sendMusicPlayPauseBroadcast(false, instance.get());//pauseMusic
 
 			mLockScreen = 1;
 			mPowerMode = true;
@@ -8948,6 +8962,47 @@ public class TWService extends Service {
 			}
 		}
 	}
+
+	private void sendVideoPlayPauseBroadcast(boolean play,Context context) {
+		final Intent intent = new Intent();
+		intent.setAction("com.hooshafzar.ACTION_MEDIA_STATE");
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+//		intent.setComponent(
+//				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.MediaStateReceiver"));//music player
+		intent.setComponent(
+//				new ComponentName("com.hooshafzar.videoplayer.shahin", "shahin.lasuak.kvplayer.receivers.MediaStateReceiver"));//video player
+				new ComponentName("com.hooshafzar.videoplayer", "com.hooshafzar.videoplayer.receivers.MediaStateReceiver"));//video player
+
+		if(play){
+			Log.i("","playPauseState : play");
+			intent.putExtra("playPauseState", "play");
+		}else{
+			Log.i("","playPauseState : pause");
+			intent.putExtra("playPauseState", "pause");
+		}
+
+		context.sendBroadcast(intent);
+	}
+
+	private void sendMusicPlayPauseBroadcast(boolean play,Context context) {
+		final Intent intent = new Intent();
+		intent.setAction("com.hooshafzar.ACTION_MEDIA_STATE");
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+
+		intent.setComponent(
+				new ComponentName("com.hooshafzar.musicplayer", "com.hooshafzar.musicplayer.receivers.MediaStateReceiver"));//video player
+
+		if(play){
+			Log.i("","playPauseState : play");
+			intent.putExtra("playPauseState", "play");
+		}else{
+			Log.i("","playPauseState : pause");
+			intent.putExtra("playPauseState", "pause");
+		}
+
+		context.sendBroadcast(intent);
+	}
+
 
 
 }
