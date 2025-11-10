@@ -187,7 +187,6 @@ public class VolumePanel extends Handler {
         try {
             mMessage.setTypeface(mTypeface);
         } catch (Exception e) {
-            throw new RuntimeException(e);
         }
     }
 

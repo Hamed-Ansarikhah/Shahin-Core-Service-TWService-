@@ -2,8 +2,11 @@ package com.tw.service;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.graphics.Color;
@@ -104,6 +107,31 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	private float reverseVolumeRatio = 0.5f ;
 	private int lastVolumeLevel = 15 ;
+
+	private final BroadcastReceiver rpaUpdateReceiver = new BroadcastReceiver() {
+		@Override
+		public void onReceive(Context context, Intent intent) {
+			// Check if the received broadcast has the action we are interested in.
+			if ("com.tw.service.ACTION_RPA_UPDATE".equals(intent.getAction())) {
+				Log.d("ReverseActivity", "RPA update received. Updating sensor images.");
+
+				int rpaIsEnable = 1 ;
+                try {
+                    rpaIsEnable = Integer.parseInt(intent.getExtras().getString("RPA_VALUE","1"));
+                } catch (Exception e) {
+                }
+
+                if(rpaIsEnable==1){
+					ivRLSensor.setImageResource(R.drawable.rear_r6);
+					ivRRSensor.setImageResource(R.drawable.rear_l6);
+				}else{
+					ivRLSensor.setImageResource(R.drawable.rear_r0);
+					ivRRSensor.setImageResource(R.drawable.rear_l0);
+				}
+
+			}
+		}
+	};
 	
 	public void setPreview(boolean on) {
 		if (on && !mPreview) {
@@ -969,7 +997,6 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 				serviceConnection.setCallback(new IECUServiceCallbackInterface.Stub() {
 					@Override
 					public void onNewData(String data) {
-
 					}
 
 					@Override
@@ -1020,7 +1047,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 						int rightDistance = dataModel.getRearRightSensorDistanceMeasurement();
 
 
-						if(dataModel.getSensorEnableStatus()==1) {
+						if(dataModel.getSensorEnableStatus()==1 && TWApp.rpaIsEnable==1) {
 							if(dataModel.getRearLeftSensorState()==0){
 								int leftImageResource = getLeftImageResource(leftDistance);
 								ivRLSensor.setImageResource(leftImageResource);
@@ -2297,10 +2324,15 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 
 		setReverseVolume();
+
+		IntentFilter filter = new IntentFilter("com.tw.service.ACTION_RPA_UPDATE");
+		registerReceiver(rpaUpdateReceiver, filter);
+		Log.d("ReverseActivity", "RPA update receiver registered.");
     }
 
     @Override
     protected void onPause() {
+		super.onPause();
 		mTW.removeHandler(TAG);
 		mHandler.removeMessages(OPEN);
 		mHandler.removeMessages(SIGNAL);
@@ -2314,7 +2346,10 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		}*/
 		//if(TWTW.mReverseUnused!=2)
 		mTW.write(REQUEST_REVERSE, 0);
-        super.onPause();
+
+		unregisterReceiver(rpaUpdateReceiver);
+		Log.d("ReverseActivity", "RPA update receiver unregistered.");
+
     }
 
 	public void touch(int x, int y) {

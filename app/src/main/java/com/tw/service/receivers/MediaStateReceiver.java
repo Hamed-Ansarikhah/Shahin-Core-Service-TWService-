@@ -38,7 +38,6 @@ public class MediaStateReceiver extends BroadcastReceiver {
                         break;
                 }
             } catch (Exception e) {
-                throw new RuntimeException(e);
             }
 
 

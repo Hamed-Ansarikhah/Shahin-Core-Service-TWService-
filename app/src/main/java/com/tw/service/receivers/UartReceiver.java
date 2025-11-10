@@ -12,6 +12,8 @@ public class UartReceiver extends BroadcastReceiver {
 
     private SharedPreferences sp;
 
+
+
     @Override
     public void onReceive(Context context, Intent intent) {
         try {
@@ -34,7 +36,6 @@ public class UartReceiver extends BroadcastReceiver {
                         }
 
                     } catch (NumberFormatException e) {
-                        throw new RuntimeException(e);
                     }
 
 
@@ -54,14 +55,37 @@ public class UartReceiver extends BroadcastReceiver {
                         }
 
                     } catch (NumberFormatException e) {
-                        throw new RuntimeException(e);
                     }
-
-
 
                     Log.i("UartReceiver", "onReceive extra carManufacturer : " + carManufacturer);
 
                     break;
+                case "RPA":
+                    String rpaIsEnable = intent.getExtras().getString("RPA", TWApp.rpaIsEnable+"");
+
+                    try {
+                        TWApp.rpaIsEnable = Integer.parseInt(rpaIsEnable);
+                    } catch (Exception e) {
+                    }
+
+
+                    SharedPreferences.Editor editor = sp.edit();
+                    editor.putString("RPA_ENABLE", rpaIsEnable);
+                    editor.apply();
+
+                    Log.i("UartReceiver", "rpa : " + rpaIsEnable);
+
+                    // --- The new broadcast code from above goes here ---
+                    final String ACTION_RPA_UPDATE = "com.tw.service.ACTION_RPA_UPDATE";
+                    Intent rpaUpdateIntent = new Intent(ACTION_RPA_UPDATE);
+                    rpaUpdateIntent.putExtra("RPA_VALUE", rpaIsEnable);
+                    context.sendBroadcast(rpaUpdateIntent);
+                    Log.d("UartReceiver", "RPA update broadcast sent.");
+                    // --- End of new code ---
+
+
+                    break;
+
             }
         }catch (Exception e) {
             e.printStackTrace();

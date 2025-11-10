@@ -34,6 +34,7 @@ public class TWApp extends Application {
 	public static boolean tpmsErrStateFR = false;
 	public static boolean tpmsErrStateRL = false;
 	public static boolean tpmsErrStateRR = false;
+	public static int rpaIsEnable = 1;
 //    public static String systemPassword = "111111";
 //	public static boolean isPassWordEntered = false;
 
@@ -52,22 +53,22 @@ public class TWApp extends Application {
 		try {
 			carModel = Integer.parseInt(prefs.getString("CarModel", "2"));
 		} catch (NumberFormatException e) {
-			throw new RuntimeException(e);
 		}
 
 		try {
 			carManufacturer = Integer.parseInt(prefs.getString("CarManufacturer", "0"));
 		} catch (NumberFormatException e) {
-			throw new RuntimeException(e);
 		}
 
 		try {
 			keyBeepIsActive = prefs.getInt("beepkey_isactive", 0);
 		} catch (NumberFormatException e) {
-			throw new RuntimeException(e);
 		}
 
-
+		try {
+			rpaIsEnable = Integer.parseInt(prefs.getString("RPA_ENABLE", "1"));
+		} catch (NumberFormatException e) {
+		}
 
 	}
 }

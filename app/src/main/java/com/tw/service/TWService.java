@@ -2223,7 +2223,6 @@ public class TWService extends Service {
 								try {
 									startActivity(it);
 								} catch (Exception e) {
-									throw new RuntimeException(e);
 								}
 
 
@@ -8124,7 +8123,6 @@ public class TWService extends Service {
 //							activityManager.forceStopPackage("com.lasuak.kvplayer");
 							activityManager.forceStopPackage("com.hooshafzar.musicplayer");
 						} catch (Exception e) {
-							throw new RuntimeException(e);
 						}
 						//stop video player
 						try {
@@ -8132,7 +8130,6 @@ public class TWService extends Service {
 //							activityManager.forceStopPackage("com.hooshafzar.videoplayer.shahin");
 							activityManager.forceStopPackage("com.hooshafzar.videoplayer");
 						} catch (Exception e) {
-							throw new RuntimeException(e);
 						}
 
 //						activityManager.forceStopPackage("com.example.saipa");

@@ -12,7 +12,7 @@
     <string name="video">"ویدیو"</string>
     <string name="photo">"عکس"</string>
     
-    <string name="warning_no_signore_t">"Pas de signal vidéo"</string>
+    <string name="warning_no_signore_t">"سیگنال موجود نیست"</string>
     <string name="warning_driving_t">"تماشای فیلم هنگام رانندگی ممنوع است"</string>
 
     <!-- Extra -->
