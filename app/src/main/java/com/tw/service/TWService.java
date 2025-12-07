@@ -109,7 +109,7 @@ public class TWService extends Service {
 
 	private int mRadarVoice = -1;
 	private int mparkingAssist = -1;
-	private int mReverse = 0;
+	public int mReverse = 0;
 	private boolean bSleep = false;
 	private boolean bPoweroff = false;
 	private int mLRReverse = 0;
@@ -1874,7 +1874,8 @@ public class TWService extends Service {
 
 								break;
 							}
-							case 0x21: {
+							case 0x21: {//rayan_radio
+								playBeep();
 								if (mReverse != 0 || mPasswordPage != 0 || mLockScreen != 0) {
 									break;
 								}
@@ -1892,7 +1893,7 @@ public class TWService extends Service {
 									startActivity(it);
 								} catch (Exception e) {
 									try {
-										playBeep();
+//										playBeep();
 										Intent it = new Intent();
 										it.setClassName("com.tw.radio", "com.tw.radio.RadioActivity");
 										it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -2795,6 +2796,8 @@ public class TWService extends Service {
 									}
 								}
 							}
+						}else if(hide){
+							mVolumePanel.setmLevel(mLevel);
 						}
 
 						break;
@@ -5353,7 +5356,7 @@ public class TWService extends Service {
 												//setAirplaneModeOn(false);
 												resume(sleepSource, false);
 												if (mReverse == 0 && mPasswordPage == 0) {
-													resumeForgroundApp(getSavedForgroundAppPackage(), sleepSource, false);//rayan
+//													resumeForgroundApp(getSavedForgroundAppPackage(), sleepSource, false);//rayan transfer to launcher
 												}
 
 //												mAudioManager.requestAudioFocus(mAFChangeListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);//rayan
@@ -5761,7 +5764,7 @@ public class TWService extends Service {
 		Log.i("HAMEDHAMEDHAMED", "resumeForgroundApp : " + savedForgroundAppPackage);
 
 //		usbBroadcastIsAllowed = false ;
-//
+
 		new Handler().postDelayed(() -> {//dont run music on other apps
 			usbBroadcastIsAllowed = true;
 		}, 5000);
@@ -7972,6 +7975,7 @@ public class TWService extends Service {
 		final Intent intent = new Intent();
 		intent.setAction("com.android.level");
 		intent.putExtra("level", level);
+//		intent.putExtra("level", getCurrentMusicVolume());
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 		intent.setComponent(
 				new ComponentName("com.hooshafzar.shahineq", "com.hooshafzar.shahineq.receivers.VolumeLevelReceiver"));
@@ -8998,6 +9002,14 @@ public class TWService extends Service {
 		}
 
 		context.sendBroadcast(intent);
+	}
+
+
+	private int getCurrentMusicVolume() {
+		if (mAudioManager != null) {
+			return mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
+		}
+		return -1; // Return an error value if AudioManager isn't ready
 	}
 
 

@@ -89,6 +89,12 @@ public class VolumePanel extends Handler {
         return mLevel.getProgress();
     }
 
+    public void setmLevel(int level){
+        mLevel.setProgress(level);
+    }
+
+
+
     public VolumePanel(Context context, TWUtil TW) {
         mContext = context;
         mTWUtil = TW;
@@ -293,6 +299,17 @@ public class VolumePanel extends Handler {
     }
 
     public void sendVolumeLevelBroadcast(Context ctx ,int level) {
+        try {
+            TWService twService = TWService.instance.get();
+            if(twService!=null){
+                if(twService.mReverse == 1){
+                    return;
+                }
+            }
+        } catch (Exception e) {
+        }
+
+
         final Intent intent = new Intent();
         intent.setAction("com.android.level");
         intent.putExtra("level", level);

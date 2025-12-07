@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ai.zencoder.plugin.chat.index">
+    <option name="chatMetadata" value="{&quot;e52daac9-9b4c-4a00-9806-186cabf679b9&quot;:{&quot;id&quot;:&quot;e52daac9-9b4c-4a00-9806-186cabf679b9&quot;,&quot;title&quot;:&quot; Generate tests for kill360 method&quot;,&quot;createdAt&quot;:1755611073228,&quot;updatedAt&quot;:1755611079200,&quot;isUnitTestsAgent&quot;:true,&quot;messageCount&quot;:2,&quot;lastMessagePreview&quot;:&quot;Could not establish websocket connection. Please try again later.&quot;},&quot;3a2258fd-e165-48e3-82c9-855a2921803c&quot;:{&quot;id&quot;:&quot;3a2258fd-e165-48e3-82c9-855a2921803c&quot;,&quot;title&quot;:&quot; Generate tests for onStatusChanged method&quot;,&quot;createdAt&quot;:1756620136773,&quot;updatedAt&quot;:1756620142688,&quot;isUnitTestsAgent&quot;:true,&quot;messageCount&quot;:2,&quot;lastMessagePreview&quot;:&quot;Could not establish websocket connection. Please try again later.&quot;}}" />
+  </component>
+</project>

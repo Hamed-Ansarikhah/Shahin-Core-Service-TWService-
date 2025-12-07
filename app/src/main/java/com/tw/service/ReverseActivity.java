@@ -3,6 +3,7 @@ package com.tw.service;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -1534,12 +1535,21 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		WeakReference<TWService> twService = TWService.instance ;
 		if(twService!=null ){
 
-			reverseVolumeRatio = ((float)TWApp.reverseVolume/100f);
-			twService.get().hideVolume = true ;
+			float reverseVolumeRatio = ((float) TWApp.reverseVolume / 100f);
+			Log.d("DEBUG_LOG", "reverseVolumeRatio = " + reverseVolumeRatio);
+
+			twService.get().hideVolume = true;
+			Log.d("DEBUG_LOG", "hideVolume set to: " + twService.get().hideVolume);
+
 			lastVolumeLevel = twService.get().mVolumePanel.getmLevel();
-			int reverseVolume = (int)((float) lastVolumeLevel*reverseVolumeRatio);
-//			Toast.makeText(twService.get(), "reverseVolume = "+reverseVolume, Toast.LENGTH_SHORT).show();
+			Log.d("DEBUG_LOG", "lastVolumeLevel = " + lastVolumeLevel);
+
+			int reverseVolume = (int) ((float) lastVolumeLevel * reverseVolumeRatio);
+			Log.d("DEBUG_LOG", "reverseVolume = " + reverseVolume);
+
 			mTW.write(0x0203, 0x01, reverseVolume);
+			Log.d("DEBUG_LOG", "mTW.write called with addr=0x0203, cmd=0x01, value=" + reverseVolume);
+
 
 //			new Handler().postDelayed(()->{
 //				twService.get().hideVolume = false ;
@@ -2217,6 +2227,8 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 				twService.get().hideVolume = false ;
 			},500);
 
+			//===================send volume broadcast==============
+			sendVolumeLevelBroadcast(lastVolumeLevel);
 		}
 	}
 
@@ -2834,4 +2846,17 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
                 });
         normalDialog.show();
     }
+
+
+	public void sendVolumeLevelBroadcast(int level) {
+		final Intent intent = new Intent();
+		intent.setAction("com.android.level");
+		intent.putExtra("level", level);
+//		intent.putExtra("level", getCurrentMusicVolume());
+		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+		intent.setComponent(
+				new ComponentName("com.hooshafzar.shahineq", "com.hooshafzar.shahineq.receivers.VolumeLevelReceiver"));
+		sendBroadcast(intent);
+
+	}
 }

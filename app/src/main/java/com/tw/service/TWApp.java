@@ -8,7 +8,7 @@ import android.util.Log;
 
 public class TWApp extends Application {
 
-	public static int reverseVolume = 50 ;
+	public static int reverseVolume = 100 ;
 
 	public static int volumeMax = 40 ;
 
@@ -67,6 +67,11 @@ public class TWApp extends Application {
 
 		try {
 			rpaIsEnable = Integer.parseInt(prefs.getString("RPA_ENABLE", "1"));
+		} catch (NumberFormatException e) {
+		}
+
+		try {
+			reverseVolume = prefs.getInt("REVERSE_VOLUME", 100);
 		} catch (NumberFormatException e) {
 		}
 
