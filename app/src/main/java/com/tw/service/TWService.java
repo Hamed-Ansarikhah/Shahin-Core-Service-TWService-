@@ -60,7 +60,7 @@ import android.text.format.DateFormat;
 import android.text.method.ScrollingMovementMethod;
 import android.tw.john.InteractionController;
 import android.tw.john.TWUtil;
-import android.util.Log;
+import timber.log.Timber;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
@@ -309,7 +309,7 @@ public class TWService extends Service {
 					DvrGetProductInfo(1, 1, 5);
 				}
 			} catch (Exception e) {
-				Log.e(TAG, "=======TCP/IP connect error======");
+				Timber.e("=======TCP/IP connect error======");
 				unregisterDvrConnect();
 				DvrConnect();
 			}
@@ -334,7 +334,7 @@ public class TWService extends Service {
 						sendBroadcast(intent);
 					}
 				} catch (Exception e) {
-					Log.e(TAG, "=======Dvr.read error======" + e);
+					Timber.e("=======Dvr.read error======" + e);
 				}
 			} while (mDvrSocketClient != null);
 		}
@@ -343,10 +343,10 @@ public class TWService extends Service {
 	private void DvrSendStr(String data) {
 		if (mDvrOutputClient != null) {
 			try {
-				Log.d(TAG, "DvrSendStr:" + data);
+				Timber.d("DvrSendStr:" + data);
 				mDvrOutputClient.write(data.getBytes());
 			} catch (Exception e) {
-				Log.e(TAG, "=======DvrSendStr====error==");
+				Timber.e("=======DvrSendStr====error==");
 			}
 		}
 	}
@@ -404,7 +404,7 @@ public class TWService extends Service {
 
 					String packageName = packageUri.getSchemeSpecificPart();
 					if (packageName == null) {
-						Log.e(TAG, "No package name");
+						Timber.e("No package name");
 						return;
 					}
 
@@ -417,7 +417,7 @@ public class TWService extends Service {
 						// Suding Carplay:  com.zjinnova.zlink/com.suding.speedplay.ui.MainActivity
 						// ZhiJian Carplay: com.zjinnova.zlink/com.zjinnova.android.zlink.features.main.MainActivity
 
-						Log.d(TAG, "ACTION_PACKAGE_ADDED:" + "ComponentName:" + cn);
+						Timber.d("ACTION_PACKAGE_ADDED:" + "ComponentName:" + cn);
 
 						if (cn.toString().startsWith("ComponentInfo{com.zjinnova.zlink/com.suding")) {
 							SystemProperties.set("persist.sys.tw.link", "0");
@@ -428,7 +428,7 @@ public class TWService extends Service {
 
 				}
 			} catch (Exception e) {
-				Log.d(TAG, "mPackReceiver:" + e.getMessage());
+				Timber.d("mPackReceiver:" + e.getMessage());
 			}
 		}
 	};	private final Handler mHandler = new Handler(Objects.requireNonNull(Looper.myLooper())) {
@@ -436,7 +436,7 @@ public class TWService extends Service {
 		public void handleMessage(Message msg) {
 			try {
 
-				Log.i("CHECKALLMESSAGES", "msg.what = " + msg.what + " - " + "msg.arg1 = " + msg.arg1 + " - " + "msg.arg2 = " + msg.arg2);
+				Timber.i("msg.what = " + msg.what + " - " + "msg.arg1 = " + msg.arg1 + " - " + "msg.arg2 = " + msg.arg2);
 //				String objMsg = "NULL";
 //				if(msg.obj != null){
 //					objMsg = msg.obj.toString();
@@ -486,20 +486,20 @@ public class TWService extends Service {
 					case NET_MSG_TIMEOUT: {
 						if (bSleep) {
 							if (mSR != 0x02) {
-								Log.e(TAG, "BUGBUG");
+								Timber.e("BUGBUG");
 							}
 							mHandler.removeMessages(NET_MSG_DELAYED);
 							if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
 								killPackages(true,false);
 							mTW.write(0x0202, 0x08, 0);
-							Log.i(TAG, "+SLEEP3");
+							Timber.i("+SLEEP3");
 							net_arg1 = 0;
 							mTW.write(0x9f1a, 1, 0, "rwrite /sys/power/state mem");
 						}
 						break;
 					}
 					case UNMUTE_MUSIC:
-						Log.d(TAG, "UNMUTE_MUSIC");
+						Timber.d("UNMUTE_MUSIC");
 						muteMusic(false);
 						break;
 					case TA_EVENT:
@@ -512,7 +512,7 @@ public class TWService extends Service {
 
 						sendBrakeBroadcast(mBrake);
 
-						Log.i("TWService","brake state changed : "+mBrake);//mBrake = > 0 : brake engaged - 1 : brake not engaged
+						Timber.i("brake state changed : "+mBrake);//mBrake = > 0 : brake engaged - 1 : brake not engaged
 //						Log.i("TWService","brake state changed msg.arg2 : "+msg.arg2);//mBrake = > 0 : brake engaged - 1 : brake not engaged
 						break;
 //					case YOUTUBE:
@@ -664,7 +664,7 @@ public class TWService extends Service {
 						mTW.write(0x0202, 0x01, 0x00);
 						break;
 					case REQUEST_RESET:
-						Log.d(TAG, "REQUEST_RESET isPrestallFinished=" + isPrestallFinished + " isCfgFinished=" + isCfgFinished);
+						Timber.d("REQUEST_RESET isPrestallFinished=" + isPrestallFinished + " isCfgFinished=" + isCfgFinished);
 						if (isPrestallFinished && isCfgFinished) {
 							UIView uiView = new UIView(getString(R.string.warning_reset), 20);
 							uiView.lock(true);
@@ -741,7 +741,7 @@ public class TWService extends Service {
 						}
 						break;
 					case SHOWBOOTANIM_START:
-						Log.i("HAMEDHAMEDHAMED", "SHOWBOOTANIM_START");
+						Timber.i("SHOWBOOTANIM_START");
 						mHandler.removeMessages(SHOWBOOTANIM_START);
 						if (!startBootAnim) {
 							startBootAnim = true;
@@ -777,12 +777,12 @@ public class TWService extends Service {
 						if (mShutdownTime < msg.arg2) {
 //							mShutdownTime = msg.arg2;
 							mShutdownTime = 0;
-							Log.i(TAG, "SHUTDOWN:" + mShutdownTime);
+							Timber.i("SHUTDOWN:" + mShutdownTime);
 							mHandler.removeMessages(SHUTDOWN);
 							mHandler.sendEmptyMessageDelayed(SHUTDOWN, mShutdownTime);
 						}
 
-						Log.i("HAMEDHAMEDHAMED", "line 735===========> mShutdownTime " + mShutdownTime);
+						Timber.i("line 735===========> mShutdownTime " + mShutdownTime);
 
 						break;
 					case SHUTDOWN:
@@ -790,20 +790,20 @@ public class TWService extends Service {
 						if (sleepSource > 0) {
 //							if(sleepSource==0x01)sleepSource=0x00; //rayan_source
 							lastSleepSource = sleepSource ;
-							Log.i("SHUTDOWN","lastSleepSource : "+lastSleepSource);
+							Timber.i("lastSleepSource : "+lastSleepSource);
 							sleepSource = 0x00;//rayan_source
 							mTW.write(0x0301, (1 << 7) | (1 << 6), sleepSource);
 						}
-						Log.i(TAG, "REQUEST_SHUTDOWN");
+						Timber.i("REQUEST_SHUTDOWN");
 
-						Log.i("HAMEDHAMEDHAMED", "line 746===========> mShutdownTime " + mShutdownTime);
+						Timber.i("line 746===========> mShutdownTime " + mShutdownTime);
 
 						mShutdownTime = 0;
 						mTW.write(REQUEST_SHUTDOWN);
 						break;
 					case SLEEP_TIMEOUT:
 						generateTextViews("SLEEP_TIMEOUT and bSleep " + bSleep);
-						Log.i(TAG, "SLEEP_TIMEOUT:" + bSleep);
+						Timber.i("SLEEP_TIMEOUT:" + bSleep);
 						if (bSleep)
 							mTW.write(0x9f1a, 1, 0, "rwrite /sys/power/state mem");
 						break;
@@ -894,7 +894,7 @@ public class TWService extends Service {
 							if (config != mConfig) {
 								int flag = config ^ mConfig;
 								if ((config == -1) || ((mConfig & 0x80000000) == 0x80000000)) {
-									Log.d(TAG, "Clear CONFIG");
+									Timber.d("Clear CONFIG");
 									flag = -1;
 									mConfig &= ~0x80000000;
 									toColor(false);
@@ -974,7 +974,7 @@ public class TWService extends Service {
 
 							String n3 = n[3];
 							dspCode = Integer.parseInt(n3.substring(3, 4), 16);
-							Log.d(TAG, "dspCode:" + dspCode);
+							Timber.d("dspCode:" + dspCode);
 							if (dspCode == 4 || dspCode == 5 || dspCode == 6 || dspCode == 7) {
 								mMusic = DV_MUSIC_IIS;
 							}
@@ -1017,7 +1017,7 @@ public class TWService extends Service {
 						if (speedAudio != speed) {
 							speedAudio = speed;
 							speedMode();
-							Log.i("HAMEDHAMEDHAMED", "speed = "+speed);
+							Timber.i("speed = "+speed);
 						}
 						reverseMute = obj[2];
 						if (SystemProperties.getInt("persist.touch.beep", 255) != obj[0]) {
@@ -1025,7 +1025,7 @@ public class TWService extends Service {
 							Settings.System.putInt(getContentResolver(), "sound_effects_enabled", obj[0] == 0 ? 0 : 1);
 						}
 
-						Log.i("HAMEDHAMEDHAMED", "speed = "+speedAudio);
+						Timber.i("speed = "+speedAudio);
 						break;
 					}
 					case 0x0106: {
@@ -1068,7 +1068,7 @@ public class TWService extends Service {
 						break;
 					}
 					case 0x0301: {
-						Log.d(TAG, "0X0301:" + msg.arg1 + " mSource:" + mSource);
+						Timber.d("0X0301:" + msg.arg1 + " mSource:" + mSource);
 						if (mSource < 0) {
 							resume(msg.arg1, false);
 							//kaicer add for penghui
@@ -1146,7 +1146,7 @@ public class TWService extends Service {
 						break;
 					}
 					case 0x0302: {//phone call state rayan
-						Log.d(TAG, "0x0302:" + msg.arg1 + " mCall:" + mCall + " carplayPhoneCall:" + carplayPhoneCall);
+						Timber.d("0x0302:" + msg.arg1 + " mCall:" + mCall + " carplayPhoneCall:" + carplayPhoneCall);
 						//if(carplayPhoneCall&&(mCall==1)) break;
 						if (mCall != msg.arg1) {
 							mCall = msg.arg1;
@@ -1414,19 +1414,19 @@ public class TWService extends Service {
 								killRecentTasks(false,false);
 								killPackages(false,false);
 
-								Log.i("killRecentTasks","line : 1389");
+								Timber.i("line : 1389");
 								break;
 							case 0x74://rayan_password page
 
 								if (msg.arg1 == 0) { // password page closed
 									mPasswordPage = 0;
-									Log.i("TWService---", "mPasswordPage = 0");
+									Timber.i("mPasswordPage = 0");
 								} else if (msg.arg1 == 1) { // password page is open
 									mPasswordPage = 1;
-									Log.i("TWService---", "mPasswordPage = 1");
+									Timber.i("mPasswordPage = 1");
 									killRecentTasks(false,false);
 
-									Log.i("killRecentTasks","line : 1402");
+									Timber.i("line : 1402");
 
 								}
 
@@ -1441,10 +1441,10 @@ public class TWService extends Service {
 								playBeep();
 								if (msg.arg1 == 0) { // lockscreen closed
 									mLockScreen = 0;
-									Log.i("TWService---", "lockscreen = 0");
+									Timber.i("lockscreen = 0");
 								} else if (msg.arg1 == 1) { // lockscreen is open
 									mLockScreen = 1;
-									Log.i("TWService---", "lockscreen = 1");
+									Timber.i("lockscreen = 1");
 
 								}
 								break;
@@ -1784,7 +1784,7 @@ public class TWService extends Service {
 								}
 
 								sendPannelKeyBroadcast("navi");
-								Log.i("TWService","FirstBoot Removed");
+								Timber.i("FirstBoot Removed");
 //								mTW.write(0x0104, 0x00, 1);
 //								SystemProperties.set("persist.touch.beep","1");
 //								Settings.System.putInt(getContentResolver(), "sound_effects_enabled", 1);
@@ -2001,10 +2001,10 @@ public class TWService extends Service {
 
 								if (msg.arg1 == 0x02) {
                                     sendAUXBroadcast(0);
-									Log.i("TWService---", "AUX disconnected");
+									Timber.i("AUX disconnected");
 								} else if (msg.arg1 == 0x01) {
                                     sendAUXBroadcast(1);
-									Log.i("TWService---", "AUX connected");
+									Timber.i("AUX connected");
                                 }
 
                                 /*if (mReverse != 0) {
@@ -2331,7 +2331,7 @@ public class TWService extends Service {
 								if (mSource == 0x03)
 									mTW.write(0x9f00, 0x03, 0, null);
 								killRecentTasks(true,false);
-								Log.i("killRecentTasks","line : 2279");
+								Timber.i("line : 2279");
 
 								try {
 									br = new BufferedReader(new FileReader("/data/tw/navi_name"));
@@ -2477,14 +2477,14 @@ public class TWService extends Service {
 										}
 										if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp") || packageName.equals("com.hooshafzar.shahinlockscreen"))
 											continue;
-										Log.d("hamedhamed", "killPackages1=" + packageName);
+										Timber.d("killPackages1=" + packageName);
 										mActivityManager.forceStopPackage(packageName);
 										if ("com.tw.radio".equals(packageName)) {
 											if (mSource == 0x01)
 												mTW.write(0x0301, (1 << 7) | (1 << 6), 0);
 										}
 									} catch (Exception e) {
-										Log.d(TAG, "error:" + e);
+										Timber.d("error:" + e);
 									}
 								}
 								System.gc();
@@ -2493,7 +2493,7 @@ public class TWService extends Service {
 								}
 								ActivityManager.MemoryInfo mi1 = new ActivityManager.MemoryInfo();
 								mActivityManager.getMemoryInfo(mi1);
-								Log.d(TAG, "0x0201:" + String.format(Locale.US, getString(R.string.release) + " %dMB " + getString(R.string.memory), (mi1.availMem - mi0.availMem) / 1024 / 1024));
+								Timber.d("0x0201:" + String.format(Locale.US, getString(R.string.release) + " %dMB " + getString(R.string.memory), (mi1.availMem - mi0.availMem) / 1024 / 1024));
 								ToastCustom.makeText(getApplicationContext(), String.format(Locale.US, getString(R.string.release) + " %dMB " + getString(R.string.memory), (mi1.availMem - mi0.availMem) / 1024 / 1024), ToastCustom.LENGTH_SHORT).show();
 								break;
 							}
@@ -2766,7 +2766,7 @@ public class TWService extends Service {
 
 						boolean mute = (msg.arg1 & 0x80000000) == 0x80000000;
 
-						Log.i("VolumePanel", "mLevel = " + mLevel+" - msg.arg1 = "+msg.arg1+"msg.arg2 = "+msg.arg2+" - mute = "+mute);
+						Timber.i("mLevel = " + mLevel+" - msg.arg1 = "+msg.arg1+"msg.arg2 = "+msg.arg2+" - mute = "+mute);
 
 //						mMax = msg.arg2 & 0x7fffffff;//rayan
 						//rayan_volume
@@ -2774,8 +2774,8 @@ public class TWService extends Service {
 						mMax = TWApp.volumeMax ;
 
 						boolean hide = (msg.arg2 & 0x80000000) == 0x80000000;
-						Log.i("twService","hide : "+hide);
-						Log.i("twService","msg.arg2 = "+msg.arg2);
+						Timber.i("hide : "+hide);
+						Timber.i("msg.arg2 = "+msg.arg2);
 
 						if (!hide && (mPasswordPage == 0) &&(mLockScreen ==0)) {
 							if (!hideVolume) {
@@ -3137,7 +3137,7 @@ public class TWService extends Service {
 						break;
 				}
 			} catch (Exception e) {
-				Log.e(TAG, Log.getStackTraceString(e) + "what=" + msg.what + "arg1=" + msg.arg1 + "arg2=" + msg.arg2);
+				Timber.e(e, "what=" + msg.what + "arg1=" + msg.arg1 + "arg2=" + msg.arg2);
 			}
 		}
 	};
@@ -3149,7 +3149,7 @@ public class TWService extends Service {
 		public void onReceive(Context context, Intent intent) {
 			if (intent.getAction().equals(Intent.ACTION_TIME_TICK) || intent.getAction().equals(Intent.ACTION_TIME_CHANGED) || intent.getAction().equals(Intent.ACTION_TIMEZONE_CHANGED)) {
 				if (mTimeClick++ != 0) {
-					Log.e(TAG, "BUGBUG mTimeClick=" + mTimeClick);
+					Timber.e("BUGBUG mTimeClick=" + mTimeClick);
 				}
 				Calendar c = Calendar.getInstance();
 				int h = c.get(Calendar.HOUR_OF_DAY);
@@ -3334,10 +3334,10 @@ public class TWService extends Service {
 			try {
 				powerManager.shutdown(true, null, false); // Pass null to initiate a reboot without specifying a reason
 			} catch (Exception e) {
-				Log.e(TAG, "Failed to power off device", e);
+				Timber.e(e, "Failed to power off device");
 			}
 		} else {
-			Log.e(TAG, "Failed to get PowerManager instance");
+			Timber.e("Failed to get PowerManager instance");
 		}
 	}
 
@@ -3445,7 +3445,7 @@ public class TWService extends Service {
 
 	private void toTV(boolean is) {
 		// toMCU("com.tw.tv_f39c", is);
-		Log.i("xiang", "toTV(" + is);
+		Timber.i("toTV(" + is);
 		if (is) {
 			mTW.write(0x9f1a, 1, 0, "pm unhide com.tw.tv");
 		} else {
@@ -3454,7 +3454,7 @@ public class TWService extends Service {
 	}
 
 	private void toAUX(boolean is) {
-		Log.i("xiang", "toAUX(" + is);
+		Timber.i("toAUX(" + is);
 		// toMCU("com.tw.auxin_bf95", is);
 		if (is) {
 			mTW.write(0x9f1a, 1, 0, "pm unhide com.tw.auxin");
@@ -3656,8 +3656,8 @@ public class TWService extends Service {
 //		startTime = System.currentTimeMillis();
 		sendBroadcast(new Intent(YZS_ACC_OFF));
 		SHOW_BOOT_ANIMATION = false;
-		Log.i("HAMEDHAMEDHAMED", "YZS_ACC_OFF");
-		Log.i("HAMEDHAMEDHAMED", "Top app : " + getTopApplication(this));
+		Timber.i("YZS_ACC_OFF");
+		Timber.i("Top app : " + getTopApplication(this));
 
 
 //		showLogoService();
@@ -3682,7 +3682,7 @@ public class TWService extends Service {
 		Intent intent = new Intent("com.zjinnova.zlink");
 		intent.putExtra("command", "ACTION_EXIT");
 		sendBroadcast(intent);
-		Log.d(TAG, "Z-LINK ACTION_EXIT");
+		Timber.d("Z-LINK ACTION_EXIT");
 
 		changeSenderAcc(0);
 	}
@@ -3699,12 +3699,12 @@ public class TWService extends Service {
 		Intent intent = new Intent("com.zjinnova.zlink");
 		intent.putExtra("command", "ACTION_ENTER");
 		sendBroadcast(intent);
-		Log.d(TAG, "Z-LINK ACTION_ENTER");
+		Timber.d("Z-LINK ACTION_ENTER");
 		mTW.write(REQUEST_BT, 1);
 
 
 		sendBroadcast(new Intent(YZS_ACC_ON));
-		Log.i("HAMEDHAMEDHAMED", "YZS_ACC_ON");
+		Timber.i("YZS_ACC_ON");
 
 
 		//sendBroadcastAsUser(new Intent(YZS_ACC_ON), UserHandle.ALL);
@@ -3847,10 +3847,10 @@ public class TWService extends Service {
 		@Override
 		public void onReceive(Context context, Intent intent) {
 			if (intent.getAction().equals(YZS_MUTE)) {
-				Log.d(TAG, "onReceive:YZS_MUTE");
+				Timber.d("onReceive:YZS_MUTE");
 				transientMuteMusic(true);
 			} else if (intent.getAction().equals(YZS_UNMUTE)) {
-				Log.d(TAG, "onReceive:YZS_UNMUTE");
+				Timber.d("onReceive:YZS_UNMUTE");
 				transientMuteMusic(false);
 			} else if (intent.getAction().equals(YZS_PAUSE)) {
 				AFChange(true);
@@ -3860,7 +3860,7 @@ public class TWService extends Service {
 				InteractionController.sendKey(KeyEvent.KEYCODE_MEDIA_PLAY, 0);
 			} else if (intent.getAction().equals(YZS_CLOSE)) {
 				killRecentTasks(intent.getStringExtra("packageName"), true,false);
-				Log.i("killRecentTasks","line : 3792");
+				Timber.i("line : 3792");
 
 				//mActivityManager.forceStopPackage(intent.getStringExtra("packageName"));
 			} else if (intent.getAction().equals(YZS_ACTION)) {
@@ -3942,7 +3942,7 @@ public class TWService extends Service {
 				String phoneType = intent.getStringExtra("phoneType");
 				if (mTW == null) return;
 				if (status == null) return;
-				Log.d(TAG, "status:" + status + " phoneMode:" + phoneMode + " phoneType:" + phoneType);
+				Timber.d("status:" + status + " phoneMode:" + phoneMode + " phoneType:" + phoneType);
 				if (status.equals("PHONE_CALL_ON")) {
 					if (((phoneMode != null) && phoneMode.equals("ios_carplay"))
 							|| ((phoneType != null) && phoneType.equals("ios_carplay"))
@@ -4202,11 +4202,11 @@ public class TWService extends Service {
 			if (!isMute) {
 				mAudioManager.setStreamVolume(AudioManager.STREAM_MUSIC, mMusic, 0);
 				mAudioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION, mVNavi, 0);
-				Log.d(TAG, "STREAM_MUSIC=" + mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC));
-				Log.d(TAG, "STREAM_NOTIFICATION=" + mAudioManager.getStreamVolume(AudioManager.STREAM_NOTIFICATION));
+				Timber.d("STREAM_MUSIC=" + mAudioManager.getStreamVolume(AudioManager.STREAM_MUSIC));
+				Timber.d("STREAM_NOTIFICATION=" + mAudioManager.getStreamVolume(AudioManager.STREAM_NOTIFICATION));
 			}
 			mAudioManager.setStreamVolume(AudioManager.STREAM_VOICE_CALL, DV_V_CALL, 0);
-			Log.d(TAG, "STREAM_VOICE_CALL=" + mAudioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL));
+			Timber.d("STREAM_VOICE_CALL=" + mAudioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL));
 		}
 		if (!isMute) {
 			mAudioManager.setStreamMute(AudioManager.STREAM_MUSIC, false);
@@ -4333,7 +4333,7 @@ public class TWService extends Service {
 			StatFs statFs = new StatFs(Environment.getDataDirectory().getPath());
 			long totalROMSize = statFs.getBlockCountLong() * statFs.getBlockSizeLong() / 1024;
 			int mcuoem = mTW.write(0xfff1);
-			Log.d("kaicer", "totalSize:" + totalSize + " availSize:" + availSize + " totalROMSize:" + totalROMSize + " mcuoem:" + mcuoem);
+			Timber.d("totalSize:" + totalSize + " availSize:" + availSize + " totalROMSize:" + totalROMSize + " mcuoem:" + mcuoem);
 			if (SystemProperties.getInt("persist.lowmem.wallpaper", 0) != 0)
 				SystemProperties.set("persist.lowmem.wallpaper", "0");
 			if (totalSize < 2000000)//1.5G
@@ -4406,7 +4406,7 @@ public class TWService extends Service {
 	private long checkFreeCache() {
 		long freesize = 0;
 		freesize = Integer.parseInt(getStrnum(getFreeMem()));
-		Log.d("kaicer", "freeSize:" + freesize);
+		Timber.d("freeSize:" + freesize);
 		return freesize;
 	}
 
@@ -4416,7 +4416,7 @@ public class TWService extends Service {
 			ActivityManager.MemoryInfo memInfo = new ActivityManager.MemoryInfo();
 			mActivityManager.getMemoryInfo(memInfo);
 			availSize = memInfo.availMem / 1024;
-			Log.d("kaicer", "availSize:" + availSize);
+			Timber.d("availSize:" + availSize);
 		}
 		return availSize;
 	}
@@ -4486,10 +4486,10 @@ public class TWService extends Service {
 				}
 				if (packageName.equals("com.tw.service") || packageName.equals("com.rayan.rayanquickbase3") || packageName.equals("com.hooshafzar.launcher2") || packageName.equals("com.hooshafzar.uart") || packageName.equals("com.hooshafzar.fp") || packageName.equals("com.hooshafzar.shahinlockscreen"))
 					continue;
-				Log.d("hamedhamed", "killPackages2=" + packageName);
+				Timber.d("killPackages2=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
 			} catch (Exception e) {
-				Log.d(TAG, "error:" + e);
+				Timber.d("error:" + e);
 			}
 		}
 		System.gc();
@@ -4512,7 +4512,7 @@ public class TWService extends Service {
 
 	private void checkGpsType() {
 		int gpstype = SystemProperties.getInt("sys.tw.location.at6558", 0);
-		Log.d(TAG, "checkGpsType:" + gpstype);
+		Timber.d("checkGpsType:" + gpstype);
 		switch (Settings.System.getInt(getContentResolver(), "SYSTEM_GPS_TYPE", 3)) {
 			case 1:
 				if (gpstype == 1) {
@@ -4608,7 +4608,7 @@ public class TWService extends Service {
 		mDDRCLK |= (buffer[57] << 8) & 0xff00;
 		mDDRCLK |= buffer[56] & 0xff;
 
-		Log.d("tt", "modifyBigDataToSD:checksum:0x" + Integer.toHexString(mChecksum) + " ddrclk:" + Integer.toHexString(mDDRCLK));
+		Timber.d("modifyBigDataToSD:checksum:0x" + Integer.toHexString(mChecksum) + " ddrclk:" + Integer.toHexString(mDDRCLK));
 
 		if (mDDRCLK > 720) {
 			mChecksum -= (mDDRCLK - 720);
@@ -4623,7 +4623,7 @@ public class TWService extends Service {
 			buffer[57] = (byte) ((mDDRCLK & 0xff00) >> 8);
 			buffer[56] = (byte) (mDDRCLK & 0xff);
 		}
-		Log.d("tt", "modifyBigDataToSD22:checksum:0x" + Integer.toHexString(mChecksum) + " ddrclk:" + Integer.toHexString(mDDRCLK));
+		Timber.d("modifyBigDataToSD22:checksum:0x" + Integer.toHexString(mChecksum) + " ddrclk:" + Integer.toHexString(mDDRCLK));
 
 		myOutput.write(buffer, 0, length);
 
@@ -4639,7 +4639,7 @@ public class TWService extends Service {
 			try {
 				modifyBigDataToSD("/data/tw/boot01.img");
 			} catch (Exception e) {
-				Log.d("tt", "modifyBigDataToSD:" + e);
+				Timber.d("modifyBigDataToSD:" + e);
 			}
 			if (new File("/data/tw/boot01.img").exists()) {
 				mTW.write(0x9f1a, 1, 0, "chmod 0755 /data/tw/boot01.img");
@@ -4698,9 +4698,9 @@ public class TWService extends Service {
 
 	private void checkSdcard() {
 		if (new File("/mnt/user/0/primary").exists()) {
-			Log.d(TAG, "sdcard exist");
+			Timber.d("sdcard exist");
 		} else {
-			Log.d(TAG, "sdcard not exist");
+			Timber.d("sdcard not exist");
 			mTW.write(0x9f1a, 1, 0, "ln -s /storage/emulated/0 /mnt/user/0/primary");
 		}
 	}
@@ -4710,7 +4710,7 @@ public class TWService extends Service {
 			String zdisp = SystemProperties.get("zj.zsender.display", "");
 			if (mdisp.equals(""))
 				mdisp = mTW.write(0xfff3, 0, 0, "disp\nfb0_width") + "x" + mTW.write(0xfff3, 0, 0, "disp\nfb0_height");
-			Log.d(TAG, "zdisp:" + zdisp + " mdisp:" + mdisp);
+			Timber.d("zdisp:" + zdisp + " mdisp:" + mdisp);
 			if (((zdisp.equals("1920x1080") || zdisp.equals("1440x540") || zdisp.equals("1280x768") || zdisp.equals("1280x480") || zdisp.equals("1024x768")) && !zdisp.equals(mdisp))
 					|| ((zdisp.equals("1920x720") || zdisp.equals("1792x720") || zdisp.equals("1540x720")) && !mdisp.equals("1920x720"))
 					|| ((zdisp.equals("1280x640") || zdisp.equals("1264x640")) && !mdisp.equals("1280x640"))
@@ -4718,7 +4718,7 @@ public class TWService extends Service {
 					|| (zdisp.equals("800x600") && !mdisp.equals("1024x768"))
 			) {
 				Intent it = new Intent();
-				Log.d(TAG, "go to set " + zdisp);
+				Timber.d("go to set " + zdisp);
 				it.setClassName("com.android.settings", "com.android.settings.tw.FactorySettings");
 				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 				if (zdisp.equals("1024x600") || zdisp.equals("800x480") || zdisp.equals("960x540") || zdisp.equals("1280x720") || zdisp.equals("1280x968") || zdisp.equals("1280x540"))
@@ -4787,7 +4787,7 @@ public class TWService extends Service {
 
 	private void check4Gmodule() {
 		if (new File("/dev/ttyUSB8").exists()) {
-			Log.d(TAG, "youfang exist");
+			Timber.d("youfang exist");
 			isYoufang4G = true;
 			//mTW.write(0x9f1a, 1, 0, "echo -e 'AT+ENPWRSAVE=1,1\r\n' > dev/ttyUSB4");
 		}
@@ -4813,7 +4813,7 @@ public class TWService extends Service {
 	}
 
     private void setNaviName(String packageName) {
-        Log.i("AHHHHHHMMMMMMMMAAAADDDDDD", "setNaviName:  " + packageName);
+        Timber.i("setNaviName:  " + packageName);
         naviPackName = packageName;
         if (naviPackName.equals("com.google.android.apps.maps"))
             naviName = "com.google.android.maps.MapsActivity";
@@ -4884,7 +4884,7 @@ public class TWService extends Service {
 						}
 					});
 				}
-				Log.i(TAG, "generateTextViews: " + counter + " " + identification);
+				Timber.i("generateTextViews: " + counter + " " + identification);
 			});
 	}
 	}
@@ -5091,13 +5091,13 @@ public class TWService extends Service {
 					try {
 						if (what == NET_MSG) {
 							generateTextViews("NET_MSG received");
-							Log.d(TAG, "what=0x9f1d" + "arg1=" + arg1 + "arg2=" + arg2);
+							Timber.d("what=0x9f1d" + "arg1=" + arg1 + "arg2=" + arg2);
 							if (bSleep) {
 								mTW.write(0x9f1a, 1, 0, "rwrite /sys/power/state on");
 								if (mSR != 0x02) {
-									Log.e(TAG, "BUGBUG");
+									Timber.e("BUGBUG");
 								}
-								Log.i(TAG, "-SLEEP3");
+								Timber.i("-SLEEP3");
 								if (arg1 > 0 && net_arg1 != arg1) {
 									net_arg1 = arg1;
 									mHandler.sendMessageDelayed(mHandler.obtainMessage(NET_MSG_DELAYED, arg1, 0), 1000);
@@ -5118,10 +5118,10 @@ public class TWService extends Service {
 							}
 							return true;
 						} else if (what == 0x8202 || what == 0x0202) {
-							Log.d("HAMEDHAMEDHAMED", "0x0202");
-							Log.d("HAMEDHAMEDHAMED", "what=" + Integer.toHexString(what) + "arg1=" + Integer.toHexString(arg1) + "arg2=" + Integer.toHexString(arg2));
-							Log.d("HAMEDHAMEDHAMED", "mSR=" + mSR);
-							Log.d("HAMEDHAMEDHAMED", "mSource=" + mSource);
+							Timber.d("0x0202");
+							Timber.d("what=" + Integer.toHexString(what) + "arg1=" + Integer.toHexString(arg1) + "arg2=" + Integer.toHexString(arg2));
+							Timber.d("mSR=" + mSR);
+							Timber.d("mSource=" + mSource);
 
 //							generateTextViews("test msr = "+mSR);
 							String topApp = getTopApplication(getApplicationContext());
@@ -5135,7 +5135,7 @@ public class TWService extends Service {
 								powerMode(false,false);
 							}
 
-							Log.d("HAMEDHAMEDHAMED", "getTopApplication() =" + getTopApplication(getApplicationContext()));
+							Timber.d("getTopApplication() =" + getTopApplication(getApplicationContext()));
 //							Log.i("HAMEDHAMEDHAMED", "Top app : getRuningPackageName : " + getRuningPackageName());
 
 							switch (arg1) {
@@ -5176,14 +5176,14 @@ public class TWService extends Service {
 										mTW.write(0x9f10, 0, (sleepMode & 0x03) == 0x03 ? 7000 : 3000);
 										sleep(mSource, false);
 //										killRecentTasks(true);//rayan_gap
-										Log.i("killRecentTasks","line : 5088");
+										Timber.i("line : 5088");
 
 										mTW.write(0x9f1a, 2);
 										SystemProperties.set("sys.tw.forcepip", "0");
 //										if (SystemProperties.getInt("persist.tw.kill", 0) == 0)//rayan_gap
 //											killPackages(true);
 									} else {
-										Log.e(TAG, "BUGBUG");
+										Timber.e("BUGBUG");
 									}
 									if (getSystemVersion().contains("QZS")) {
 										new Thread() {
@@ -5219,7 +5219,7 @@ public class TWService extends Service {
 									generateTextViews("0x8202 or 0x0202 arg1 0x04 received");
 									if (!bSleep && SystemProperties.getInt("sys.boot_completed", 0) == 1) {
 										if (mSR == 0) {
-											Log.i(TAG, "+SLEEP5");
+											Timber.i("+SLEEP5");
 											mSR = 0x02;
 											isMusicResume = false;
 											sleepPath = getSleepPath();
@@ -5245,16 +5245,16 @@ public class TWService extends Service {
 											sendBroadcast(new Intent(YZS_DO_SHUTDOWN));
 											sleep(sleepSource, false);
 											killRecentTasks(true,false);
-											Log.i("killRecentTasks","line : 5157");
+											Timber.i("line : 5157");
 
 											mTW.write(0x9f1a, 2);
 											if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
 												killPackages(false,false);
 										} else if (mSR == 0x01) {
-											Log.i(TAG, "+SLEEP4");
+											Timber.i("+SLEEP4");
 											mSR = 0x02;
 										} else {
-											Log.e(TAG, "BUGBUG");
+											Timber.e("BUGBUG");
 										}
 
 										killRecentTasks(true,false);//rayan_gap
@@ -5273,7 +5273,7 @@ public class TWService extends Service {
 												Thread.sleep(200);
 											} catch (Exception e) {
 											}
-											Log.i(TAG, "netRun=" + netRun);
+											Timber.i("netRun=" + netRun);
 										}
 										//if((sleepMode & 0x01) == 0x00 || netRun < 0) setAirplaneModeOn(true);
 										if ((sleepMode & 0x03) != 0x03 || netRun < 0) {
@@ -5281,11 +5281,11 @@ public class TWService extends Service {
 												Thread.sleep(200);
 											} catch (Exception e) {
 											}
-											Log.i(TAG, "netRun=" + netRun);
+											Timber.i("netRun=" + netRun);
 										}
 										if (SystemProperties.getInt("persist.tw.kill", 0) == 0)
 											killPackages(true,false);
-										Log.i(TAG, "+SLEEP");
+										Timber.i("+SLEEP");
 										mTW.write(0x0202, 0x04);
 										bSleep = true;
 										((PowerManager) getSystemService(POWER_SERVICE)).goToSleep(SystemClock.uptimeMillis());
@@ -5301,7 +5301,7 @@ public class TWService extends Service {
 									generateTextViews("0x8202 or 0x0202 arg1 0x05 received");
 									if (bSleep) {
 
-										Log.i("HAMEDHAMEDHAMED", "ACC on ACC on");
+										Timber.i("ACC on ACC on");
 
 
 										bSleep = false;
@@ -5312,16 +5312,16 @@ public class TWService extends Service {
 										if (mSR == 0x02) {
 											mSR = 0;
 										} else {
-											Log.e(TAG, "BUGBUG");
+											Timber.e("BUGBUG");
 										}
 										mHandler.removeMessages(SLEEP_TIMEOUT);
-										Log.i(TAG, "-SLEEP2");
+										Timber.i("-SLEEP2");
 										mTW.write(REQUEST_BT, 2, 1);
 										mHandler.postDelayed(new Runnable() {
 											@Override
 											public void run() {
 												if (mSR == 0) {
-													Log.i("bt", "check bt status");
+													Timber.i("check bt status");
 													sendBroadcast(new Intent(YZS_CHECK_BTSTATUS));
 												}
 											}
@@ -5352,7 +5352,7 @@ public class TWService extends Service {
 										mHandler.postDelayed(new Runnable() {
 											@Override
 											public void run() {
-												Log.i(TAG, "-SLEEP");
+												Timber.i("-SLEEP");
 												//setAirplaneModeOn(false);
 												resume(sleepSource, false);
 												if (mReverse == 0 && mPasswordPage == 0) {
@@ -5376,7 +5376,7 @@ public class TWService extends Service {
 													}
 												}
 												send360ACC(1);
-												Log.i(TAG, "resend wakeup state");
+												Timber.i("resend wakeup state");
 												mTW.write(0x0202, 0x05);
 												//if(naviPackName.equals(""))
 												//checkNaviAPK();
@@ -5437,7 +5437,7 @@ public class TWService extends Service {
 												setWifiScan(true);
 											}
 										}
-										Log.i(TAG, "-STANDBY");
+										Timber.i("-STANDBY");
 										mTW.write(0x0202, 0x09);
 										mTW.write(REQUEST_BT, 2, 1);
 										resume(sleepSource, false);
@@ -5456,7 +5456,7 @@ public class TWService extends Service {
 										break;
 									} else {
 										generateTextViews("0x8202 or 0x0202 mSR " + mSR + " received");
-										Log.e(TAG, "BUGBUG");
+										Timber.e("BUGBUG");
 										if (bPoweroff) {
 											bPoweroff = false;
 											resume(mSource, true);
@@ -5481,7 +5481,7 @@ public class TWService extends Service {
 										if (checkFreeCache() < 30000) {
 											if (SystemProperties.getInt("sys.drop_cache", 0) != 1) {
 												SystemProperties.set("sys.drop_cache", "1");
-												Log.d("kaicer", "sys.drop_cache");
+												Timber.d("sys.drop_cache");
 											}
 										}
 										if (checkFreemem() < 100000) {
@@ -5513,7 +5513,7 @@ public class TWService extends Service {
 												mHandler.sendEmptyMessageDelayed(CPUTOHOT_END, 100);
 												cpuHotEnable = false;
 											}
-											Log.d(TAG, "Nodisp CPU temp:" + tmp);
+											Timber.d("Nodisp CPU temp:" + tmp);
 										}
 									}
 							/*
@@ -5535,13 +5535,13 @@ public class TWService extends Service {
 									break;
 							}
 
-							Log.d("HAMEDHAMEDHAMED", "mSR=" + mSR);
-							Log.d("HAMEDHAMEDHAMED", "mSource=" + mSource);
+							Timber.d("mSR=" + mSR);
+							Timber.d("mSource=" + mSource);
 
 							return true;
 						}
 					} catch (Exception e) {
-						Log.e(TAG, Log.getStackTraceString(e) + "what=" + what + "arg1=" + arg1 + "arg2=" + arg2);
+						Timber.e(e, "what=" + what + "arg1=" + arg1 + "arg2=" + arg2);
 						return true;
 					}
 					return false;
@@ -5590,7 +5590,7 @@ public class TWService extends Service {
 			mHandler.postDelayed(new Runnable() {
 				@Override
 				public void run() {
-					Log.d(TAG, "BOOT_COMPLETED");
+					Timber.d("BOOT_COMPLETED");
 					if (SystemProperties.getInt("sys.boot_completed", 0) == 1) {
 						/*
 						if(SystemProperties.getInt("sys.tw.location", -1) < 0) {
@@ -5600,7 +5600,7 @@ public class TWService extends Service {
 						mHandler.postDelayed(new Runnable() {
 							@Override
 							public void run() {
-								Log.d(TAG, "BOOT_COMPLETED2");
+								Timber.d("BOOT_COMPLETED2");
 								openGps();
 								autoTime = Settings.Global.getInt(getContentResolver(), Settings.Global.AUTO_TIME, 1) != 0;
 								//if(autoTime) speedMode();
@@ -5646,7 +5646,7 @@ public class TWService extends Service {
 						Intent intent = new Intent("com.zjinnova.zlink");
 						intent.putExtra("command", "ACTION_ENTER");
 						sendBroadcast(intent);
-						Log.d(TAG, "Z-LINK ACTION_ENTER");
+						Timber.d("Z-LINK ACTION_ENTER");
 					} else {
 						mHandler.postDelayed(this, 3000);
 					}
@@ -5694,11 +5694,11 @@ public class TWService extends Service {
 					//new UIView().show();
 				}
 			} catch (Exception e) {
-				Log.d(TAG, "BUGBUG");
+				Timber.d("BUGBUG");
 				new UIView().show();
 			}
 		} else {
-			Log.e(TAG, "BUGBUG");
+			Timber.e("BUGBUG");
 		}
 		mVolumePanel = new VolumePanel(this, mTW);
 		mHandler.sendEmptyMessage(YOUTUBE);
@@ -5745,7 +5745,7 @@ public class TWService extends Service {
 		killRecentTasks(false,true);
 		killPackages(false,true);
 
-		Log.i("killRecentTasks","line : 5651");
+		Timber.i("line : 5651");
 
 
 
@@ -5761,7 +5761,7 @@ public class TWService extends Service {
 	}
 
 	private void resumeForgroundApp(String savedForgroundAppPackage, int source, boolean poweroff) {
-		Log.i("HAMEDHAMEDHAMED", "resumeForgroundApp : " + savedForgroundAppPackage);
+		Timber.i("resumeForgroundApp : " + savedForgroundAppPackage);
 
 //		usbBroadcastIsAllowed = false ;
 
@@ -5888,7 +5888,7 @@ public class TWService extends Service {
 						intent.setComponent(new ComponentName(mCarServicepackage[i], mCarService[i]));
 						startService(intent);
 					} catch (Exception e) {
-						Log.d(TAG, "TW-StartService:" + e);
+						Timber.d("TW-StartService:" + e);
 					}
 				}
 			}
@@ -6110,7 +6110,7 @@ public class TWService extends Service {
 
 	private void requestAudioFocus() {
 
-		Log.i("HAMEDHAMEDHAMED", "requestAudioFocus");
+		Timber.i("requestAudioFocus");
 		mAFChange = 0;
 		if (mAFChangeListener == null) {
 			mAFChangeListener = new OnAudioFocusChangeListener() {
@@ -6303,7 +6303,7 @@ public class TWService extends Service {
 			muteRadio(is);
 			muteSpdif(is);
 			muteNavi();
-			Log.d(TAG, "muteMusic=" + is);
+			Timber.d("muteMusic=" + is);
 		}
 	}
 
@@ -6416,10 +6416,10 @@ public class TWService extends Service {
 //				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
 //					continue;
 //				}
-				Log.d(TAG, "killRecentTasks=" + packageName);
+				Timber.d("killRecentTasks=" + packageName);
 				mActivityManager.getService().removeTask(recentInfo.persistentId);
 			} catch (Exception e) {
-				Log.d(TAG, "error:" + e);
+				Timber.d("error:" + e);
 			}
 		}
 	}
@@ -6489,23 +6489,23 @@ public class TWService extends Service {
 //					continue;
 //				}
 				if (packageName.equals(_packageName)) {
-					Log.d(TAG, "_recentTasks.add=" + packageName);
+					Timber.d("_recentTasks.add=" + packageName);
 					_recentTasks.add(recentInfo);
 				}
 			} catch (Exception e) {
-				Log.d(TAG, "error:" + e);
+				Timber.d("error:" + e);
 			}
 		}
 		if (_recentTasks.size() > 0) {
 			for (ActivityManager.RecentTaskInfo recentInfo : _recentTasks) {
 				try {
 					mActivityManager.getService().removeTask(recentInfo.persistentId);
-					Log.d(TAG, "removeTask=" + _packageName);
+					Timber.d("removeTask=" + _packageName);
 				} catch (Exception e) {
 				}
 			}
 		} else {
-			Log.d(TAG, "killRecentTasks=" + _packageName);
+			Timber.d("killRecentTasks=" + _packageName);
 			mActivityManager.forceStopPackage(_packageName);
 		}
 	}
@@ -6629,10 +6629,10 @@ public class TWService extends Service {
 //				if(keepForground && packageName.contains(getTopApplication(this))){//rayan
 //					continue;
 //				}
-				Log.d("hamedhamed", "killPackages3=" + packageName);
+				Timber.d("killPackages3=" + packageName);
 				mActivityManager.forceStopPackage(packageName);
 			} catch (Exception e) {
-				Log.d(TAG, "error:" + e);
+				Timber.d("error:" + e);
 			}
 		}
 	}
@@ -6652,10 +6652,10 @@ public class TWService extends Service {
 
 	private void preinstall() {
 		if (!new File(PREINSTALL).exists()) {
-			Log.d(TAG, PREINSTALL);
+			Timber.d(PREINSTALL);
 			mTW.write(0x9f1a, 3, 0, "touch " + PREINSTALL);
 			if (new File("/data/media/0/0").exists()) {
-				Log.d(TAG, "/data/media");
+				Timber.d("/data/media");
 				mTW.write(0x9f1a, 3, 0, "mv /data/media/0 /data/media/1");
 				mTW.write(0x9f1a, 3, 0, "mv /data/media/1/0 /data/media/");
 				mTW.write(0x9f1a, 3, 0, "rm -r /data/media/1");
@@ -6793,7 +6793,7 @@ public class TWService extends Service {
 
 	private void setAirplaneModeOn(boolean on) {
 		int airplanemode = Settings.Global.getInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0);
-		Log.d(TAG, "setAirplaneModeOn:" + on + " AIRPLANE_MODE_ON:" + airplanemode);
+		Timber.d("setAirplaneModeOn:" + on + " AIRPLANE_MODE_ON:" + airplanemode);
 		if (on) {
 			if (airplanemode == 0) {
 				Settings.Global.putInt(getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 1);
@@ -6861,7 +6861,7 @@ public class TWService extends Service {
 
 	private void showLog(String str) {
 		if (showLog) {
-			Log.d(TAG, str);
+			Timber.d(str);
 		}
 	}
 
@@ -6937,7 +6937,7 @@ public class TWService extends Service {
 					@Override
 					public void run() {
 						isMusicResume = false;
-						Log.d(TAG,"isMusicResume false");
+						Timber.d("isMusicResume false");
 					}
 				}, delaytime);*/
 			}
@@ -7067,7 +7067,7 @@ public class TWService extends Service {
 		if (on == 0)
 			isStart360 = false;
 		sendBroadcastAsUser(new Intent("com.percherry.roundadas.LOOK_AROUND_3D_POWER").putExtra("acc", on), UserHandle.ALL);
-		Log.d(TAG, "-send360ACC");
+		Timber.d("-send360ACC");
 	}
 
 	/*
@@ -7089,7 +7089,7 @@ public class TWService extends Service {
         if (pkgList != null) {
             for (int i = 0; i < pkgList.size(); i++) {
                 String package_name = pkgList.get(i).packageName;
-				Log.i("xiang","   package_name  "+package_name);
+				Timber.i("   package_name  "+package_name);
                 if (package_name.equals("com.percherry.roundadas")) {
 					isRoundadas = true;
                     return;
@@ -7117,7 +7117,7 @@ public class TWService extends Service {
 		isTWDvr = getAppState("com.softwinner.dvr");
 		isAt360 = getAppState("com.atelectronic.atavm3d");
 		isLd360 = getAppState("com.megaview.avm");
-		Log.d(TAG, "app360Installed isBaony:" + isBaony + " isZt360:" + isZt360 + " isTWDvr:" + isTWDvr + " isLd360:" + isLd360);
+		Timber.d("app360Installed isBaony:" + isBaony + " isZt360:" + isZt360 + " isTWDvr:" + isTWDvr + " isLd360:" + isLd360);
 	}
 
 	private void kill360() {
@@ -7145,7 +7145,7 @@ public class TWService extends Service {
 			mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/car_reverse/start360 1");
 		if (isRoundadas) {
 			m360TopActivity = getTA();
-			Log.d(TAG, "start360 roundadas");
+			Timber.d("start360 roundadas");
 			try {
 				Intent it = getPackageManager().getLaunchIntentForPackage("com.percherry.roundadas");
 				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -7154,7 +7154,7 @@ public class TWService extends Service {
 			}
 		} else if (isBaony) {
 			m360TopActivity = getTA();
-			Log.d(TAG, "start360 baony");
+			Timber.d("start360 baony");
 			try {
 				Intent it = getPackageManager().getLaunchIntentForPackage("com.baony.tw360");
 				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -7163,7 +7163,7 @@ public class TWService extends Service {
 			}
 		} else if (isZt360) {
 			m360TopActivity = getTA();
-			Log.d(TAG, "start360 zt360");
+			Timber.d("start360 zt360");
 			try {
 				Intent it = getPackageManager().getLaunchIntentForPackage("cn.cardoor.zt360");
 				it.putExtra("launch_type", "system");
@@ -7173,7 +7173,7 @@ public class TWService extends Service {
 			}
 		} else if (isTWDvr) {
 			m360TopActivity = getTA();
-			Log.d(TAG, "start360 twdvr");
+			Timber.d("start360 twdvr");
 			try {
 				Intent it = getPackageManager().getLaunchIntentForPackage("com.softwinner.dvr");
 				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -7182,7 +7182,7 @@ public class TWService extends Service {
 			}
 		} else if (isAt360) {
 			m360TopActivity = getTA();
-			Log.d(TAG, "start360 at360");
+			Timber.d("start360 at360");
 			try {
 				Intent it = getPackageManager().getLaunchIntentForPackage("com.atelectronic.atavm3d");
 				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -7191,7 +7191,7 @@ public class TWService extends Service {
 			}
 		} else if (isLd360) {
 			m360TopActivity = getTA();
-			Log.d(TAG, "start360 ld360");
+			Timber.d("start360 ld360");
 			try {
 				Intent it = getPackageManager().getLaunchIntentForPackage("com.megaview.avm");
 				it.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -7251,7 +7251,7 @@ public class TWService extends Service {
 					}
 				}
 			} catch (Exception e) {
-				Log.e(TAG, Log.getStackTraceString(e));
+				Timber.e(e);
 			} finally {
 				if (br != null) {
 					br.close();
@@ -7354,7 +7354,7 @@ public class TWService extends Service {
 			}
 			return false;
 		} catch (Exception e) {
-			Log.e(TAG, Log.getStackTraceString(e));
+			Timber.e(e);
 			return true;
 		}
 	}
@@ -7386,7 +7386,7 @@ public class TWService extends Service {
 							mTW.write(0x9f1a, 3, 0, "cp -rf /system/etc/theme/ /data/tw/theme/");
 							mTW.write(0x9f1a, 1, 0, "chmod -R 777 /data/tw/theme");
 						} catch (Exception e) {
-							Log.e(TAG, "copyThemeToDefaultDir:" + e.getLocalizedMessage());
+							Timber.e("copyThemeToDefaultDir:" + e.getLocalizedMessage());
 						}
 					}
 				}).start();
@@ -7401,7 +7401,7 @@ public class TWService extends Service {
 						try {
 							mTW.write(0x9f1a, 3, 0, "cp -rf system/etc/theme/ /sdcard/theme/");
 						} catch (Exception e) {
-							Log.e(TAG, "copyThemeToDefaultDir:" + e.getLocalizedMessage());
+							Timber.e("copyThemeToDefaultDir:" + e.getLocalizedMessage());
 						}
 					}
 				}).start();
@@ -7429,7 +7429,7 @@ public class TWService extends Service {
 				updateConfiguration.invoke(objIActivityManager, config);
 				// BackupManager.dataChanged("com.android.providers.settings");
 			} catch (Exception e) {
-				Log.d(TAG, "updateLanguage: " + e.getLocalizedMessage());
+				Timber.d("updateLanguage: " + e.getLocalizedMessage());
 			}
 		}
 	}
@@ -7527,7 +7527,7 @@ public class TWService extends Service {
 	 */
 	private void speechLongPress() {
 		String selectAppPackage = Settings.System.getString(getContentResolver(), "DEFAULT_PHONE_CONNECT_APP");
-		Log.e(TAG, "TWService->speechLongPress:" + selectAppPackage);
+		Timber.e("TWService->speechLongPress:" + selectAppPackage);
 		if (TextUtils.isEmpty(selectAppPackage)) {
 			try {
 				Intent it = new Intent();
@@ -7571,20 +7571,20 @@ public class TWService extends Service {
 		// ZhiJian Carplay: com.zjinnova.zlink/com.zjinnova.android.zlink.features.main.MainActivity
 
 		ComponentName carPlayCn = it.getComponent();
-		Log.d(TAG, "sendZlinkKeyCode: carPlayCn:" + carPlayCn + " keyCode:" + keyCode);
+		Timber.d("sendZlinkKeyCode: carPlayCn:" + carPlayCn + " keyCode:" + keyCode);
 		if (TextUtils.equals(carPlayCn.getClassName(), "com.suding.speedplay.ui.MainActivity")) {
 			ComponentName targetCn = new ComponentName("com.zjinnova.zlink", "com.texustek.speedplay.broadcast.VendorBroadcastReceiver");
 			intent.setComponent(targetCn);
 		}
 
-		Log.d(TAG, "sendZlinkKeyCode: targetCn:" + intent.getComponent());
+		Timber.d("sendZlinkKeyCode: targetCn:" + intent.getComponent());
 		intent.putExtra("command", "REQ_SPEC_FUNC_CMD");
 		intent.putExtra("specFuncCode", keyCode);
 		sendBroadcast(intent);
 	}
 
 	private Intent buildFactorySettingIntent(int cmd, String usbPath) {
-		Log.d(TAG, "buildFactorySettingIntent:" + "cmd:" + cmd + " usbPath:" + usbPath);
+		Timber.d("buildFactorySettingIntent:" + "cmd:" + cmd + " usbPath:" + usbPath);
 		Intent it = new Intent();
 		it.setClassName("com.dofun.carsetting", "com.dofun.carsetting.ui.MainActivity");
 		it.putExtra("carsetting.fragment", "factoryFragment");
@@ -7608,7 +7608,7 @@ public class TWService extends Service {
 				br = new BufferedReader(new FileReader(path));
 				deviceCid = br.readLine();
 			} catch (Exception e) {
-				Log.e(TAG, "getCidFromFilePath:1:" + e.getMessage());
+				Timber.e("getCidFromFilePath:1:" + e.getMessage());
 			} finally {
 				if (br != null) {
 					br.close();
@@ -7617,7 +7617,7 @@ public class TWService extends Service {
 			}
 		} catch (Exception e) {
 			deviceCid = "";
-			Log.e(TAG, "getCidFromFilePath:2:" + e.getMessage());
+			Timber.e("getCidFromFilePath:2:" + e.getMessage());
 		}
 		return deviceCid;
 	}
@@ -7642,7 +7642,7 @@ public class TWService extends Service {
 
 	private void showIcon() {
 		Intent mIntent = new Intent();
-		Log.i("xiang", "getTvdType() " + getTvdType());
+		Timber.i("getTvdType() " + getTvdType());
 		switch (getTvdType()) {
 			case 0:
 				changeAppState("com.softwinner.dvr", false);
@@ -7772,7 +7772,7 @@ public class TWService extends Service {
 			}
 		}
 
-		Log.d(TAG, "checkAndUpdateThemeApk:needUpdate:" + needUpdate);
+		Timber.d("checkAndUpdateThemeApk:needUpdate:" + needUpdate);
 		if (needUpdate) {
 			mTW.write(0x9f1a, 1, 0, "mount -o remount,rw /");
 			if (TextUtils.equals(forcePipTag, "1")) {
@@ -7796,7 +7796,7 @@ public class TWService extends Service {
 
 		super.onConfigurationChanged(newConfig);
 
-		Log.d(TAG, "onConfigurationChanged:" + "newConfig:" + newConfig);
+		Timber.d("onConfigurationChanged:" + "newConfig:" + newConfig);
 		if (TextUtils.equals(SystemProperties.get("persist.tw.forcepip", "0"), "1") && mTW != null) {
 			final String isPip = SystemProperties.get("sys.df.desktop");
 //			ComponentName cnPip = Configuration.getPipComponentName();
@@ -7822,7 +7822,7 @@ public class TWService extends Service {
 		for (ActivityManager.RunningAppProcessInfo amProcess : mRunningProcess) {
 			if (amProcess.processName.equals(packname)) {
 				pid = amProcess.pid;
-				Log.d(TAG, "packname:" + packname + " pid:" + pid);
+				Timber.d("packname:" + packname + " pid:" + pid);
 				break;
 			}
 		}
@@ -7944,7 +7944,7 @@ public class TWService extends Service {
 	public void sendBrakeBroadcast(boolean brakeSt) {// 0 : brake engaged - 1 : brake not engaged
 		int brakeState = (brakeSt) ? 1:0;
 		final Intent intent = new Intent();
-		Log.i("tw_brake", "sendBrakeBroadcast " + brakeState);
+		Timber.i("sendBrakeBroadcast " + brakeState);
 		intent.setAction("com.hooshafzar.BrakeState");
 		intent.putExtra("brakestate", brakeState);
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
@@ -8019,7 +8019,7 @@ public class TWService extends Service {
 			intent.putExtra("nextPrevState", "prev");
 		}
 
-		Log.i("TWService","sendMusicNextPrevBroadcast");
+		Timber.i("sendMusicNextPrevBroadcast");
 		sendBroadcast(intent);
 	}
 
@@ -8044,7 +8044,7 @@ public class TWService extends Service {
 
 
 	private void sendStatusBarBroadcast(int showLocation) {
-		Log.i("sendStatusBarBroadcast","showLocation : "+showLocation);
+		Timber.i("showLocation : "+showLocation);
 		final Intent intent = new Intent();
 		intent.setAction("com.statusBar.UPDATE_LOCATION");
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
@@ -8072,7 +8072,7 @@ public class TWService extends Service {
 							mTW.write(0x9f1a, 3, 0, "cp /SystemUI/SystemUI.apk /system/priv-app/SystemUI/SystemUI.apk");
 							mTW.write(0x9f1a, 1, 0, "chmod 755 /system/priv-app/SystemUI");
 						} catch (Exception e) {
-							Log.e(TAG, "copyThemeToDefaultDir:" + e.getLocalizedMessage());
+							Timber.e("copyThemeToDefaultDir:" + e.getLocalizedMessage());
 						}
 					}
 				}).start();
@@ -8093,7 +8093,7 @@ public class TWService extends Service {
 
 					Intent intent0 = new Intent();
 
-					Log.i("HAMEDHAMEDHAMED", "======= mReverse :" + mReverse + " mPasswordPage :" + mPasswordPage + " usbBroadcastIsAllowed :" + usbBroadcastIsAllowed + " getSavedForgroundAppPackage() :" + getSavedForgroundAppPackage());
+					Timber.i("======= mReverse :" + mReverse + " mPasswordPage :" + mPasswordPage + " usbBroadcastIsAllowed :" + usbBroadcastIsAllowed + " getSavedForgroundAppPackage() :" + getSavedForgroundAppPackage());
 //					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || (getSavedForgroundAppPackage().equals("com.hooshafzar.launcher2") || getSavedForgroundAppPackage().equals("com.lasuak.kvplayer"))))) {
 //					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || ( getSavedForgroundAppPackage().equals("com.lasuak.kvplayer"))))) {
 					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || ( getSavedForgroundAppPackage().equals("com.hooshafzar.musicplayer"))))) {
@@ -8537,7 +8537,7 @@ public class TWService extends Service {
 		@Override
 		public void handleMessage(Message msg) {
 
-			Log.i("CHECKALLMESSAGES", "msg.what = " + msg.what + " - " + "msg.arg1 = " + msg.arg1 + " - " + "msg.arg2 = " + msg.arg2);
+			Timber.i("msg.what = " + msg.what + " - " + "msg.arg1 = " + msg.arg1 + " - " + "msg.arg2 = " + msg.arg2);
 
 			Intent intent = (Intent) msg.obj;
 			if (intent.getAction().equals(Intent.ACTION_MEDIA_UNMOUNTED)) {
@@ -8556,7 +8556,7 @@ public class TWService extends Service {
 						path += "/iNand";
 						new File(path).mkdir();
 					} else if (path.startsWith("/storage/usb") || path.startsWith("/storage/extsd")) {
-						Log.e(TAG, "ACTION_MEDIA_MOUNTED:" + path);
+						Timber.e("ACTION_MEDIA_MOUNTED:" + path);
 						//carplay update
 						File sdCarplaySvcFile = new File(path + "/CPbox/sdCarplaySvc");
 						if (sdCarplaySvcFile.exists()) {
@@ -8570,7 +8570,7 @@ public class TWService extends Service {
 								Intent it = buildFactorySettingIntent(AUTO_REBOOT_DELAY, path);
 								startActivity(it);
 							} catch (Exception e) {
-								Log.e(TAG, "ACTION_MEDIA_MOUNTED:" + e.getMessage());
+								Timber.e("ACTION_MEDIA_MOUNTED:" + e.getMessage());
 							}
 						} else {
 							try {
@@ -8578,14 +8578,14 @@ public class TWService extends Service {
 								File disableAutoImportFile = new File(path + DISABLE_AUTO_IMPORT_FILE_NAME);
 								File autoRebootByUpdateBoot = new File(path + AUTO_REBOOT_BY_UPDATE_BOOT);
 
-								Log.d(TAG, "path:disableAutoUpdateFile:" + disableAutoUpdateFile.getAbsolutePath() + " exists:" + disableAutoUpdateFile.exists());
-								Log.d(TAG, "path:disableAutoImportFile:" + disableAutoImportFile.getAbsolutePath() + " exists:" + disableAutoImportFile.exists());
-								Log.d(TAG, "path:autoRebootByUpdateBoot:" + autoRebootByUpdateBoot.getAbsolutePath() + " exists:" + autoRebootByUpdateBoot.exists());
+								Timber.d("path:disableAutoUpdateFile:" + disableAutoUpdateFile.getAbsolutePath() + " exists:" + disableAutoUpdateFile.exists());
+								Timber.d("path:disableAutoImportFile:" + disableAutoImportFile.getAbsolutePath() + " exists:" + disableAutoImportFile.exists());
+								Timber.d("path:autoRebootByUpdateBoot:" + autoRebootByUpdateBoot.getAbsolutePath() + " exists:" + autoRebootByUpdateBoot.exists());
 
 								String deviceCid = getDeviceCid();
 								String saveCid = getCidFromFilePath(path + "/deviceid");
 
-								Log.d(TAG, "ACTION_MEDIA_MOUNTED:" + "deviceCid:" + deviceCid + " saveCid:" + saveCid);
+								Timber.d("ACTION_MEDIA_MOUNTED:" + "deviceCid:" + deviceCid + " saveCid:" + saveCid);
 
 								if (new File(path + "/deviceid").exists() && !TextUtils.equals(deviceCid, saveCid)) {
 									mTW.write(0x9f1a, 3, 0, "rm " + disableAutoUpdateFile.getAbsolutePath());
@@ -8609,7 +8609,7 @@ public class TWService extends Service {
 											Intent it = buildFactorySettingIntent(AUTO_REBOOT_DELAY, path);
 											startActivity(it);
 										} catch (Exception e) {
-											Log.e(TAG, "ACTION_MEDIA_MOUNTED:" + e.getMessage());
+											Timber.e("ACTION_MEDIA_MOUNTED:" + e.getMessage());
 										}
 									} else {
 										File cfg = new File(path + "/t5q.cfg");
@@ -8630,7 +8630,7 @@ public class TWService extends Service {
 									//1.先判断有没有自动复制的文件夹(xxx-e1a1)，有就打开CarSetting,CarSetting会在自动复制完成后看有没有xxx-e1a1-0文件,有就执行自动升级
 									//2.如果没有自动复制的文件夹(xxx-e1a1),就执行自动导入
 									File cp = new File(path + "/t5q-e1a1");
-									Log.d(TAG, "path:cpDirPath:" + cp.getAbsolutePath() + " exists:" + cp.exists());
+									Timber.d("path:cpDirPath:" + cp.getAbsolutePath() + " exists:" + cp.exists());
 									if (cp.exists() && cp.isDirectory() && cp.canRead()) {//自动升级(ts10-e1a1文件夹用于自动复制,如果ts10-e1a1-0存在，会在自动复制完成后执行自动升级)
 										copyFiles = true;
 										try {
@@ -8642,7 +8642,7 @@ public class TWService extends Service {
 										}
 									} else {//自动导入
 										File cfg = new File(path + "/t5q.cfg");
-										Log.d(TAG, "path:cfg file path:" + cfg.getAbsolutePath() + " exists:" + cfg.exists());
+										Timber.d("path:cfg file path:" + cfg.getAbsolutePath() + " exists:" + cfg.exists());
 
 										if (cfg.exists() && cfg.isFile() && cfg.canRead()) {
 											copyFiles = true;
@@ -8975,10 +8975,10 @@ public class TWService extends Service {
 				new ComponentName("com.hooshafzar.videoplayer", "com.hooshafzar.videoplayer.receivers.MediaStateReceiver"));//video player
 
 		if(play){
-			Log.i("","playPauseState : play");
+			Timber.i("playPauseState : play");
 			intent.putExtra("playPauseState", "play");
 		}else{
-			Log.i("","playPauseState : pause");
+			Timber.i("playPauseState : pause");
 			intent.putExtra("playPauseState", "pause");
 		}
 
@@ -8991,13 +8991,13 @@ public class TWService extends Service {
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
 
 		intent.setComponent(
-				new ComponentName("com.hooshafzar.musicplayer", "com.hooshafzar.musicplayer.receivers.MediaStateReceiver"));//video player
+				new ComponentName("com.hooshafzar.musicplayer", "com.hooshafzar.musicplayer.receivers.MediaStateReceiver"));//music player
 
 		if(play){
-			Log.i("","playPauseState : play");
+			Timber.i("playPauseState : play");
 			intent.putExtra("playPauseState", "play");
 		}else{
-			Log.i("","playPauseState : pause");
+			Timber.i("playPauseState : pause");
 			intent.putExtra("playPauseState", "pause");
 		}
 

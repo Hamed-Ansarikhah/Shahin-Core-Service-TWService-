@@ -10,8 +10,8 @@ android {
         applicationId = "com.tw.service"
         minSdk = 29
 //        targetSdk = 34
-        versionCode = 13
-        versionName = "1.4.5"
+        versionCode = 14
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -29,6 +29,8 @@ android {
     }
     buildFeatures {
         aidl = true
+        buildConfig = true
+
     }
 
 
@@ -66,4 +68,6 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 //GSON dependecny
     implementation ("com.google.code.gson:gson:2.10.1")
+    //Timber for logging
+    implementation ("com.jakewharton.timber:timber:5.0.1")
 }

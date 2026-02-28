@@ -23,7 +23,7 @@ import android.os.Message;
 import android.os.SystemProperties;
 import android.provider.Settings;
 import android.tw.john.TWUtil;
-import android.util.Log;
+import timber.log.Timber;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -114,7 +114,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		public void onReceive(Context context, Intent intent) {
 			// Check if the received broadcast has the action we are interested in.
 			if ("com.tw.service.ACTION_RPA_UPDATE".equals(intent.getAction())) {
-				Log.d("ReverseActivity", "RPA update received. Updating sensor images.");
+				Timber.d("RPA update received. Updating sensor images.");
 
 				int rpaIsEnable = 1 ;
                 try {
@@ -418,13 +418,13 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 					mSignalConfirm = 0;
 					mSignal = -1;
 					mCount = 0;	
-					Log.d(TAG,"OPEN");
+					Timber.d("OPEN");
 					if(mMcuReverse == 0 && ++mWaitMcuReverseCount < 5){
-						Log.d(TAG,"OPEN1");
+						Timber.d("OPEN1");
 						removeMessages(OPEN);
 						sendEmptyMessageDelayed(OPEN, 50);
 					}else{
-						Log.d(TAG,"OPEN2");
+						Timber.d("OPEN2");
 						openCamera();	
 						removeMessages(SIGNAL);
 						removeMessages(OPEN);
@@ -954,7 +954,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 					break;
 				}
 			} catch (Exception e) {
-				Log.e(TAG, Log.getStackTraceString(e));
+				Timber.e(e);
 			}
 		}		
 	};
@@ -1309,7 +1309,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 	private int getLeftImageResource(int distance) {
 		// Determine which segment should be active based on distance
 		int activeSegment = getLeftActiveSegment(distance);
-		Log.i("Segment","left :"+activeSegment);
+		Timber.i("left :"+activeSegment);
 
 		switch (activeSegment) {
 			case 0:
@@ -1336,7 +1336,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 	private int getRightImageResource(int distance) {
 		// Determine which segment should be active based on distance
 		int activeSegment = getRightActiveSegment(distance);
-		Log.i("Segment","right :"+activeSegment);
+		Timber.i("right :"+activeSegment);
 
 		switch (activeSegment) {
 			case 0:
@@ -1536,19 +1536,19 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		if(twService!=null ){
 
 			float reverseVolumeRatio = ((float) TWApp.reverseVolume / 100f);
-			Log.d("DEBUG_LOG", "reverseVolumeRatio = " + reverseVolumeRatio);
+			Timber.d("reverseVolumeRatio = " + reverseVolumeRatio);
 
 			twService.get().hideVolume = true;
-			Log.d("DEBUG_LOG", "hideVolume set to: " + twService.get().hideVolume);
+			Timber.d("hideVolume set to: " + twService.get().hideVolume);
 
 			lastVolumeLevel = twService.get().mVolumePanel.getmLevel();
-			Log.d("DEBUG_LOG", "lastVolumeLevel = " + lastVolumeLevel);
+			Timber.d("lastVolumeLevel = " + lastVolumeLevel);
 
 			int reverseVolume = (int) ((float) lastVolumeLevel * reverseVolumeRatio);
-			Log.d("DEBUG_LOG", "reverseVolume = " + reverseVolume);
+			Timber.d("reverseVolume = " + reverseVolume);
 
 			mTW.write(0x0203, 0x01, reverseVolume);
-			Log.d("DEBUG_LOG", "mTW.write called with addr=0x0203, cmd=0x01, value=" + reverseVolume);
+			Timber.d("mTW.write called with addr=0x0203, cmd=0x01, value=" + reverseVolume);
 
 
 //			new Handler().postDelayed(()->{
@@ -1659,7 +1659,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 							reverse_ahd.setText(rb_name.get(i));
 							cis_string = rb_name.get(i);
 							((RadioButton)mView.findViewById(rb_id.get(i))).setChecked(true);
-			                Log.i("md", "mCsi_type:  "+mCsi_type);
+			                Timber.i("mCsi_type:  "+mCsi_type);
 			                mTW.write(0x9f1a, 1, 0, "rwrite /sys/class/tw/av/resolution "+mCsi_type);
 							TWTW.mCsiuse = mCsi_type;
 						}else{
@@ -2012,7 +2012,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 							mHandler.removeMessages(CAR_BRIGHTNESS);
 							mHandler.sendEmptyMessageDelayed(CAR_BRIGHTNESS, 200);
 							mCarCameraBringtness = progress;
-							Log.i(TAG, "onProgressChanged:" + progress);
+							Timber.i("onProgressChanged:" + progress);
 							//mTW.write(0xc6, 0x47,progress+30);
 							break;
 						case R.id.car_camera_contrast_level:
@@ -2053,7 +2053,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 							mCarCameraBringtness = progress;						
 							mTW.ssWrite(0xc6, 0x47,mCarCameraBringtness+30);
 						}
-						Log.i(TAG, "onProgressChanged:" + progress);
+						Timber.i("onProgressChanged:" + progress);
 						break;
 					}
 					case R.id.car_camera_brightness_up: {
@@ -2339,7 +2339,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 		IntentFilter filter = new IntentFilter("com.tw.service.ACTION_RPA_UPDATE");
 		registerReceiver(rpaUpdateReceiver, filter);
-		Log.d("ReverseActivity", "RPA update receiver registered.");
+		Timber.d("RPA update receiver registered.");
     }
 
     @Override
@@ -2360,7 +2360,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 		mTW.write(REQUEST_REVERSE, 0);
 
 		unregisterReceiver(rpaUpdateReceiver);
-		Log.d("ReverseActivity", "RPA update receiver unregistered.");
+		Timber.d("RPA update receiver unregistered.");
 
     }
 
@@ -2431,7 +2431,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 					}
 				}	
 			} catch (Exception e) {
-				Log.e(TAG, Log.getStackTraceString(e));
+				Timber.e(e);
 			}				
 			break;
 		}

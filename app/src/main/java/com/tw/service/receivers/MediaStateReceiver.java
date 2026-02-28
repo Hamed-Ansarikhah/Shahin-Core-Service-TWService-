@@ -3,7 +3,7 @@ package com.tw.service.receivers;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.util.Log;
+import timber.log.Timber;
 
 import com.tw.service.TWService;
 
@@ -19,8 +19,8 @@ public class MediaStateReceiver extends BroadcastReceiver {
             String mediaType = intent.getExtras().getString("mediaType", "");
 
 
-            Log.i("MediaStateReceiver", "onReceive extra isPlaying : " + isPlaying);
-            Log.i("MediaStateReceiver", "onReceive extra mediaType : " + mediaType);
+            Timber.i("onReceive extra isPlaying : " + isPlaying);
+            Timber.i("onReceive extra mediaType : " + mediaType);
 
             try {
                 WeakReference<TWService> twService = TWService.instance;

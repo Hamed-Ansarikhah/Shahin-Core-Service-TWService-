@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.util.Log;
+import timber.log.Timber;
 
 import com.tw.service.TWApp;
 
@@ -21,7 +21,7 @@ public class UartReceiver extends BroadcastReceiver {
 
             sp = context.getSharedPreferences(context.getPackageName(), Context.MODE_PRIVATE);
 
-            Log.i("UartReceiver", "onReceive extra statusType : " + statusType);
+            Timber.i("onReceive extra statusType : " + statusType);
             switch (statusType){
                 case "CarModel":
 
@@ -40,7 +40,7 @@ public class UartReceiver extends BroadcastReceiver {
 
 
 
-                    Log.i("UartReceiver", "onReceive extra carModel : " + carModel);
+                    Timber.i("onReceive extra carModel : " + carModel);
                     break;
                 case "CarManufacturer":
 
@@ -57,7 +57,7 @@ public class UartReceiver extends BroadcastReceiver {
                     } catch (NumberFormatException e) {
                     }
 
-                    Log.i("UartReceiver", "onReceive extra carManufacturer : " + carManufacturer);
+                    Timber.i("onReceive extra carManufacturer : " + carManufacturer);
 
                     break;
                 case "RPA":
@@ -73,14 +73,14 @@ public class UartReceiver extends BroadcastReceiver {
                     editor.putString("RPA_ENABLE", rpaIsEnable);
                     editor.apply();
 
-                    Log.i("UartReceiver", "rpa : " + rpaIsEnable);
+                    Timber.i("rpa : " + rpaIsEnable);
 
                     // --- The new broadcast code from above goes here ---
                     final String ACTION_RPA_UPDATE = "com.tw.service.ACTION_RPA_UPDATE";
                     Intent rpaUpdateIntent = new Intent(ACTION_RPA_UPDATE);
                     rpaUpdateIntent.putExtra("RPA_VALUE", rpaIsEnable);
                     context.sendBroadcast(rpaUpdateIntent);
-                    Log.d("UartReceiver", "RPA update broadcast sent.");
+                    Timber.d("RPA update broadcast sent.");
                     // --- End of new code ---
 
 

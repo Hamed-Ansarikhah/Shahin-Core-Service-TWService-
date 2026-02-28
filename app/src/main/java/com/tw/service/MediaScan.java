@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 import android.os.FileUtils;
-import android.util.Log;
 
 public class MediaScan {
 	private final ArrayList<String> video = new ArrayList<String>();

@@ -3,7 +3,7 @@ package com.tw.service.receivers;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.util.Log;
+import timber.log.Timber;
 
 import com.tw.service.TWApp;
 
@@ -12,7 +12,7 @@ public class TireStatusReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
 
-        Log.i("twservice TireStatusReceiver", "onReceive");
+        Timber.i("onReceive");
 
         if (intent != null && intent.getExtras() != null) {
             android.os.Bundle extras = intent.getExtras();
@@ -22,7 +22,7 @@ public class TireStatusReceiver extends BroadcastReceiver {
             TWApp.tpmsErrStateRR = extras.getBoolean("rr", false);
         }
 
-        Log.i("twservice TireStatusReceiver", "tpmsErrState fl-fr-rl-rr : " + TWApp.tpmsErrStateFL + "-" + TWApp.tpmsErrStateFR + "-" + TWApp.tpmsErrStateRL + "-" + TWApp.tpmsErrStateRR);
+        Timber.i("tpmsErrState fl-fr-rl-rr : " + TWApp.tpmsErrStateFL + "-" + TWApp.tpmsErrStateFR + "-" + TWApp.tpmsErrStateRL + "-" + TWApp.tpmsErrStateRR);
 
 
     }

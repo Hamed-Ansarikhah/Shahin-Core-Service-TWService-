@@ -4,7 +4,10 @@ import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.util.Log;
+import com.tw.service.BuildConfig;
+import com.tw.service.utils.ReleaseTree;
+
+import timber.log.Timber;
 
 public class TWApp extends Application {
 
@@ -46,6 +49,11 @@ public class TWApp extends Application {
 	public void onCreate() {
 
 		super.onCreate();
+        if (BuildConfig.DEBUG) {
+            Timber.plant(new Timber.DebugTree());
+        } else {
+            Timber.plant(new ReleaseTree());
+        }
 		SharedPreferences prefs = getSharedPreferences(getPackageName(), Context.MODE_PRIVATE);
 
 		startService(new Intent(this, TWService.class));

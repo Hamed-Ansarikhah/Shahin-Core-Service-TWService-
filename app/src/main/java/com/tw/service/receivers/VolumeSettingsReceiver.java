@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.util.Log;
+import timber.log.Timber;
 
 import com.tw.service.TWApp;
 import com.tw.service.TWService;
@@ -22,7 +22,7 @@ public class VolumeSettingsReceiver extends BroadcastReceiver {
         int reverseVolume = intent.getExtras().getInt("REVERSEVOLUME",-1);
             boolean hide = intent.getExtras().getBoolean("HIDE",false);
 
-            Log.i("VolumeSettingsReceiver","reverseVolume "+reverseVolume+" - hide : "+hide);
+            Timber.i("reverseVolume "+reverseVolume+" - hide : "+hide);
 
             if(reverseVolume>-1) {
                 TWApp.reverseVolume = reverseVolume ;

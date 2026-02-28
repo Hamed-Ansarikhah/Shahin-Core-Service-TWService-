@@ -4,7 +4,7 @@ import android.app.Service;
 import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.os.IBinder;
-import android.util.Log;
+import timber.log.Timber;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -43,7 +43,7 @@ public class LogoOverlayService extends Service {
 
         // startCountdown();
 
-        Log.i("hamedhamedhamed", "logo overlay onCreate");
+        Timber.i("logo overlay onCreate");
     }
 
     @Override
@@ -55,7 +55,7 @@ public class LogoOverlayService extends Service {
             windowManager.removeView(overlayView);
         }
 
-        Log.i("hamedhamedhamed", "logo overlay onDestroy");
+        Timber.i("logo overlay onDestroy");
 
     }
 

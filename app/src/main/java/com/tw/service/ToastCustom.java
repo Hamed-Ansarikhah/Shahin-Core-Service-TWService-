@@ -5,7 +5,7 @@ import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.os.Handler;
 import android.os.Message;
-import android.util.Log;
+import timber.log.Timber;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
@@ -125,7 +125,7 @@ public class ToastCustom {
 		if (mHandler == null) {
 			mHandler = new MyHandler();
 			mWindowManager.addView(mView, params);
-			Log.d("ToastCustom", "show:"+time);
+			Timber.d("show:"+time);
 			mHandler.sendEmptyMessageDelayed(MESSAGE_WHAT, (long) (time));
 		}
 	}
@@ -142,7 +142,7 @@ public class ToastCustom {
 		public void handleMessage(Message msg) {
 			switch (msg.what) {
 			case MESSAGE_WHAT:
-				Log.d("ToastCustom", "dismiss:");
+				Timber.d("dismiss:");
 				cancel();
 				break;
 			}

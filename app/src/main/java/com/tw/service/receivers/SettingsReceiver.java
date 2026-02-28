@@ -11,7 +11,7 @@ import android.os.Handler;
 import android.content.res.Configuration;
 import android.os.LocaleList;
 import android.os.PowerManager;
-import android.util.Log;
+import timber.log.Timber;
 import com.tw.service.TWApp;
 import java.lang.reflect.Method;
 import java.util.Locale;
@@ -29,7 +29,7 @@ public class SettingsReceiver extends BroadcastReceiver {
 
             sp = context.getSharedPreferences(context.getPackageName(), Context.MODE_PRIVATE);
 
-            Log.i("SettingsReceiver", "onReceive extra beep isActive : " + isActive);
+            Timber.i("onReceive extra beep isActive : " + isActive);
 
             if(isActive!=TWApp.keyBeepIsActive){
                 TWApp.keyBeepIsActive = isActive;
@@ -40,7 +40,7 @@ public class SettingsReceiver extends BroadcastReceiver {
             }
 
             if(Objects.equals(intent.getAction(), RESET_FACTORY_ACTION)){
-                Log.d("SettingsReceiverTW", "onReceive: action reset factory");
+                Timber.d("onReceive: action reset factory");
                 // clear all shared preferences
                 SharedPreferences.Editor editor = sp.edit();
                 editor.clear();
@@ -90,12 +90,12 @@ public class SettingsReceiver extends BroadcastReceiver {
                                 PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
                                 powerManager.reboot(null);
                             } catch (Exception e) {
-                                Log.e("SettingsReceiver", "Reboot failed: " + e.getMessage());
+                                Timber.e("Reboot failed: " + e.getMessage());
                             }
                         }
                     }, 3000);
                 } catch (Exception e) {
-                    Log.e("SettingsReceiver", "Delayed reboot setup failed: " + e.getMessage());
+                    Timber.e("Delayed reboot setup failed: " + e.getMessage());
                 }
             }
 

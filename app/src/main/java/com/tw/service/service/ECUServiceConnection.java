@@ -8,7 +8,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.RemoteException;
-import android.util.Log;
+import timber.log.Timber;
 
 import com.hooshafzar.uart.IECUServiceCallbackInterface;
 import com.hooshafzar.uart.IECUServiceInterface;
@@ -25,7 +25,7 @@ public class ECUServiceConnection {
     private ServiceConnection serviceConnection = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
-            Log.i("TAG", "onServiceConnected: ");
+            Timber.i("onServiceConnected: ");
             isServiceConnected = true;
             ecuService = IECUServiceInterface.Stub.asInterface(service);
             try {
@@ -39,7 +39,7 @@ public class ECUServiceConnection {
 
         @Override
         public void onServiceDisconnected(ComponentName name) {
-            Log.i("TAG", "onServiceDisconnected: ");
+            Timber.i("onServiceDisconnected: ");
             isServiceConnected = false;
             if (isServiceBound) {
                 // Reconnect for 60 seconds
@@ -50,7 +50,7 @@ public class ECUServiceConnection {
                 Runnable reconnectRunnable = new Runnable() {
                     @Override
                     public void run() {
-                        Log.i("TAG", "Reconnecting to service: " + reconnectAttempts[0]);
+                        Timber.i("Reconnecting to service: " + reconnectAttempts[0]);
                         if (!isServiceConnected && reconnectAttempts[0] < maxReconnectAttempts) {
                             bindToService(context);
                             reconnectAttempts[0]++;
@@ -87,7 +87,7 @@ public class ECUServiceConnection {
     }
 
     public void unbindFromService(Context context) {
-        Log.i("TAG", "unbindFromService: ");
+        Timber.i("unbindFromService: ");
         if (ecuService != null && callback != null) {
             try {
                 ecuService.unregisterCallback(callback);

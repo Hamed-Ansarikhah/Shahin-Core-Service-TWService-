@@ -23,7 +23,7 @@ import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Message;
-import android.util.Log;
+import timber.log.Timber;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -187,7 +187,7 @@ public class VolumePanel extends Handler {
             mSmallStreamIcon.setVisibility(View.VISIBLE);
             mSmallStreamIcon.setImageResource(mMute ? R.drawable.ic_mute2 : R.drawable.ic_speaker2);
 
-            Log.d(TAG, "postVolumeChanged: " + level + " max: " + max);
+            Timber.d("postVolumeChanged: " + level + " max: " + max);
 
             setDefaultTypeface();
         try {
@@ -206,7 +206,7 @@ public class VolumePanel extends Handler {
         removeMessages(MSG_FREE_RESOURCES);
         sendMessageDelayed(obtainMessage(MSG_FREE_RESOURCES), FREE_DELAY);
 
-        Log.d(TAG, "onVolumeChanged: " + level + " max: " + max);
+        Timber.d("onVolumeChanged: " + level + " max: " + max);
     }
 
     public boolean isViewShow = false;
@@ -234,7 +234,7 @@ public class VolumePanel extends Handler {
         mToast.setGravity(Gravity.TOP, 0, 0);
         mToast.show();*/
 
-        Log.d(TAG, "onShowVolumeChanged: " + level + " max: " + max);
+        Timber.d("onShowVolumeChanged: " + level + " max: " + max);
     }
     
     private void updateREMOVE_VIEW(){
@@ -329,10 +329,10 @@ public class VolumePanel extends Handler {
                 mWindowManager.removeView(mView);
                 // Update the state flag
                 isViewShow = false;
-                Log.d(TAG, "VolumePanel hidden programmatically.");
+                Timber.d("VolumePanel hidden programmatically.");
             } catch (Exception e) {
                 // Log the error in case the view was already removed by another process
-                Log.e(TAG, "Error while trying to hide VolumePanel", e);
+                Timber.e(e, "Error while trying to hide VolumePanel");
             }
         }
     }
