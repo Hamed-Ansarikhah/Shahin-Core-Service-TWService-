@@ -1534,6 +1534,7 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 	private void setReverseVolume() {
 		WeakReference<TWService> twService = TWService.instance ;
 		if(twService!=null ){
+            if(twService.get().mCall != 1){
 
 			float reverseVolumeRatio = ((float) TWApp.reverseVolume / 100f);
 			Timber.d("reverseVolumeRatio = " + reverseVolumeRatio);
@@ -1547,8 +1548,11 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 			int reverseVolume = (int) ((float) lastVolumeLevel * reverseVolumeRatio);
 			Timber.d("reverseVolume = " + reverseVolume);
 
-			mTW.write(0x0203, 0x01, reverseVolume);
-			Timber.d("mTW.write called with addr=0x0203, cmd=0x01, value=" + reverseVolume);
+                mTW.write(0x0203, 0x01, reverseVolume);
+
+                Timber.d("mTW.write called with addr=0x0203, cmd=0x01, value=" + reverseVolume);
+
+            }
 
 
 //			new Handler().postDelayed(()->{
@@ -2221,14 +2225,17 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 //			twService.get().hideVolume = true ;
 
-			mTW.write(0x0203, 0x01, lastVolumeLevel);
+            if(twService.get().mCall != 1) {
+                mTW.write(0x0203, 0x01, lastVolumeLevel);
 
-			new Handler().postDelayed(()->{
-				twService.get().hideVolume = false ;
-			},500);
 
-			//===================send volume broadcast==============
-			sendVolumeLevelBroadcast(lastVolumeLevel);
+                new Handler().postDelayed(() -> {
+                    twService.get().hideVolume = false;
+                }, 500);
+
+                //===================send volume broadcast==============
+                sendVolumeLevelBroadcast(lastVolumeLevel);
+            }
 		}
 	}
 
