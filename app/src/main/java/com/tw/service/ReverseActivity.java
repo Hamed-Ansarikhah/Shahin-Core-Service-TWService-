@@ -2221,21 +2221,17 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	private void restoreVolume() {
 		WeakReference<TWService> twService = TWService.instance ;
-		if(twService!=null ){
-
-//			twService.get().hideVolume = true ;
-
-            if(twService.get().mCall != 1) {
-                mTW.write(0x0203, 0x01, lastVolumeLevel);
-
-
-                new Handler().postDelayed(() -> {
-                    twService.get().hideVolume = false;
-                }, 500);
-
-                //===================send volume broadcast==============
-                sendVolumeLevelBroadcast(lastVolumeLevel);
-            }
+		if(twService != null && twService.get() != null) {
+			TWService service = twService.get();
+			if(service.mCall != 1) {
+				mTW.write(0x0203, 0x01, lastVolumeLevel);
+				sendVolumeLevelBroadcast(lastVolumeLevel);
+			}
+			new Handler().postDelayed(() -> {
+				if(twService.get() != null) {
+					twService.get().hideVolume = false;
+				}
+			}, 500);
 		}
 	}
 

@@ -1269,6 +1269,7 @@ public class TWService extends Service {
 								}
 								mHandler.sendEmptyMessageDelayed(REVERSE_CHECK, 500);
 							} else {
+								hideVolume = false;
 								if (mSource < 0) {
 									mTW.write(0x0301, 0xff);
 								}
