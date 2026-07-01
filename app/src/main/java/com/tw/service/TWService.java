@@ -60,6 +60,8 @@ import android.text.format.DateFormat;
 import android.text.method.ScrollingMovementMethod;
 import android.tw.john.InteractionController;
 import android.tw.john.TWUtil;
+import com.tw.service.utils.ReleaseTree;
+
 import timber.log.Timber;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -8093,18 +8095,18 @@ public class TWService extends Service {
 	}
 
 	public void setBroadcastReceivers() {
-		Timber.i("setBroadcastReceivers: registering USB broadcast receiver");
+		Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers: registering USB broadcast receiver");
 
 		mReceiver = new BroadcastReceiver() {
 			public void onReceive(Context context, Intent intent) {
 				String action = intent.getAction();
-				Timber.i("setBroadcastReceivers onReceive: action=" + action);
+				Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers onReceive: action=" + action);
 
 				if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action) || UsbManager.ACTION_USB_ACCESSORY_ATTACHED.equals(action)) {
 
 					Intent intent0 = new Intent();
 
-					Timber.i("setBroadcastReceivers USB attached: mReverse=" + mReverse + " mPasswordPage=" + mPasswordPage
+					Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers USB attached: mReverse=" + mReverse + " mPasswordPage=" + mPasswordPage
 							+ " usbBroadcastIsAllowed=" + usbBroadcastIsAllowed + " usbBroadcastIsAllowedAfterBoot=" + usbBroadcastIsAllowedAfterBoot
 							+ " foregroundApp=" + getSavedForgroundAppPackage());
 //					if (usbBroadcastIsAllowedAfterBoot &&(mReverse == 0 && mPasswordPage == 0 && (usbBroadcastIsAllowed || (getSavedForgroundAppPackage().equals("com.hooshafzar.launcher2") || getSavedForgroundAppPackage().equals("com.lasuak.kvplayer"))))) {
@@ -8118,45 +8120,45 @@ public class TWService extends Service {
 //							intent0.setComponent(new ComponentName("com.lasuak.kvplayer", "com.lasuak.kvplayer.MainActivity"));
 							intent0.setComponent(new ComponentName("com.hooshafzar.musicplayer", "com.hooshafzar.musicplayer.MainActivity"));
 							try {
-								Timber.i("setBroadcastReceivers: starting com.hooshafzar.musicplayer");
+								Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers: starting com.hooshafzar.musicplayer");
 								startActivity(intent0);
 							} catch (Exception e) {
-								Timber.e(e, "setBroadcastReceivers: failed to start music player");
+								Timber.tag(ReleaseTree.USB_BROADCAST_TAG).e(e, "setBroadcastReceivers: failed to start music player");
 							}
 						}
 
 					} else if (mPasswordPage != 0) {
-						Timber.i("setBroadcastReceivers: USB attached but blocked, password page is active");
+						Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers: USB attached but blocked, password page is active");
 //						Toast.makeText(context, "show music after password page", Toast.LENGTH_SHORT).show();
 					} else if (mReverse != 0) {
-						Timber.i("setBroadcastReceivers: USB attached but blocked, reverse page is active");
+						Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers: USB attached but blocked, reverse page is active");
 //						Toast.makeText(context, "show music after reverse page", Toast.LENGTH_SHORT).show();
 					} else {
-						Timber.i("setBroadcastReceivers: USB attached but conditions not met");
+						Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers: USB attached but conditions not met");
 					}
 
 //					Toast.makeText(context, "ACTION_USB_DEVICE_ATTACHED", Toast.LENGTH_SHORT).show();
 				} else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action) || UsbManager.ACTION_USB_ACCESSORY_DETACHED.equals(action)) {
 					UsbDevice device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
-					Timber.i("setBroadcastReceivers USB detached: device=" + (device != null ? device.getDeviceName() : "null"));
+					Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers USB detached: device=" + (device != null ? device.getDeviceName() : "null"));
 					if (device != null) {
 						//stop music player
 						try {
 							ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
 //							activityManager.forceStopPackage("com.lasuak.kvplayer");
 							activityManager.forceStopPackage("com.hooshafzar.musicplayer");
-							Timber.i("setBroadcastReceivers: stopped com.hooshafzar.musicplayer");
+							Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers: stopped com.hooshafzar.musicplayer");
 						} catch (Exception e) {
-							Timber.e(e, "setBroadcastReceivers: failed to stop music player");
+							Timber.tag(ReleaseTree.USB_BROADCAST_TAG).e(e, "setBroadcastReceivers: failed to stop music player");
 						}
 						//stop video player
 						try {
 							ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
 //							activityManager.forceStopPackage("com.hooshafzar.videoplayer.shahin");
 							activityManager.forceStopPackage("com.hooshafzar.videoplayer");
-							Timber.i("setBroadcastReceivers: stopped com.hooshafzar.videoplayer");
+							Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers: stopped com.hooshafzar.videoplayer");
 						} catch (Exception e) {
-							Timber.e(e, "setBroadcastReceivers: failed to stop video player");
+							Timber.tag(ReleaseTree.USB_BROADCAST_TAG).e(e, "setBroadcastReceivers: failed to stop video player");
 						}
 
 					}
@@ -8171,7 +8173,7 @@ public class TWService extends Service {
 		filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
 
 		registerReceiver(mReceiver, filter);
-		Timber.i("setBroadcastReceivers: USB receiver registered");
+		Timber.tag(ReleaseTree.USB_BROADCAST_TAG).i("setBroadcastReceivers: USB receiver registered");
 
 	}
 
