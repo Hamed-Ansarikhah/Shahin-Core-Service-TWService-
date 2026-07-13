@@ -1078,6 +1078,7 @@ public class TWService extends Service {
 					case 0x0301: {
 						Timber.d("0X0301:" + msg.arg1 + " mSource:" + mSource);
 						if (mSource < 0) {
+							pauseMediaPlayersForSource(msg.arg1);
 							resume(msg.arg1, false);
 							//kaicer add for penghui
 							if ((oem == 0x0023) && (SystemProperties.getInt("persist.spdif.out", 1) == 1)) {
@@ -1096,6 +1097,7 @@ public class TWService extends Service {
 								break;
 							}
 						} else if (mSource != msg.arg1) {
+							pauseMediaPlayersForSource(msg.arg1);
 							switch (mSource) {
 								case 0x01:
 								case 0x0c:
@@ -1576,8 +1578,7 @@ public class TWService extends Service {
 //								if(forgroundPackage.equals("com.hooshafzar.videoplayer.shahin")){
 								if(forgroundPackage.equals("com.hooshafzar.videoplayer")){
 									sendVideoNextPrevBroadcast(true);
-								}else if((!forgroundPackage.equals("com.tw.radio")) &&
-										(!forgroundPackage.equals("com.tw.rayanaux2"))){
+								}else if(mSource == 0x03){
 									sendMusicNextPrevBroadcast(true);
 								}
 
@@ -1663,8 +1664,7 @@ public class TWService extends Service {
 //								if(forgroundPackage.equals("com.hooshafzar.videoplayer.shahin")){
 								if(forgroundPackage.equals("com.hooshafzar.videoplayer")){
 									sendVideoNextPrevBroadcast(false);
-								}else if((!forgroundPackage.equals("com.tw.radio")) &&
-										(!forgroundPackage.equals("com.tw.rayanaux2"))){
+								}else if(mSource == 0x03){
 									sendMusicNextPrevBroadcast(false);
 								}
 
@@ -8015,6 +8015,9 @@ public class TWService extends Service {
 //	}
 
 	private void sendMusicNextPrevBroadcast(boolean next) {
+		if (mSource != 0x03) {
+			return;
+		}
 		final Intent intent = new Intent();
 		intent.setAction("com.hooshafzar.ACTION_MEDIA_STATE");
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
@@ -8988,43 +8991,56 @@ public class TWService extends Service {
 		}
 	}
 
-	private void sendVideoPlayPauseBroadcast(boolean play,Context context) {
+	private void pauseMediaPlayersForSource(int newSource) {
+		TWService svc = instance != null ? instance.get() : null;
+		if (svc == null) {
+			Timber.tag(ReleaseTree.PLAY_PAUSE_BROADCAST_TAG).w(
+					"pauseMediaPlayersForSource: skipped, service instance is null, newSource=0x"
+							+ Integer.toHexString(newSource));
+			return;
+		}
+		Timber.tag(ReleaseTree.PLAY_PAUSE_BROADCAST_TAG).i(
+				"pauseMediaPlayersForSource: newSource=0x" + Integer.toHexString(newSource)
+						+ " currentSource=0x" + Integer.toHexString(mSource));
+		if (newSource != 0x03) {
+			sendMusicPlayPauseBroadcast(false, svc);
+		}
+		if (newSource != 0x09) {
+			sendVideoPlayPauseBroadcast(false, svc);
+		}
+	}
+
+	private void sendVideoPlayPauseBroadcast(boolean play, Context context) {
 		final Intent intent = new Intent();
 		intent.setAction("com.hooshafzar.ACTION_MEDIA_STATE");
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
-//		intent.setComponent(
-//				new ComponentName("com.lasuak.kvplayer", "com.lasuak.receivers.MediaStateReceiver"));//music player
-		intent.setComponent(
-//				new ComponentName("com.hooshafzar.videoplayer.shahin", "shahin.lasuak.kvplayer.receivers.MediaStateReceiver"));//video player
-				new ComponentName("com.hooshafzar.videoplayer", "com.hooshafzar.videoplayer.receivers.MediaStateReceiver"));//video player
+		ComponentName component = new ComponentName(
+				"com.hooshafzar.videoplayer",
+				"com.hooshafzar.videoplayer.receivers.MediaStateReceiver");
+		intent.setComponent(component);
 
-		if(play){
-			Timber.i("playPauseState : play");
-			intent.putExtra("playPauseState", "play");
-		}else{
-			Timber.i("playPauseState : pause");
-			intent.putExtra("playPauseState", "pause");
-		}
-
+		String playPauseState = play ? "play" : "pause";
+		intent.putExtra("playPauseState", playPauseState);
+		Timber.tag(ReleaseTree.PLAY_PAUSE_BROADCAST_TAG).i(
+				"sendVideoPlayPauseBroadcast: playPauseState=" + playPauseState
+						+ " target=" + component.flattenToShortString());
 		context.sendBroadcast(intent);
 	}
 
-	private void sendMusicPlayPauseBroadcast(boolean play,Context context) {
+	private void sendMusicPlayPauseBroadcast(boolean play, Context context) {
 		final Intent intent = new Intent();
 		intent.setAction("com.hooshafzar.ACTION_MEDIA_STATE");
 		intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES);
+		ComponentName component = new ComponentName(
+				"com.hooshafzar.musicplayer",
+				"com.hooshafzar.musicplayer.receivers.MediaStateReceiver");
+		intent.setComponent(component);
 
-		intent.setComponent(
-				new ComponentName("com.hooshafzar.musicplayer", "com.hooshafzar.musicplayer.receivers.MediaStateReceiver"));//music player
-
-		if(play){
-			Timber.i("playPauseState : play");
-			intent.putExtra("playPauseState", "play");
-		}else{
-			Timber.i("playPauseState : pause");
-			intent.putExtra("playPauseState", "pause");
-		}
-
+		String playPauseState = play ? "play" : "pause";
+		intent.putExtra("playPauseState", playPauseState);
+		Timber.tag(ReleaseTree.PLAY_PAUSE_BROADCAST_TAG).i(
+				"sendMusicPlayPauseBroadcast: playPauseState=" + playPauseState
+						+ " target=" + component.flattenToShortString());
 		context.sendBroadcast(intent);
 	}
 
