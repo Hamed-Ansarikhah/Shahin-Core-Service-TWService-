@@ -115,7 +115,7 @@ public class TWService extends Service {
 	private boolean bSleep = false;
 	private boolean bPoweroff = false;
 	private int mLRReverse = 0;
-	private int mSource = -1;
+	public int mSource = -1;
 	private int mbkSource = -1;
 	public int mCall = 0;
 	private int mActivity = 0;
@@ -8992,6 +8992,12 @@ public class TWService extends Service {
 	}
 
 	private void pauseMediaPlayersForSource(int newSource) {
+		if (newSource == 0) {
+			Timber.tag(ReleaseTree.PLAY_PAUSE_BROADCAST_TAG).i(
+					"pauseMediaPlayersForSource: skipped, newSource=0x0 (transient release), currentSource=0x"
+							+ Integer.toHexString(mSource));
+			return;
+		}
 		TWService svc = instance != null ? instance.get() : null;
 		if (svc == null) {
 			Timber.tag(ReleaseTree.PLAY_PAUSE_BROADCAST_TAG).w(
