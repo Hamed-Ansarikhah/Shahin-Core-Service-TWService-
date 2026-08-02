@@ -1169,16 +1169,16 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 			case TWApp.quick:
 			case TWApp.sp100Hb:
 
-				ivFrontLeftDoor.setImageResource(R.drawable.car_top_view_fl_atlas);
-				ivFrontRightDoor.setImageResource(R.drawable.car_top_view_fr_atlas);
-				ivRearLeftDoor.setImageResource(R.drawable.car_top_view_rl_atlas);
-				ivRearRightDoor.setImageResource(R.drawable.car_top_view_rr_atlas);
+				ivFrontLeftDoor.setImageResource(R.drawable.car_top_view_fl_atlas_r);
+				ivFrontRightDoor.setImageResource(R.drawable.car_top_view_fr_atlas_r);
+				ivRearLeftDoor.setImageResource(R.drawable.car_top_view_rl_atlas_r);
+				ivRearRightDoor.setImageResource(R.drawable.car_top_view_rr_atlas_r);
 				ivFrontLeftDoor_closed.setImageResource(R.drawable.car_top_view_fl_c_atlas);
 				ivFrontRightDoor_closed.setImageResource(R.drawable.car_top_view_fr_c_atlas);
 				ivRearLeftDoor_closed.setImageResource(R.drawable.car_top_view_rl_c_atlas);
 				ivRearRightDoor_closed.setImageResource(R.drawable.car_top_view_rr_c_atlas);
-				ivHoodDoor.setImageResource(R.drawable.car_top_view_bonnet_atlas);
-				ivTrunkDoor.setImageResource(R.drawable.car_top_view_tl_atlas);
+				ivHoodDoor.setImageResource(R.drawable.car_top_view_bonnet_atlas_r);
+				ivTrunkDoor.setImageResource(R.drawable.car_top_view_tl_atlas_r);
 				ivSunroofDoor.setImageResource(R.drawable.car_top_view_roof_atlas);
 				car_top_view.setImageResource(R.drawable.car_top_view3_atlas);
 
@@ -1187,16 +1187,16 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 			case TWApp.sp100Sd:
 			case TWApp.saina:
 
-				ivFrontLeftDoor.setImageResource(R.drawable.car_top_view_fl);
-				ivFrontRightDoor.setImageResource(R.drawable.car_top_view_fr);
-				ivRearLeftDoor.setImageResource(R.drawable.car_top_view_rl);
-				ivRearRightDoor.setImageResource(R.drawable.car_top_view_rr);
+				ivFrontLeftDoor.setImageResource(R.drawable.car_top_view_fl_r);
+				ivFrontRightDoor.setImageResource(R.drawable.car_top_view_fr_r);
+				ivRearLeftDoor.setImageResource(R.drawable.car_top_view_rl_r);
+				ivRearRightDoor.setImageResource(R.drawable.car_top_view_rr_r);
 				ivFrontLeftDoor_closed.setImageResource(R.drawable.car_top_view_fl_c);
 				ivFrontRightDoor_closed.setImageResource(R.drawable.car_top_view_fr_c);
 				ivRearLeftDoor_closed.setImageResource(R.drawable.car_top_view_rl_c);
 				ivRearRightDoor_closed.setImageResource(R.drawable.car_top_view_rr_c);
-				ivHoodDoor.setImageResource(R.drawable.car_top_view_bonnet);
-				ivTrunkDoor.setImageResource(R.drawable.car_top_view_tl);
+				ivHoodDoor.setImageResource(R.drawable.car_top_view_bonnet_r);
+				ivTrunkDoor.setImageResource(R.drawable.car_top_view_tl_r);
 				ivSunroofDoor.setImageResource(R.drawable.car_top_view_sunroof);
 				car_top_view.setImageResource(R.drawable.car_top_view6);
 				break;
@@ -1533,31 +1533,30 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 
 	private void setReverseVolume() {
 		WeakReference<TWService> twService = TWService.instance ;
-		if(twService!=null ){
-            if(twService.get().mCall != 1){
+		if(twService != null && twService.get() != null){
+			TWService service = twService.get();
+			// Always suppress volume dialog while Reverse is active (including during calls)
+			service.hideVolume = true;
+			if (service.mVolumePanel != null) {
+				service.mVolumePanel.hide();
+			}
+			Timber.d("hideVolume set to: " + service.hideVolume);
 
-			float reverseVolumeRatio = ((float) TWApp.reverseVolume / 100f);
-			Timber.d("reverseVolumeRatio = " + reverseVolumeRatio);
+			// Skip reverse volume attenuation during an active call
+			if (service.mCall != 1) {
+				float reverseVolumeRatio = ((float) TWApp.reverseVolume / 100f);
+				Timber.d("reverseVolumeRatio = " + reverseVolumeRatio);
 
-			twService.get().hideVolume = true;
-			Timber.d("hideVolume set to: " + twService.get().hideVolume);
+				lastVolumeLevel = service.mVolumePanel.getmLevel();
+				Timber.d("lastVolumeLevel = " + lastVolumeLevel);
 
-			lastVolumeLevel = twService.get().mVolumePanel.getmLevel();
-			Timber.d("lastVolumeLevel = " + lastVolumeLevel);
+				int reverseVolume = (int) ((float) lastVolumeLevel * reverseVolumeRatio);
+				Timber.d("reverseVolume = " + reverseVolume);
 
-			int reverseVolume = (int) ((float) lastVolumeLevel * reverseVolumeRatio);
-			Timber.d("reverseVolume = " + reverseVolume);
+				mTW.write(0x0203, 0x01, reverseVolume);
 
-                mTW.write(0x0203, 0x01, reverseVolume);
-
-                Timber.d("mTW.write called with addr=0x0203, cmd=0x01, value=" + reverseVolume);
-
-            }
-
-
-//			new Handler().postDelayed(()->{
-//				twService.get().hideVolume = false ;
-//			},500);
+				Timber.d("mTW.write called with addr=0x0203, cmd=0x01, value=" + reverseVolume);
+			}
 		}
 	}
 
@@ -2228,8 +2227,10 @@ public class ReverseActivity extends Activity implements SurfaceHolder.Callback 
 				sendVolumeLevelBroadcast(lastVolumeLevel);
 			}
 			new Handler().postDelayed(() -> {
-				if(twService.get() != null) {
-					twService.get().hideVolume = false;
+				TWService s = twService.get();
+				// Only restore volume-dialog visibility when Reverse is no longer active
+				if (s != null && s.mReverse == 0) {
+					s.hideVolume = false;
 				}
 			}, 500);
 		}

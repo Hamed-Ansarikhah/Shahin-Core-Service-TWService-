@@ -278,6 +278,17 @@ public class TWService extends Service {
 	//=================rayan_bootanimation==================
 	private boolean SHOW_BOOT_ANIMATION = false;
 
+	//=================reverse ready (FastReverse -> ReverseActivity handoff)==================
+	// Tells the MCU that Android has finished booting and is ready to take over
+	// the reverse-gear display (0x9f17). Until this is sent, the MCU keeps showing
+	// its own native "FastReverse" camera view because Android isn't up yet.
+	// This must be sent the instant boot really completes (Launcher visible),
+	// not on a delayed poll that can be stuck behind other boot-time work on mHandler.
+	private HandlerThread mReverseReadyThread;
+	private Handler mReverseReadyHandler;
+	private volatile boolean mReverseReadySent = false;
+	private BroadcastReceiver mBootCompletedReceiver;
+
 	private final Handler handler = new Handler();
 	private Runnable runnable;
 	final Runnable mScreenshotTimeout = new Runnable() {
@@ -1256,6 +1267,11 @@ public class TWService extends Service {
 							mHandler.removeMessages(REVERSE_CHECK);
 							changeSenderReverse(mReverse);//kaicer add for sender
 							if (mReverse != 0) {
+								// Reverse has highest priority: suppress and dismiss volume dialog immediately
+								hideVolume = true;
+								if (mVolumePanel != null) {
+									mVolumePanel.hide();
+								}
 								if (mSource != -1) {
 									String name = getRuningPackageName();
                                     isTopYoutube = "com.google.android.youtube".equals(name);
@@ -2788,7 +2804,8 @@ public class TWService extends Service {
 						Timber.i("hide : "+hide);
 						Timber.i("msg.arg2 = "+msg.arg2);
 
-						if (!hide && (mPasswordPage == 0) &&(mLockScreen ==0)) {
+						// Never show volume dialog while Reverse is active (including during calls)
+						if (!hide && (mPasswordPage == 0) && (mLockScreen == 0) && (mReverse == 0)) {
 							if (!hideVolume) {
 								playBeep();
 								if (mute) {
@@ -4999,6 +5016,10 @@ public class TWService extends Service {
 
 		instance = new WeakReference<>(this);
 
+		// Register this as early as possible (before any of the heavier, synchronous
+		// boot-time initialization below) so we react to real boot completion the
+		// instant it happens, instead of finding out about it late via a delayed poll.
+		registerReverseReadyReceiver();
 
 //		showPasswordPage();
 
@@ -5361,6 +5382,13 @@ public class TWService extends Service {
 										//=======================================
 										usbBroadcastIsAllowed = false;
 										//=======================================
+										mHandler.postDelayed(new Runnable() {
+											@Override
+											public void run() {
+												//recompute (not force true) so reverse/password page state is still respected
+												updateUsbBroadcastIsAllowed();
+											}
+										}, 2000);
 
 										mHandler.postDelayed(new Runnable() {
 											@Override
@@ -5368,7 +5396,8 @@ public class TWService extends Service {
 												Timber.i("-SLEEP");
 												//setAirplaneModeOn(false);
 												resume(sleepSource, false);
-												updateUsbBroadcastIsAllowed();
+												//dont recompute here: usbBroadcastIsAllowed is recomputed 2000ms after
+												//acc on (see postDelayed above) so it stays false until then
 
 //												mAudioManager.requestAudioFocus(mAFChangeListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);//rayan
 												if (isAutostart360()) {
@@ -5652,7 +5681,11 @@ public class TWService extends Service {
 								// mTW.write(0x9f17, 1);//changed by ph for reverse_ready delay in 12nd Nov 2018
 							}
 						}, 4000);
-						mTW.write(0x9f17, 1);
+						// Fallback only: normally registerReverseReadyReceiver() already sent this
+						// the instant ACTION_BOOT_COMPLETED fired, well before this delayed/polled
+						// check can run. notifyReverseReady() is idempotent, so this is a no-op
+						// unless that primary path somehow didn't fire.
+						notifyReverseReady("boot_completed polling fallback");
 						/**********added by ph for carplay && AA ***************/
 						Intent intent = new Intent("com.zjinnova.zlink");
 						intent.putExtra("command", "ACTION_ENTER");
@@ -5753,8 +5786,16 @@ public class TWService extends Service {
 
 
         //===========================rayan kill apps on startup=========================
-		killRecentTasks(false,true);
-		killPackages(false,true);
+		// Non-persist system property: resets to 0 on a real device reboot, but survives
+		// TWService being killed/restarted (e.g. after an ANR) within the same boot session.
+		// This ensures the startup app-kill only runs once per actual boot, not on every restart.
+		if (SystemProperties.getInt("sys.tw.firstboot.appskilled", 0) == 0) {
+			SystemProperties.set("sys.tw.firstboot.appskilled", "1");
+			killRecentTasks(false,true);
+			killPackages(false,true);
+		} else {
+			Timber.i("Skipping startup app-kill: TWService restarted, not a real first boot");
+		}
 
 		Timber.i("line : 5651");
 
@@ -5913,6 +5954,78 @@ public class TWService extends Service {
 	private float mSpeed = 0;
 	private LocationListener mLocationListener;
 
+	/**
+	 * Registers a BOOT_COMPLETED receiver on a dedicated background thread so that
+	 * telling the MCU "Android reverse is ready" (which disables its native
+	 * FastReverse fallback) never has to wait behind the many other messages that
+	 * are queued on mHandler (the main thread) while the system is booting.
+	 *
+	 * Root cause of the old bug: the handoff signal (mTW.write(0x9f17, 1)) used to
+	 * be sent only from a Runnable that was posted on mHandler and polled
+	 * "sys.boot_completed" every 3 seconds. Because mHandler is the same handler
+	 * that processes every MCU protocol message and other boot-time work, that
+	 * Runnable could sit in the queue well past the moment boot actually finished
+	 * (Launcher visible), so the MCU kept showing FastReverse for several seconds
+	 * (observed: ~10s) after Android was already ready. Reacting directly to the
+	 * system ACTION_BOOT_COMPLETED broadcast, on its own thread, removes that
+	 * artificial delay entirely.
+	 */
+	private void registerReverseReadyReceiver() {
+		mReverseReadyThread = new HandlerThread("ReverseReadyWatcher", Process.THREAD_PRIORITY_URGENT_DISPLAY);
+		mReverseReadyThread.start();
+		mReverseReadyHandler = new Handler(mReverseReadyThread.getLooper());
+
+		mBootCompletedReceiver = new BroadcastReceiver() {
+			@Override
+			public void onReceive(Context context, Intent intent) {
+				notifyReverseReady("ACTION_BOOT_COMPLETED");
+			}
+		};
+		registerReceiver(mBootCompletedReceiver, new IntentFilter(Intent.ACTION_BOOT_COMPLETED), null, mReverseReadyHandler);
+
+		// Safety net for the (unlikely, e.g. process restarted late) case where boot
+		// already completed before this receiver was registered. This still only
+		// ever runs on the dedicated thread, never on the busy main handler.
+		mReverseReadyHandler.post(new Runnable() {
+			@Override
+			public void run() {
+				if (SystemProperties.getInt("sys.boot_completed", 0) == 1) {
+					notifyReverseReady("sys.boot_completed already set");
+				} else if (!mReverseReadySent) {
+					mReverseReadyHandler.postDelayed(this, 200);
+				}
+			}
+		});
+	}
+
+	private void notifyReverseReady(String reason) {
+		if (mReverseReadySent) return;
+		mReverseReadySent = true;
+		Timber.i("Reverse ready (" + reason + "): notifying MCU to stop FastReverse and hand reverse-gear display over to ReverseActivity");
+		if (mBootCompletedReceiver != null) {
+			try {
+				unregisterReceiver(mBootCompletedReceiver);
+			} catch (Exception e) {
+			}
+			mBootCompletedReceiver = null;
+		}
+		sendReverseReadySignal();
+	}
+
+	private void sendReverseReadySignal() {
+		if (mTW != null) {
+			mTW.write(0x9f17, 1);
+			if (mReverseReadyThread != null) {
+				mReverseReadyThread.quitSafely();
+				mReverseReadyThread = null;
+			}
+		} else if (mReverseReadyHandler != null) {
+			// mTW hasn't finished opening yet (very early in boot); retry shortly
+			// on the dedicated thread instead of blocking startup or touching mHandler.
+			mReverseReadyHandler.postDelayed(this::sendReverseReadySignal, 100);
+		}
+	}
+
 	@Override
 	public void onDestroy() {
 		//    mWindowManager.removeView(mt);
@@ -5924,6 +6037,17 @@ public class TWService extends Service {
 		if (mLocationListener != null) {
 			((LocationManager) getSystemService(LOCATION_SERVICE)).removeUpdates(mLocationListener);
 			mLocationListener = null;
+		}
+		if (mBootCompletedReceiver != null) {
+			try {
+				unregisterReceiver(mBootCompletedReceiver);
+			} catch (Exception e) {
+			}
+			mBootCompletedReceiver = null;
+		}
+		if (mReverseReadyThread != null) {
+			mReverseReadyThread.quitSafely();
+			mReverseReadyThread = null;
 		}
 		unregisterReceiver(mYzsReceiver);
 		unregisterReceiver(mTimeReceiver);

@@ -180,6 +180,10 @@ public class VolumePanel extends Handler {
     }
 
     public void postVolumeChanged(int level, int max) {
+            if (isReverseActive()) {
+                hide();
+                return;
+            }
 
             if (hasMessages(MSG_VOLUME_CHANGED)) return;
             removeMessages(MSG_FREE_RESOURCES);
@@ -202,6 +206,10 @@ public class VolumePanel extends Handler {
      * the superclass implementation.
      */
     protected void onVolumeChanged(int level, int max) {
+        if (isReverseActive()) {
+            hide();
+            return;
+        }
         onShowVolumeChanged(level, max);
         removeMessages(MSG_FREE_RESOURCES);
         sendMessageDelayed(obtainMessage(MSG_FREE_RESOURCES), FREE_DELAY);
@@ -211,6 +219,10 @@ public class VolumePanel extends Handler {
 
     public boolean isViewShow = false;
     protected void onShowVolumeChanged(int level, int max) {
+        if (isReverseActive()) {
+            hide();
+            return;
+        }
         level &= 0x7fffffff;
         setSmallIcon(level);
         if(level == 0) {
@@ -299,16 +311,9 @@ public class VolumePanel extends Handler {
     }
 
     public void sendVolumeLevelBroadcast(Context ctx ,int level) {
-        try {
-            TWService twService = TWService.instance.get();
-            if(twService!=null){
-                if(twService.mReverse == 1){
-                    return;
-                }
-            }
-        } catch (Exception e) {
+        if (isReverseActive()) {
+            return;
         }
-
 
         final Intent intent = new Intent();
         intent.setAction("com.android.level");
@@ -319,20 +324,28 @@ public class VolumePanel extends Handler {
         ctx.sendBroadcast(intent);
     }
 
+    private boolean isReverseActive() {
+        try {
+            TWService twService = TWService.instance.get();
+            return twService != null && twService.mReverse != 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     public void hide() {
-        // Check if the view is actually showing before trying to remove it
+        // Cancel any pending show so async volume events cannot reappear during Reverse
+        removeMessages(MSG_VOLUME_CHANGED);
+        removeMessages(MSG_FREE_RESOURCES);
+        removeMessages(REMOVE_VIEW);
         if (isViewShow) {
             try {
-                // Remove any pending messages that would try to remove the view again
-                removeMessages(REMOVE_VIEW);
-                // Directly remove the view from the WindowManager
                 mWindowManager.removeView(mView);
-                // Update the state flag
                 isViewShow = false;
                 Timber.d("VolumePanel hidden programmatically.");
             } catch (Exception e) {
-                // Log the error in case the view was already removed by another process
                 Timber.e(e, "Error while trying to hide VolumePanel");
+                isViewShow = false;
             }
         }
     }
